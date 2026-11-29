@@ -46,6 +46,9 @@ FICHIER = "robustesse.csv"
 CACHE = "robustesse_cache.csv"
 LOT = 64
 VOYELLES = set("aeiouAEIOU")
+RANGEES = ("azertyuiop", "qsdfghjklm", "wxcvbn")
+VOISINES = {c: [r[k] for k in (j - 1, j + 1) if 0 <= k < len(r)]
+            for r in RANGEES for j, c in enumerate(r)}
 EMOJIS = ["😂", "🙏", "😍", "👍", "❤️"]
 PONCTUATIONS = ["!!!", "???", "...", "?!", "!!"]
 
@@ -118,6 +121,44 @@ def coller(p, tirage):
     return " ".join(mots[:i] + [mots[i] + mots[i + 1]] + mots[i + 2:])
 
 
+# --- Bruits neufs : jamais montres a l'entrainement (donnees/bruiter_entrainement.py
+# n'apprend que l'echange de deux lettres, les voyelles omises et les mots colles).
+
+def _une_lettre(p, tirage, convient, remplacer):
+    """Change une lettre, tiree parmi celles qui conviennent dans les mots d'au
+    moins quatre caracteres."""
+    mots = p.split()
+    choix = [(i, j) for i, m in enumerate(mots) if len(m) >= 4
+             for j, c in enumerate(m) if convient(c)]
+    if not choix:
+        return p
+    i, j = tirage.choice(choix)
+    m = mots[i]
+    mots[i] = m[:j] + remplacer(m[j]) + m[j + 1:]
+    return " ".join(mots)
+
+
+def oublier(p, tirage):
+    """Une consonne oubliee. Les voyelles sont exclues : l'entrainement bruite
+    en omet deja."""
+    return _une_lettre(p, tirage,
+                       lambda c: c.isascii() and c.isalpha() and c not in VOYELLES,
+                       lambda c: "")
+
+
+def doubler(p, tirage):
+    """Une lettre tapee deux fois."""
+    return _une_lettre(p, tirage, lambda c: c.isascii() and c.isalpha(), lambda c: c * 2)
+
+
+def voisine(p, tirage):
+    """Une lettre remplacee par sa voisine de rangee, sur un clavier AZERTY."""
+    def remplacer(c):
+        v = tirage.choice(VOISINES[c.lower()])
+        return v.upper() if c.isupper() else v
+    return _une_lettre(p, tirage, lambda c: c.lower() in VOISINES, remplacer)
+
+
 def convention(motif, remplacement):
     """Un autre scripteur, une autre convention, appliquee partout."""
     def bruit(p, tirage):
@@ -157,16 +198,22 @@ BRUITS = [
     ("9 en q", chiffre("9", "q"), None),
     ("7 en h", chiffre("7", "h"), None),
 ]
-TRANSFORMATIONS = {nom: t for nom, _, t in BRUITS}
+BRUITS_NEUFS = [
+    ("consonne oubliee", oublier, None),
+    ("lettre doublee", doubler, None),
+    ("lettre voisine", voisine, None),
+]
+JEUX = {"base": BRUITS, "neufs": BRUITS_NEUFS}
+TOUS = BRUITS + BRUITS_NEUFS
 
 
-def bruiter(test):
+def bruiter(test, bruits=BRUITS):
     """Une ligne par phrase et par bruit qui la modifie, plus la phrase propre."""
     lignes = []
     for x in test.itertuples():
         texte = str(x.transliteration)
         lignes.append({"id": x.id, "bruit": "propre", "entree": texte, "refusee": False})
-        for nom, bruit, _ in BRUITS:
+        for nom, bruit, _ in bruits:
             b = bruit(texte, random.Random(f"{nom}|{x.id}"))
             if nettoyer(b) == nettoyer(texte):
                 continue
@@ -247,7 +294,7 @@ def tableau(resultats, partie):
           f"{tout['cer_propre']:.4f}")
     print(f"{'bruit':<17}{'phrases':>8}{'refusees':>9}{'CER propre':>11}{'bruite':>8}"
           f"{'ecart':>8}{'changees':>9}{'pires/meill.':>13}{'p':>7}{'exactes -/+':>12}")
-    for nom, _, t in BRUITS:
+    for nom, _, t in TOUS:
         x = d[d["bruit"] == nom]
         refusees = int(x["refusee"].sum())
         x = x[~x["refusee"]].set_index("id")
@@ -269,7 +316,7 @@ def exemples(resultats, partie, n=2):
     d = resultats[(resultats["partie"] == partie) & ~resultats["refusee"]]
     propre = d[d["bruit"] == "propre"].set_index("id")
     print(f"\n== exemples, {partie}")
-    for nom, _, t in BRUITS:
+    for nom, _, t in TOUS:
         t = t or (lambda x: x)
         x = d[d["bruit"] == nom].set_index("id")
         if x.empty:
@@ -300,7 +347,7 @@ def comparer_passes(base, autre, partie):
     print(f"\n== {partie} : passe --contre -> passe --fichier, sur les memes entrees")
     print(f"{'bruit':<17}{'phrases':>8}{'changees':>9}{'CER contre':>11}{'fichier':>8}"
           f"{'pires/meill.':>13}{'p':>7}{'exactes -/+':>12}")
-    for nom, t in [("propre", None)] + [(nom, t) for nom, _, t in BRUITS]:
+    for nom, t in [("propre", None)] + [(nom, t) for nom, _, t in TOUS]:
         x = d[d["bruit"] == nom]
         if x.empty:
             continue
@@ -317,6 +364,9 @@ def main():
     p.add_argument("--regles", default="",
                    help="regles de service/pretraitement.py, separees par des virgules")
     p.add_argument("--partie", choices=["reglage", "evaluation", "toutes"], default="toutes")
+    p.add_argument("--jeu", choices=list(JEUX), default="base",
+                   help="base : les 14 bruits ; neufs : trois fautes absentes de "
+                        "l'entrainement bruite")
     p.add_argument("--contre", help="autre fichier de sorties : compare les deux passes")
     p.add_argument("--cache", default=CACHE,
                    help="cache des sorties ; un par modele quand le modele est un dossier local")
@@ -332,7 +382,7 @@ def main():
         reglage, _ = prelever(test)
         test["partie"] = ["reglage" if i in reglage.index else "evaluation" for i in test.index]
         test = test[test["partie"].isin(parties)]
-        lignes = bruiter(test)
+        lignes = bruiter(test, JEUX[a.jeu])
         print(f"{len(lignes)} entrees, dont {int(lignes['refusee'].sum())} que l'API refuserait")
         a_decoder = lignes[~lignes["refusee"]]
         lignes.loc[a_decoder.index, "sortie"] = decoder(a_decoder["entree"].tolist(), regles, a.cache)

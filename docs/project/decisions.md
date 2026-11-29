@@ -10,6 +10,87 @@ Les plus récentes d'abord.
 
 ---
 
+## 29 novembre 2026 — L'entraînement bruité corrige les fautes apprises ; reste à savoir s'il généralise
+
+**Question.** Aucune règle ne corrige les fautes de frappe, les voyelles omises
+ni les mots collés. Le modèle peut-il apprendre à les tenir ?
+
+**Expérience.** La reprise du modèle `moul_sout` sans latin (`cbc759e`, le
+témoin), à une variable près : `donnees/bruiter_entrainement.py` ajoute à la
+base 71 755 copies bruitées, 30 % de ses lignes, à cible inchangée. Environ
+24 000 copies par bruit. Même départ, 7 500 pas. Perte de validation finale :
+0,1142, contre 0,1148. Les deux modèles sont mesurés en fp32 sur les mêmes
+entrées.
+
+**Règle fixée avant la mesure**, sur l'évaluation, contre le témoin. Sur le test
+propre : pas de dégradation significative des phrases ni des phrases exactes, et
+au plus 2 phrases en latin. Sur le test bruité : p < 0,05 pour au moins deux des
+trois bruits appris, et aucun autre bruit significativement dégradé.
+
+| évaluation | CER témoin → bruité | meilleures / pires | p | exactes gagnées / perdues |
+|---|---:|---:|---:|---:|
+| propre, 678 phrases | 0,0946 → 0,0964 | 61 / 61 | 1,00 | 19 / 15 |
+| mots collés, 522 | 0,1270 → 0,1087 | 193 / 51 | < 0,001 | 38 / 9 |
+| faute de frappe, 670 | 0,1474 → 0,1414 | 152 / 74 | < 0,001 | 34 / 4 |
+| voyelles omises, 659 | 0,1250 → 0,1204 | 129 / 72 | < 0,001 | 31 / 7 |
+| emoji, 678 | 0,1052 → 0,1113 | 76 / 100 | 0,08 | 21 / 16 |
+| lettres allongées, 675 | 0,2113 → 0,1914 | 106 / 105 | 1,00 | 24 / 13 |
+
+Aucune phrase propre d'évaluation ne garde de latin. Les autres bruits ne
+changent pas significativement.
+
+**Lecture.** La règle est remplie. La perte due au bruit, mesurée sur les phrases
+que chacun modifie, se réduit de 62 % pour les mots collés, de 21 % pour les
+voyelles omises et de 15 % pour les fautes de frappe : ces deux derniers restent
+des faiblesses. Quatre réserves :
+
+- **le test emploie les générateurs de bruit de l'entraînement**. Il ne dit rien
+  des autres fautes ;
+- **les fautes réelles ne progressent pas.** *incorrect_spellings*, écrit par des
+  humains, donne 2 phrases meilleures et 9 pires (p = 0,065). Ce n'est qu'un
+  thème de 40 phrases parmi douze, mais le seul qui porte sur de vraies fautes ;
+- **l'allongement ne s'améliore pas.** Son CER tient surtout aux sorties qui
+  s'emballent, 10 pour le témoin et 7 pour le modèle bruité. Sans elles, il passe
+  de 0,126 à 0,131 ;
+- **l'évaluation a déjà servi à plusieurs décisions successives.** Ses valeurs
+  de p sont donc optimistes.
+
+**Décision.** Le modèle bruité est candidat, mais il ne remplace pas encore
+`cbc759e`. `robustesse_modele.py --jeu neufs` ajoute trois fautes absentes de
+l'entraînement : une consonne oubliée, une lettre doublée, une lettre remplacée
+par sa voisine de clavier AZERTY. Cette disposition est une hypothèse.
+
+**Règle fixée avant cette mesure**, sur l'évaluation, contre le témoin : le
+modèle bruité généralise si au moins deux des trois bruits neufs progressent avec
+p < 0,05 et qu'aucun ne se dégrade significativement. Sinon, `cbc759e` reste le
+modèle à servir.
+
+---
+
+## 26 novembre 2026 — En int8, la sortie d'une phrase dépendait de son lot
+
+**Constat.** Sur 64 phrases du réglage, avec le mélange 3, 11 donnent en int8 une
+autre sortie selon qu'elles sont décodées en lot ou seules. En fp32, aucune. Une
+même phrase pouvait donc recevoir deux réponses de `/normaliser` et de
+`/normaliser/lot`.
+
+**Explication probable.** La quantification dynamique calcule l'échelle des
+activations sur tout le tenseur, donc sur toutes les phrases du lot et leur
+remplissage. Les deux causes n'ont pas été séparées.
+
+**Décision.** En int8, `Normaliseur` décode une phrase à la fois ; le fp32 garde
+ses lots. Un lot int8 passe de 0,47 à 1,31 s par phrase sur cette mesure, et une
+requête seule ne change pas. `evaluation/quantification.py` décode de même.
+
+**Ce que ça entraîne.** Les chiffres int8 du 20 et du 26 novembre obtenus par
+lots portent ce bruit, calibration comprise : elle est à refaire avant de servir
+cette version. La mesure de robustesse du 26 novembre a été refaite sans lots
+sur le réglage, et les quatre bruits les plus nocifs sont les mêmes. Elle ne l'a
+pas été sur l'évaluation : le tableau de l'entrée sur la robustesse reste celui
+obtenu par lots.
+
+---
+
 ## 26 novembre 2026 — Sans son latin, `moul_sout` donne le meilleur modèle mesuré
 
 **Question.** Les 17 212 lignes de `moul_sout` qui portent du latin côté arabe
