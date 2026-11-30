@@ -44,6 +44,7 @@
 - [x] Déploiement sur Read the Docs
 - [x] Pages Modèle et Évaluation
 - [x] Diagrammes d'architecture : {doc}`architecture`
+- [x] État de l'art : {doc}`etat-de-lart`
 
 ## Hors du projet
 

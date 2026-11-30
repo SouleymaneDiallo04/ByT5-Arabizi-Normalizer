@@ -18,6 +18,8 @@ les données, le modèle et la manière de contribuer. Elle évolue avec le proj
   - Aller à
 * - Comprendre le projet
   - {doc}`project/overview`
+* - Situer le projet parmi les travaux existants
+  - {doc}`project/etat-de-lart`
 * - Voir comment le système est construit
   - {doc}`project/architecture`
 * - Reproduire le jeu de données
@@ -43,6 +45,7 @@ getting-started/quickstart
 :caption: Projet
 
 project/overview
+project/etat-de-lart
 project/architecture
 project/roadmap
 project/decisions

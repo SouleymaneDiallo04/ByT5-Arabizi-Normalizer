@@ -73,3 +73,12 @@ def test_les_diagrammes_d_architecture_sont_dans_la_documentation():
         assert niveau in page
     assert "project/architecture" in (RACINE / "docs/index.md").read_text(encoding="utf-8")
     assert "```mermaid" in (RACINE / "README.md").read_text(encoding="utf-8")
+
+
+def test_l_etat_de_l_art_cite_ses_sources():
+    page = (RACINE / "docs/project/etat-de-lart.md").read_text(encoding="utf-8")
+    references = page[page.index("## Références"):]
+    entrees = references.split("\n- ")[1:]
+    assert len(entrees) >= 15
+    assert [e[:60] for e in entrees if "](https://" not in e] == []
+    assert "project/etat-de-lart" in (RACINE / "docs/index.md").read_text(encoding="utf-8")
