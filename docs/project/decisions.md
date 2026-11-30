@@ -10,6 +10,104 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — L'entraînement harmonisé gagne en exactitude, mais ne remplit pas sa règle
+
+**Question.** Des cibles d'entraînement plus cohérentes font-elles mieux que les
+deux règles appliquées en sortie ? La règle de décision était fixée avant la
+mesure (entrée « Deux conventions harmonisées »).
+
+**Entraînement.** Même protocole que le témoin `cbc759e`, seules les cibles
+changent : 13 905 lignes pour « ف ال » et 3 327 pour la virgule, sur 960 000.
+Départ des poids du mélange 3, 7 500 pas, 5 h 43. La perte de départ est de
+0,1155, comme attendu. Les pertes de validation sont de 0,1200, 0,1177 puis
+0,1168 : le dernier checkpoint est bien celui gardé.
+
+**Mesure**, par `python -m evaluation.apparier byt5_harmonise.csv
+byt5_moulsout_sans_latin.csv --harmoniser deux`. Les règles de sortie sont
+appliquées aux deux modèles, en fp32 :
+
+| | `cbc759e` | harmonisé | écart, intervalle à 95 % |
+|---|---:|---:|---:|
+| évaluation, 678 phrases : CER | 0,0938 | 0,0934 | −0,0004 [−0,0027 ; +0,0018] |
+| évaluation : WER | 35,6 % | 34,8 % | −0,8 point [−1,6 ; +0,1] |
+| évaluation : SA | 32,7 % | **34,2 %** | **+1,5 point [+0,3 ; +2,8]** |
+| réglage, 172 phrases : CER | 0,0945 | 0,0920 | −0,0025 [−0,0102 ; +0,0034] |
+| réglage : WER | 32,4 % | 31,2 % | −1,2 point [−2,9 ; +0,3] |
+| réglage : SA | 32,0 % | 31,4 % | −0,6 point [−2,9 ; +1,7] |
+
+| condition, sur l'évaluation | résultat | remplie |
+|---|---|---|
+| plus de phrases améliorées que dégradées, p < 0,05 | 61 contre 47, p = 0,21 | **non** |
+| le WER baisse, la SA ne baisse pas | −0,8 point, +1,5 point | oui |
+| au plus 2 phrases en latin | 0 | oui |
+
+**Décision.** La première condition n'est pas remplie : **`cbc759e` reste le
+témoin, avec les règles en sortie.** La règle n'est pas changée après coup, même
+si le gain de SA la rend décevante.
+
+**Ce que ce résultat apporte quand même.** Depuis le mélange 3, c'est le
+premier modèle dont l'écart de SA avec son témoin a un intervalle positif : 15 phrases exactes gagnées, 5 perdues,
+p = 0,041. Trois raisons empêchent d'en faire une preuve :
+
+- le réglage ne le confirme pas : 2 phrases gagnées, 3 perdues. Il est petit, et
+  son intervalle est compatible avec une hausse comme avec une baisse ;
+- plusieurs modèles ont déjà été comparés sur ces phrases, sans correction pour
+  les comparaisons multiples ;
+- chaque modèle n'a été entraîné qu'une fois. Un écart de dix phrases peut venir
+  de l'entraînement lui-même.
+
+Ce gain ne se réduit pas à la ponctuation. Parmi les 15 phrases gagnées,
+`cbc759e` n'avait qu'un écart de ponctuation dans 2 cas et d'espaces dans 2
+autres. Sans ponctuation, la SA passe de 35,1 à 36,1 %.
+
+**Entrées bruitées**, évaluation, mêmes entrées, sans règles de sortie, de
+`cbc759e` au modèle harmonisé. La première ligne donne l'écart propre sous les
+mêmes conditions :
+
+| entrée | CER | WER | SA | meilleures / pires | p | exactes gagnées / perdues |
+|---|---:|---:|---:|---:|---:|---:|
+| propre, 678 phrases | 0,0946 → 0,0934 | 36,0 → 34,8 % | 32,4 → 34,2 % | 72 / 52 | 0,088 | 17 / 5 |
+| **lettres allongées**, 675 | 0,2113 → 0,1572 | 40,0 → 38,2 % | 25,0 → 27,1 % | 107 / 56 | < 0,001 | 18 / 4 |
+| **emoji ajouté**, 678 | 0,1052 → 0,1046 | 36,9 → 35,8 % | 28,8 → 31,7 % | 87 / 59 | 0,025 | 24 / 4 |
+
+Pour les douze autres bruits, aucun effet significatif sur les phrases, dans un
+sens comme dans l'autre. Ces tests n'étaient pas prévus par la règle et ne
+tiennent pas compte de leur nombre : celui des lettres allongées résisterait à
+une correction sur 14 bruits, celui des emojis non.
+
+**Lettres allongées : moins de boucles, mais pas seulement.** Les sorties plus de
+trois fois trop longues passent de 10 à 5. Elles sont toutes inachevées et
+portent une grande partie de l'écart de CER. Sans les 10 phrases concernées chez
+l'un ou l'autre modèle, il reste un gain : 0,1264 → 0,1143. Le défaut n'est donc
+pas corrigé.
+
+**Écriture phonétique**, avec le détecteur de l'entrée sur DODa-10K. Avec une
+majuscule initiale, 13 sorties la quittent et 1 y arrive (p = 0,002). Tout en
+majuscules, 5 la quittent et 1 y arrive, ce qui n'est pas significatif
+(p = 0,22). L'harmonisation ne retire donc pas ce défaut : il reste 30 sorties
+signalées sur 394 avec une majuscule initiale, contre 42.
+
+**Questions.** Sur les 7 `؟` justes que `cbc759e` ajoute sur le réglage, le
+modèle harmonisé en perd un : `kirahowa ljow tmak`, « how is the weather there »
+dans TerjamaBench, est bien une question.
+
+**Phrases du réglage relues.** Les changements vont dans les deux sens. Le modèle
+corrige حامدين, شي بلاصة et التيوري, mais remplace تلاتة par ثلاثة. Aucune règle
+n'en est tirée.
+
+**Ce que ça entraîne.**
+
+- **L'expérience sans DODa-10K peut partir**, avec `HARMONISE = False` et
+  `cbc759e` pour témoin. Souleymane a accepté de préparer cette expérience. La
+  règle proposée dans l'entrée sur DODa-10K devient celle qui la juge.
+- **Le modèle harmonisé n'est pas écarté.** Pour savoir si son gain de SA est
+  réel, il faudrait réentraîner le témoin et le modèle harmonisé avec une autre
+  graine, soit environ 11 h de GPU, et fixer la règle avant. Cela mesurerait
+  aussi la variation d'un entraînement à l'autre, inconnue à ce jour. C'est une
+  proposition, pas encore une décision.
+
+---
+
 ## 30 novembre 2026 — moul_sout 36k n'apporte rien, et moul_sout est synthétique
 
 **Accès et mesure.** L'accès à `atlasia/moul_sout_transliteration_36k` est ouvert.
