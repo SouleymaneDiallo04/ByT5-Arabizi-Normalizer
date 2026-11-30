@@ -520,6 +520,16 @@ sa quantification et sa robustesse mesurées.
 | `cbc759e` − témoin | −0,0058 [−0,0102 ; −0,0017] | −2,3 [−3,9 ; −0,9] | +0,9 [−0,7 ; +2,7] |
 ```
 
+**Cibles harmonisées.** Le même entraînement que le candidat, avec deux
+conventions d'écriture unifiées dans les cibles, gagne en SA. Avec ces conventions
+appliquées aux sorties des deux modèles, l'écart est de +1,5 point [+0,3 ; +2,8].
+Il est de −0,0004 [−0,0027 ; +0,0018] pour le CER et de −0,8 point [−1,6 ; +0,1]
+pour le WER. **Il n'a pourtant pas été retenu :** la règle fixée avant la mesure
+demandait aussi nettement plus de phrases améliorées que dégradées. Il y en a 61
+contre 47 (p = 0,21). Les 172 phrases de réglage ne confirment pas ce gain, et un
+seul entraînement ne permet pas de l'attribuer aux données. D'autres graines
+seraient nécessaires.
+
 **Robustesse.** Entraîner le candidat avec trois types de fautes améliore ses
 résultats sur ces fautes. Aucun gain significatif n'apparaît sur les trois autres
 fautes testées (p = 0,20, 0,33 et 0,83). Des travaux en traduction automatique ont
