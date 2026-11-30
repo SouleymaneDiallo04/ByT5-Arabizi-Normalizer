@@ -3,7 +3,8 @@
 import pandas as pd
 import pytest
 
-from donnees.harmoniser import coller_fa, harmoniser, harmoniser_fichier, virgule_arabe
+from donnees.harmoniser import (coller_fa, harmoniser, harmoniser_fichier,
+                                retirer_question, virgule_arabe)
 
 
 def test_coller_fa():
@@ -46,3 +47,12 @@ def test_le_test_est_refuse():
     d = pd.DataFrame({"id": ["terjama_0001"], "source": ["x"], "darija_norm": ["ف الدار"]})
     with pytest.raises(ValueError, match="test"):
         harmoniser_fichier(d)
+
+
+def test_retirer_question():
+    assert retirer_question("wach kliti", "واش كليتي؟") == "واش كليتي"
+    assert retirer_question("wach kliti", "واش كليتي ؟") == "واش كليتي"
+    # L'entree pose la question, ou le signe n'est pas final : rien ne change.
+    assert retirer_question("wach kliti?", "واش كليتي؟") == "واش كليتي؟"
+    assert retirer_question("wach kliti؟", "واش كليتي؟") == "واش كليتي؟"
+    assert retirer_question("labas hamdulah", "لاباس؟ حمد الله") == "لاباس؟ حمد الله"

@@ -10,6 +10,68 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — L'exactitude de phrase stagne, et un `؟` ajouté l'explique en partie
+
+**Ce qui manquait.** Le test du signe ne dit rien de la taille d'un écart, ni du
+WER. `evaluation/apparier.py` ajoute un bootstrap apparié : 10 000 tirages de
+phrases, les mêmes pour les deux modèles, et l'intervalle à 95 % de chaque écart.
+Il suppose les phrases indépendantes, ce que les quasi-doublons du test ne
+respectent pas tout à fait. Il ne mesure pas la variation d'un entraînement à
+l'autre, qui reste inconnue.
+
+| évaluation, 678 phrases | écart de CER | écart de WER, points | écart de SA, points |
+|---|---:|---:|---:|
+| mélange 3 − baseline | −0,0666 [−0,0757 ; −0,0577] | −11,5 [−13,9 ; −9,1] | +14,6 [+11,2 ; +18,1] |
+| prolongé − mélange 3 | −0,0029 [−0,0074 ; +0,0010] | −0,5 [−1,6 ; +0,5] | −0,6 [−1,9 ; +0,7] |
+| `cbc759e` − prolongé | −0,0058 [−0,0102 ; −0,0017] | −2,3 [−3,9 ; −0,9] | +0,9 [−0,7 ; +2,7] |
+| `cbc759e` − mélange 3 | −0,0087 [−0,0138 ; −0,0040] | −2,9 [−4,3 ; −1,5] | +0,3 [−1,5 ; +2,1] |
+| bruité − `cbc759e` | +0,0017 [−0,0014 ; +0,0051] | +0,4 [−0,6 ; +1,5] | +0,6 [−1,0 ; +2,4] |
+
+**Lecture.** Sur ces phrases, `cbc759e` améliore le CER et le WER du mélange 3 et
+de son témoin : les intervalles ne contiennent pas 0. **Aucune amélioration de la
+SA n'est établie depuis le mélange 3**, alors que le cadrage l'impose.
+
+**Pourquoi la SA stagne.** Une phrase fausse l'est souvent de peu. Avec
+`cbc759e`, 110 des 458 phrases fausses de l'évaluation sont à un caractère de
+l'exactitude, et 121 à deux : la moitié en tout. Sur le réglage, beaucoup
+d'écarts d'un caractère sont des variantes d'écriture, comme غنسخف et غانسخف. La
+SA chute aussi avec la longueur : 71 % pour un mot, 2 % à partir de neuf.
+
+**Un cas réglable.** Le modèle ajoute un `؟` final que l'entrée ne porte pas. Sur
+le réglage, avec `cbc759e`, c'est faux 7 fois sur 7, et 9 fois sur 9 avec le
+modèle prolongé. `retirer_question` (`donnees/harmoniser.py`) l'enlève quand
+l'entrée n'a aucun point d'interrogation. C'est une règle de sortie, mesurée par
+`--question`.
+
+| `cbc759e` | CER | WER | SA | meilleures / pires | exactes gagnées / perdues |
+|---|---:|---:|---:|---:|---:|
+| réglage, harmonisé → et `؟` retiré | 0,0945 → 0,0927 | 32,4 → 31,8 % | 32,0 → 33,1 % | 7 / 0 | 2 / 0 |
+| évaluation, harmonisé → et `؟` retiré | 0,0938 → 0,0921 | 35,6 → 34,9 % | 32,7 → 34,1 % | 28 / 1 | 9 / 0 |
+| évaluation, tel quel → les trois règles | 0,0946 → **0,0921** | 36,0 → **34,9 %** | 32,4 → **34,1 %** | 45 / 7 | 11 / 0 |
+
+Sur l'évaluation, l'écart de SA des trois règles est de +1,6 point [+0,7 ; +2,7].
+La règle du `؟` seule progresse aussi sur le mélange 3 (SA 32,4 → 33,2 %) et sur
+le modèle bruité (33,5 → 34,4 %), règles d'harmonisation déjà appliquées.
+
+**Réserves.**
+
+- La règle a été fixée sur le réglage, mais j'avais déjà vu des ponctuations en
+  trop dans les totaux de l'évaluation : ce gain est un peu optimiste.
+- **Elle contredit un exemple de PO-01.** Le cahier présente comme une réussite
+  que `fin ghadi daba` donne فين غادي دابا؟, avec un signe que l'entrée n'a pas.
+  Les références du réglage vont dans l'autre sens : sans point d'interrogation
+  en entrée, une seule sur 165 se termine par `؟`.
+- Un vrai utilisateur peut vouloir ce signe. La règle suit l'entrée et les
+  références de TerjamaBench, sans dire ce qu'il préfère.
+
+**Décision.** La règle reste un outil de mesure, inactif dans le service : la
+retenir change le comportement décrit par PO-01 et demande une décision
+explicite. Elle n'entre pas dans la règle de l'entraînement harmonisé, fixée
+avant elle, et reste à part dans la comparaison. Toute nouvelle comparaison donne
+CER, WER et SA avec leur intervalle.
+
+---
+
 ## 30 novembre 2026 — Règle du second entraînement bruité, fixée avant toute mesure
 
 **Question.** Le premier entraînement bruité ne généralise pas à trois fautes

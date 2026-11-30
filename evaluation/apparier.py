@@ -6,6 +6,15 @@ fichiers de predictions phrase par phrase, sur le reglage et sur l'evaluation :
 phrases exactes gagnees et perdues, phrases meilleures et pires, chacune avec
 le test du signe ; puis par variete regionale et par theme.
 
+Le test du signe compte les phrases qui gagnent ou perdent des caracteres, et
+les phrases exactes. Il ne dit rien de la taille d'un ecart, ni du WER. Le
+bootstrap apparie complete : il retire les phrases au hasard avec remise, les
+memes pour les deux modeles, et donne l'intervalle a 95 % de chaque ecart de
+CER, WER et SA. Un intervalle qui contient 0 ne permet pas d'etablir un ecart,
+sans prouver l'egalite. Il suppose les phrases independantes, ce que les
+quasi-doublons du test ne respectent pas tout a fait, et ne mesure pas la
+variation d'un entrainement a l'autre.
+
 Il compte aussi les sorties restees en latin, et les caracteres que le modele
 ajoute ou oublie le plus : espaces, ل et ا (journal du 21 novembre).
 Avec --sans-latin, la comparaison se restreint aux phrases ou aucune des deux
@@ -15,6 +24,8 @@ sorties, et une phrase recopiee en latin par un modele en sort.
 --harmoniser applique donnees/harmoniser.py aux predictions, jamais aux
 references : « apres » mesure ce que les regles apportent a un modele, « deux »
 juge un entrainement harmonise contre un temoin qui a recu les memes regles.
+
+--question, separee, retire de meme le ؟ final que l'entree ne porte pas.
 
 La ventilation par categorie se lit avec :
     python -m evaluation.erreurs apres.csv avant.csv
@@ -29,16 +40,19 @@ import collections
 import math
 import re
 
+import numpy as np
 import pandas as pd
 
 from donnees.decouper_test import prelever
-from donnees.harmoniser import harmoniser
+from donnees.harmoniser import harmoniser, retirer_question
 from evaluation.erreurs import aligner
-from evaluation.evaluate import mesurer, normaliser
+from evaluation.evaluate import distance, mesurer, normaliser
 from evaluation.relecture import par_phrase
 
 LATIN = re.compile(r"[A-Za-z]")
 SURVEILLES = (" ", "ل", "ا")
+TIRAGES = 10_000
+GRAINE_BOOTSTRAP = 20261130
 
 
 def signe(gagnees, perdues):
@@ -78,6 +92,36 @@ def comparer(d):
     }
 
 
+def _comptes(references, predictions):
+    """Par phrase : erreurs et longueur en caracteres, en mots, et exactitude."""
+    lignes = []
+    for r, p in zip(references, predictions):
+        r, p = normaliser(str(r)), normaliser(str(p))
+        lignes.append((distance(p, r), len(r), distance(p.split(), r.split()),
+                       len(r.split()), p == r))
+    return np.array(lignes, dtype=float)
+
+
+def _metriques(comptes, poids):
+    """CER, WER et SA de chaque tirage, au niveau du corpus comme mesurer."""
+    s = poids @ comptes
+    return np.stack([s[:, 0] / s[:, 1], s[:, 2] / s[:, 3],
+                     s[:, 4] / poids.sum(axis=1)], axis=1)
+
+
+def intervalles(d, tirages=TIRAGES, graine=GRAINE_BOOTSTRAP):
+    """Ecart apres - avant de chaque metrique, et son intervalle a 95 %."""
+    a = _comptes(d["darija_norm"], d["avant"])
+    b = _comptes(d["darija_norm"], d["apres"])
+    n = len(d)
+    ecart = (_metriques(b, np.ones((1, n))) - _metriques(a, np.ones((1, n))))[0]
+    poids = np.random.default_rng(graine).multinomial(n, np.full(n, 1 / n), size=tirages)
+    tires = _metriques(b, poids) - _metriques(a, poids)
+    bas, haut = np.percentile(tires, [2.5, 97.5], axis=0)
+    return {m: (float(ecart[i]), float(bas[i]), float(haut[i]))
+            for i, m in enumerate(("cer", "wer", "sa"))}
+
+
 def asymetries(references, predictions, caracteres=SURVEILLES):
     """Pour chaque caractere, combien de fois il est en trop ou manquant."""
     comptes = collections.Counter()
@@ -102,6 +146,14 @@ def afficher(nom, c):
           f"p = {c['p_phrases']:.3f}")
 
 
+def afficher_intervalles(ic):
+    (c, cb, ch), (w, wb, wh), (s, sb, sh) = ic["cer"], ic["wer"], ic["sa"]
+    print("ecart apres - avant, intervalle a 95 % (bootstrap apparie) :")
+    print(f"  CER {c:+.4f} [{cb:+.4f} ; {ch:+.4f}]")
+    for nom, e, bas, haut in (("WER", w, wb, wh), ("SA ", s, sb, sh)):
+        print(f"  {nom} {100 * e:+.1f} points [{100 * bas:+.1f} ; {100 * haut:+.1f}]")
+
+
 def par_groupe(d, colonne):
     print(f"\n== evaluation, par {colonne}")
     print(f"{'avant -> apres':22}{'phrases':>8}{'CER':>17}{'WER %':>15}{'SA %':>15}"
@@ -122,14 +174,20 @@ def main():
                    help="seulement les phrases ou aucune sortie n'a de latin")
     p.add_argument("--harmoniser", choices=["apres", "deux"],
                    help="harmonise les predictions du premier fichier, ou des deux")
+    p.add_argument("--question", choices=["apres", "deux"],
+                   help="retire le ؟ final que l'entree ne porte pas")
     a = p.parse_args()
 
     apres, avant = pd.read_csv(a.apres), pd.read_csv(a.avant)
     if apres["id"].tolist() != avant["id"].tolist():
         raise SystemExit("les deux fichiers ne portent pas les memes phrases")
     d = apres.rename(columns={"prediction": "apres"}).assign(avant=avant["prediction"])
-    for colonne in {"apres": ["apres"], "deux": ["apres", "avant"]}.get(a.harmoniser, []):
+    cotes = {"apres": ["apres"], "deux": ["apres", "avant"]}
+    for colonne in cotes.get(a.harmoniser, []):
         d[colonne] = d[colonne].map(lambda t: harmoniser(normaliser(str(t))))
+    for colonne in cotes.get(a.question, []):
+        d[colonne] = [retirer_question(str(e), normaliser(str(t)))
+                      for e, t in zip(d["transliteration"], d[colonne])]
     # Le prelevement se fait sur les 850 phrases, avant tout filtre : il est
     # stratifie et seme, et ne retomberait pas sur les memes phrases sinon.
     reglage, evaluation = prelever(d)
@@ -138,8 +196,9 @@ def main():
         d, reglage, evaluation = garder(d), garder(reglage), garder(evaluation)
         print("Phrases ou aucune des deux sorties n'a de latin : diagnostic seulement.")
 
-    afficher("reglage", comparer(reglage))
-    afficher("evaluation", comparer(evaluation))
+    for nom, x in (("reglage", reglage), ("evaluation", evaluation)):
+        afficher(nom, comparer(x))
+        afficher_intervalles(intervalles(x))
     par_groupe(evaluation, "annotator_dialect")
     par_groupe(evaluation, "topic")
 

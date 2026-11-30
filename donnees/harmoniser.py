@@ -50,6 +50,17 @@ def harmoniser(texte):
     return virgule_arabe(coller_fa(texte))
 
 
+def retirer_question(entree, sortie):
+    """Retire le ؟ final d'une sortie quand l'entree n'a aucun point d'interrogation.
+
+    Regle de sortie seulement, separee de harmoniser : elle a besoin de l'entree.
+    Sur le reglage, ce signe ajoute est faux 7 fois sur 7 (journal du 30 novembre).
+    """
+    if "?" in entree or "؟" in entree:
+        return sortie
+    return re.sub(r"\s*؟+\s*$", "", sortie)
+
+
 def harmoniser_fichier(d):
     """Cibles harmonisees, et bilan par source : lignes, formes avant, changements."""
     if d["id"].astype(str).str.startswith("terjama_").any():
