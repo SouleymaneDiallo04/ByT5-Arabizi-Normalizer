@@ -10,6 +10,97 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — DODa-10K apprend au modèle une seconde façon d'écrire
+
+**Point de départ.** Sur le réglage, 59 des 189 mots remplacés par `cbc759e`,
+règles d'harmonisation appliquées, ne diffèrent de la référence que par des
+voyelles longues, dans 50 phrases. Les phrases ont été relues avec l'arabizi et
+la traduction anglaise, et en entier pour les cas ambigus. **Le classement
+ci-dessous est une proposition, à valider par une personne qui parle darija :**
+
+| classement proposé | mots | exemples, référence → sortie |
+|---|---:|---|
+| variante du même mot | 29 | غنمشي → غانمشي, إلا → إيلا, مشا → مشى |
+| erreur probable | 10 | وشورط (short) → وشرط, نابغة → نبيغة, ملال → ملل |
+| espace, article ou alignement | 7 | و حنا → وحنا, لواحد → الواحد |
+| cas à trancher | 6 | حاس → حس, كتعواج → كتعوج |
+| sortie plus proche de l'arabizi | 4 | `ntla9aw` : نتلاقو → نتلاقاو |
+| écriture phonétique de toute la phrase | 3 | على → علا, فالمغرب → فلمغريب |
+
+La moitié sont donc des variantes : aucune règle n'en est tirée. Les 3 derniers
+ont mené à un problème plus large.
+
+**Constat.** Certaines phrases passent entièrement à une écriture phonétique :
+`t9der tsafr… flmghrib…` donne فلمغريب, والاكين, بلاسا, لمدينا et فناداري.
+
+**Cause probable, la cible de DODa-10K.** `python -m evaluation.registre`, sur
+`train_v3.csv` :
+
+- **DODa-10K écrit en phonétique** : والاكين à 97 %, علا à 98 %, لخدما à 95 %. Ces
+  trois formes sont à 0 % dans toutes les autres sources locales où le couple
+  apparaît. NileChat, 42 % du mélange, n'a pas été examiné.
+- **Les cibles se contredisent.** 8 211 de ses 9 444 lignes (86,9 %) ont le même
+  arabizi qu'une ligne d'une autre source, et une autre cible à chaque fois. Pour
+  `ch7al hadi f ssa3a`, le corpus donne شحال هادي ف الساعا et شحال هادي فالساعة؟.
+
+Une autre hypothèse a été écartée : les majuscules à l'intérieur des mots, qui
+notent les emphatiques. DODa-audio-V3 en a autant (22,9 % contre 22,6 %), avec
+une écriture courante.
+
+**Effet sur les sorties.** Un détecteur appris sur les suites de lettres des
+cibles retrouve 66,4 % des lignes phonétiques non vues, pour 1 % de fausses
+alertes. Sur les 440 phrases d'évaluation de trois mots et plus, il signale 20
+sorties de `cbc759e` (4,5 %) et 16 références (3,6 %) : **sur le texte propre,
+l'excès total est faible**. 15 sorties sont signalées sans que leur référence le
+soit. Elles portent 75 des 1 519 erreurs de caractère de l'évaluation (4,9 %),
+dont une partie peut avoir une autre cause.
+
+**L'effet grandit avec des entrées courantes.** Mêmes phrases d'évaluation,
+`cbc759e` en fp32, part des sorties signalées sans puis avec le bruit :
+
+| bruit | phrases | sans → avec | basculent / reviennent | p |
+|---|---:|---:|---:|---:|
+| **majuscule initiale** | 394 | 4,3 → **10,7 %** | 26 / 1 | < 0,001 |
+| tout en majuscules | 440 | 4,5 → 8,9 % | 19 / 0 | < 0,001 |
+| emoji ajouté | 440 | 4,5 → 8,2 % | 17 / 1 | < 0,001 |
+| ponctuation répétée | 440 | 4,5 → 8,0 % | 18 / 3 | 0,002 |
+
+Le réglage, 110 phrases, ne montre d'effet significatif pour aucun d'eux. Le
+détecteur se trompe aussi : il signale par exemple لايسمح, qui n'est pas une
+transcription phonétique. La mesure de robustesse n'avait trouvé aucun effet
+significatif de la majuscule initiale sur les erreurs de caractère. Le lien avec
+DODa-10K reste à prouver.
+
+**Correction automatique écartée.** DODa-audio donne la version phonétique et la
+version courante d'une phrase. 8 240 lignes de DODa-10K y ont le même arabizi et
+la même version phonétique. Mais la version courante a perdu 1 343 des 1 511 `؟`
+finaux. Pour 292 lignes, ses consonnes diffèrent de plus de 30 %, et certaines
+changent de sens : `achnahoa ATM?` devient « où y a-t-il un distributeur ? ».
+
+**Expérience proposée, à décider.** Le même entraînement que le témoin, sans
+DODa-10K, seule variable changée. Les données restent dans le corpus : seule
+l'expérience dira s'il faut les écarter. Les poids de départ, ceux du mélange 3,
+ont déjà appris cette source, ce qui peut réduire l'effet mesuré. Elle doit
+précéder le second entraînement bruité, dont les copies reprennent aussi
+DODa-10K.
+
+**Règle proposée, avant toute mesure**, sur l'évaluation, contre le témoin et
+avec les mêmes règles en sortie. Le modèle est retenu s'il remplit les quatre
+conditions :
+
+1. **test propre** : ni les phrases ni les phrases exactes ne se dégradent
+   significativement, et aucun intervalle à 95 % du CER, du WER ou de la SA n'est
+   entièrement du mauvais côté ;
+2. au plus 2 phrases restent en latin ;
+3. **registre** : avec la majuscule initiale comme tout en majuscules, plus de
+   sorties quittent l'écriture phonétique qu'il n'en arrive (p < 0,05). Le
+   détecteur et son seuil restent ceux appris ici ;
+4. **questions** : parmi les 7 du réglage auxquelles `cbc759e` ajoute un `؟` juste,
+   au plus une le perd. DODa-10K en montre beaucoup au modèle, et la version
+   courante de DODa-audio les retire souvent.
+
+---
+
 ## 30 novembre 2026 — L'exactitude de phrase stagne depuis le mélange 3
 
 **Ce qui manquait.** Le test du signe ne dit rien de la taille d'un écart, ni du
