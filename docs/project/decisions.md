@@ -355,6 +355,25 @@ la même base et les mêmes cibles.
 Cette règle ne corrige pas les comparaisons multiples, et l'évaluation a déjà
 servi plusieurs fois : ses valeurs de p restent optimistes.
 
+**Choix des fautes : les quatre sont gardées.** Mesure faite ensuite, avec
+`cbc759e` seul, en fp32 et sans règles de sortie, sur les 172 phrases de réglage :
+
+| faute, phrases | CER, propre → bruité | WER | SA | pires / meilleures | p |
+|---|---:|---:|---:|---:|---:|
+| lettre ajoutée, 171 | 0,0963 → 0,1505 | 33,2 → 47,0 % | 31,6 → 5,8 % | 125 / 7 | < 0,001 |
+| mot coupé, 171 | 0,0963 → 0,1669 | 33,2 → 60,6 % | 31,6 → 2,9 % | 140 / 9 | < 0,001 |
+| voyelle changée, 171 | 0,0963 → 0,1147 | 33,2 → 39,4 % | 31,6 → 18,1 % | 67 / 6 | < 0,001 |
+| voisine QWERTY, 169 | 0,0960 → 0,1556 | 33,2 → 50,0 % | 31,4 → 1,2 % | 140 / 5 | < 0,001 |
+
+Il en fallait au moins trois. Le test est donc valable, et la condition 3 demande
+au moins **deux progrès significatifs sur quatre**, sans dégradation
+significative. Une seule faute fabriquée suffit à faire perdre presque toutes les
+phrases exactes, sauf la voyelle changée. Cela ne dit rien de sa fréquence dans de
+vrais messages.
+
+**Témoin.** L'entraînement harmonisé n'est pas retenu. L'expérience sans DODa-10K
+passe avant celle-ci : elle fixe la base, donc le témoin.
+
 ---
 
 ## 30 novembre 2026 — L'entraînement bruité ne généralise pas aux fautes neuves
@@ -365,16 +384,16 @@ mieux des fautes qu'il n'a jamais vues ?
 **Mesure.** `robustesse_modele.py --jeu neufs`, en fp32, sur l'évaluation, contre
 le témoin `cbc759e`. Poids du modèle bruité : `5506f2e`, branche `bruit`.
 
-| évaluation, témoin → bruité | CER | meilleures / pires | p | exactes gagnées / perdues |
-|---|---:|---:|---:|---:|
-| consonne oubliée, 670 phrases | 0,1454 → 0,1468 | 70 / 87 | 0,20 | 4 / 3 |
-| lettre doublée, 670 | 0,1016 → 0,1038 | 68 / 81 | 0,33 | 13 / 19 |
-| lettre voisine, 670 | 0,1468 → 0,1470 | 93 / 97 | 0,83 | 9 / 5 |
+| évaluation, témoin → bruité | CER | WER | SA | meilleures / pires | p | exactes gagnées / perdues |
+|---|---:|---:|---:|---:|---:|---:|
+| consonne oubliée, 670 phrases | 0,1454 → 0,1468 | 49,1 → 49,1 % | 4,6 → 4,8 % | 70 / 87 | 0,20 | 4 / 3 |
+| lettre doublée, 670 | 0,1016 → 0,1038 | 36,8 → 37,5 % | 28,1 → 27,2 % | 68 / 81 | 0,33 | 13 / 19 |
+| lettre voisine, 670 | 0,1468 → 0,1470 | 49,1 → 49,4 % | 3,3 → 3,9 % | 93 / 97 | 0,83 | 9 / 5 |
 
-Cette passe a tourné sur une version du script antérieure à l'affichage du WER et
-de la SA. L'écart de SA se déduit des phrases exactes : +0,1, −0,9 et +0,6 point.
-Le WER reste à relever dans les fichiers de sorties. Le réglage montre la même
-absence de gain.
+Le WER et la SA viennent d'une seconde passe, faite avec la version du script qui
+les affiche. Elle retrouve les mêmes CER, les mêmes nombres de phrases et les
+mêmes p que la première. Aucun WER ne baisse. Le réglage montre la même absence
+de gain.
 
 **Lecture.** Aucun des trois bruits ne progresse, et aucun ne se dégrade
 significativement. La règle fixée avant la mesure en demandait deux avec
