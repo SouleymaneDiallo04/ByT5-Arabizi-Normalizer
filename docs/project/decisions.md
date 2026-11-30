@@ -10,7 +10,7 @@ Les plus récentes d'abord.
 
 ---
 
-## 30 novembre 2026 — L'exactitude de phrase stagne, et un `؟` ajouté l'explique en partie
+## 30 novembre 2026 — L'exactitude de phrase stagne depuis le mélange 3
 
 **Ce qui manquait.** Le test du signe ne dit rien de la taille d'un écart, ni du
 WER. `evaluation/apparier.py` ajoute un bootstrap apparié : 10 000 tirages de
@@ -37,38 +37,34 @@ l'exactitude, et 121 à deux : la moitié en tout. Sur le réglage, beaucoup
 d'écarts d'un caractère sont des variantes d'écriture, comme غنسخف et غانسخف. La
 SA chute aussi avec la longueur : 71 % pour un mot, 2 % à partir de neuf.
 
-**Un cas réglable.** Le modèle ajoute un `؟` final que l'entrée ne porte pas. Sur
-le réglage, avec `cbc759e`, c'est faux 7 fois sur 7, et 9 fois sur 9 avec le
-modèle prolongé. `retirer_question` (`donnees/harmoniser.py`) l'enlève quand
-l'entrée n'a aucun point d'interrogation. C'est une règle de sortie, mesurée par
-`--question`.
+**Une règle essayée, puis retirée : enlever le `؟` ajouté.** Le modèle ajoute
+parfois un `؟` final que l'entrée n'a pas. Sur le réglage, avec `cbc759e`, aucune
+des 7 références concernées ne le porte. J'en avais conclu qu'il était faux, et
+proposé de le retirer. **C'était une erreur, relevée par Souleymane** : les 7
+phrases sont de vraies questions, comme `wach kliti chi haja ola walo` ou
+`chal 3omrak`. Leur `؟` est correct, et PO-01 présente ce comportement comme une
+réussite. La référence, elle, n'est pas constante : pour `w9tach bghiti
+ntla9aw`, elle ajoute le `؟` que l'arabizi n'a pas.
 
-| `cbc759e` | CER | WER | SA | meilleures / pires | exactes gagnées / perdues |
-|---|---:|---:|---:|---:|---:|
-| réglage, harmonisé → et `؟` retiré | 0,0945 → 0,0927 | 32,4 → 31,8 % | 32,0 → 33,1 % | 7 / 0 | 2 / 0 |
-| évaluation, harmonisé → et `؟` retiré | 0,0938 → 0,0921 | 35,6 → 34,9 % | 32,7 → 34,1 % | 28 / 1 | 9 / 0 |
-| évaluation, tel quel → les trois règles | 0,0946 → **0,0921** | 36,0 → **34,9 %** | 32,4 → **34,1 %** | 45 / 7 | 11 / 0 |
+Cette règle aurait fait passer la SA d'évaluation de 32,7 à 34,1 %, et le WER de
+35,6 à 34,9 %, règles d'harmonisation déjà appliquées, en retirant un signe juste
+des sorties vérifiées : un meilleur score pour un moins bon résultat. Elle est
+donc retirée du code (elle figurait au commit `62f4a6b`), et **ces chiffres ne
+sont pas des résultats du modèle**. Ils montrent seulement combien peut coûter un
+signe absent de la référence. Les 7 phrases du réglage ont été vérifiées, pas
+celles de l'évaluation.
 
-Sur l'évaluation, l'écart de SA des trois règles est de +1,6 point [+0,7 ; +2,7].
-La règle du `؟` seule progresse aussi sur le mélange 3 (SA 32,4 → 33,2 %) et sur
-le modèle bruité (33,5 → 34,4 %), règles d'harmonisation déjà appliquées.
+Les deux règles de `harmoniser.py` sont d'un autre ordre : elles choisissent une
+écriture parmi plusieurs, sans retirer de signe. La virgule arabe suit PO-03, et
+فالدار remplace ف الدار.
 
-**Réserves.**
+**Ce que ça entraîne.**
 
-- La règle a été fixée sur le réglage, mais j'avais déjà vu des ponctuations en
-  trop dans les totaux de l'évaluation : ce gain est un peu optimiste.
-- **Elle contredit un exemple de PO-01.** Le cahier présente comme une réussite
-  que `fin ghadi daba` donne فين غادي دابا؟, avec un signe que l'entrée n'a pas.
-  Les références du réglage vont dans l'autre sens : sans point d'interrogation
-  en entrée, une seule sur 165 se termine par `؟`.
-- Un vrai utilisateur peut vouloir ce signe. La règle suit l'entrée et les
-  références de TerjamaBench, sans dire ce qu'il préfère.
-
-**Décision.** La règle reste un outil de mesure, inactif dans le service : la
-retenir change le comportement décrit par PO-01 et demande une décision
-explicite. Elle n'entre pas dans la règle de l'entraînement harmonisé, fixée
-avant elle, et reste à part dans la comparaison. Toute nouvelle comparaison donne
-CER, WER et SA avec leur intervalle.
+- Une règle ne se juge plus seulement à son score : les phrases du réglage
+  qu'elle modifie sont lues, pour vérifier qu'elle n'enlève rien de juste.
+- La mesure sans ponctuation, dans `evaluation/conventions.py`, reste la mesure
+  secondaire qui ne pénalise pas ce signe. La mesure stricte reste la principale.
+- Toute nouvelle comparaison donne CER, WER et SA avec leur intervalle.
 
 ---
 

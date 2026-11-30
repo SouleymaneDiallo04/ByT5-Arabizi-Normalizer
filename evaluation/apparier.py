@@ -25,8 +25,6 @@ sorties, et une phrase recopiee en latin par un modele en sort.
 references : « apres » mesure ce que les regles apportent a un modele, « deux »
 juge un entrainement harmonise contre un temoin qui a recu les memes regles.
 
---question, separee, retire de meme le ؟ final que l'entree ne porte pas.
-
 La ventilation par categorie se lit avec :
     python -m evaluation.erreurs apres.csv avant.csv
 
@@ -44,7 +42,7 @@ import numpy as np
 import pandas as pd
 
 from donnees.decouper_test import prelever
-from donnees.harmoniser import harmoniser, retirer_question
+from donnees.harmoniser import harmoniser
 from evaluation.erreurs import aligner
 from evaluation.evaluate import distance, mesurer, normaliser
 from evaluation.relecture import par_phrase
@@ -174,8 +172,6 @@ def main():
                    help="seulement les phrases ou aucune sortie n'a de latin")
     p.add_argument("--harmoniser", choices=["apres", "deux"],
                    help="harmonise les predictions du premier fichier, ou des deux")
-    p.add_argument("--question", choices=["apres", "deux"],
-                   help="retire le ؟ final que l'entree ne porte pas")
     a = p.parse_args()
 
     apres, avant = pd.read_csv(a.apres), pd.read_csv(a.avant)
@@ -185,9 +181,6 @@ def main():
     cotes = {"apres": ["apres"], "deux": ["apres", "avant"]}
     for colonne in cotes.get(a.harmoniser, []):
         d[colonne] = d[colonne].map(lambda t: harmoniser(normaliser(str(t))))
-    for colonne in cotes.get(a.question, []):
-        d[colonne] = [retirer_question(str(e), normaliser(str(t)))
-                      for e, t in zip(d["transliteration"], d[colonne])]
     # Le prelevement se fait sur les 850 phrases, avant tout filtre : il est
     # stratifie et seme, et ne retomberait pas sur les memes phrases sinon.
     reglage, evaluation = prelever(d)
