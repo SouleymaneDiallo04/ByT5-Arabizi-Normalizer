@@ -13,10 +13,11 @@ import pytest
 from service.api import creer_app
 
 RACINE = Path(__file__).resolve().parents[1]
-# Le code execute par le service et l'interface, et celui qui entraine le modele.
-LIVRES = sorted([p for d in ("service", "registre", "validation", "modele")
-                 for p in (RACINE / d).glob("*.py")]
-                + [RACINE / "donnees" / f for f in ("__init__.py", "normalisation.py")])
+# Tout le code Python du projet : service, interface, entrainement, donnees,
+# mesures et generation de la documentation.
+LIVRES = sorted(p for d in ("service", "registre", "validation", "modele", "donnees",
+                            "evaluation", "docs")
+                for p in (RACINE / d).rglob("*.py") if "_build" not in p.parts)
 
 
 @pytest.mark.parametrize("chemin", LIVRES, ids=lambda p: p.relative_to(RACINE).as_posix())

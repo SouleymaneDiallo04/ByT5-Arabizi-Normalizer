@@ -1,3 +1,11 @@
+"""Exporte dans Excel les arabizis qui recoivent plusieurs cibles differentes.
+
+Lit darija_all.csv, garde les cles key_la associees a plusieurs key_ar, et
+ajoute deux colonnes vides a remplir par le relecteur.
+
+Usage : python -m donnees.conflict_detector
+"""
+
 import pandas as pd
 
 INPUT_CSV = "darija_all.csv"

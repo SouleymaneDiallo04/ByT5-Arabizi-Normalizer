@@ -91,6 +91,7 @@ def interroger(url, textes):
 
 
 def main():
+    """Interroge le service ou relit ses sorties, puis mesure le tri par confiance."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--service", help="adresse du service a interroger ; sinon, "
                                      f"relit {FICHIER}")

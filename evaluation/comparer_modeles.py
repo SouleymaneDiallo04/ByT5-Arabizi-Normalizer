@@ -162,6 +162,12 @@ def reglages(candidat, modele, tok):
 
 
 def generer(modele, tok, textes, appareil, source, generation):
+    """Decode des textes par lots et rend une sortie par texte, dans l'ordre.
+
+    Args:
+        source: longueur maximale de l'entree, en jetons.
+        generation: options passees a generate.
+    """
     sorties = []
     for depart in range(0, len(textes), LOT):
         entrees = tok(textes[depart:depart + LOT], return_tensors="pt", padding=True,
@@ -188,6 +194,10 @@ def predire(candidat, modele, tok, phrases, appareil, prefixe):
 
 
 def choisir_prefixe(candidat, modele, tok, reglage, appareil):
+    """Prefixe d'entree au plus faible WER sur le debut du reglage.
+
+    S'il n'y en a qu'un, il est rendu sans essai.
+    """
     prefixes = candidat["prefixes"]
     if len(prefixes) == 1:
         return prefixes[0]
@@ -202,10 +212,12 @@ def choisir_prefixe(candidat, modele, tok, reglage, appareil):
 
 
 def fichier(candidat):
+    """Nom du fichier de predictions d'un candidat."""
     return "comparaison_" + re.sub(r"[^a-z0-9]+", "_", candidat["nom"].lower()).strip("_") + ".csv"
 
 
 def ligne(nom, d, extra=""):
+    """Affiche et rend le CER, le WER et l'exactitude d'un systeme."""
     m = mesurer(d["darija_norm"].map(normaliser),
                 d["prediction"].fillna("").astype(str).map(normaliser))
     print(f"{nom[:38]:38} {m['cer']:>7.4f} {m['wer']:>7.4f} {100 * m['exactitude']:>6.1f}%{extra}",
@@ -214,10 +226,12 @@ def ligne(nom, d, extra=""):
 
 
 def entete():
+    """Affiche l'en-tete du tableau de comparaison."""
     print(f"\n{'modele':38} {'CER':>7} {'WER':>7} {'exact.':>7}")
 
 
 def main():
+    """Compare les modeles sur le reglage, ou sur l'evaluation avec --final."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--final", action="store_true",
                    help="mesure les predictions deja ecrites sur les 678 phrases d'evaluation")

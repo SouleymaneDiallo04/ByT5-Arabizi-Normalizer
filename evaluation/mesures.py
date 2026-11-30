@@ -71,6 +71,7 @@ def latence(modele, tok, phrases, appareil, lot=1):
     groupes = [phrases[i:i + lot] for i in range(0, len(phrases), lot)]
 
     def passe(groupe):
+        """Decode un groupe de phrases sans garder les sorties."""
         entrees = tok([str(p) for p in groupe], return_tensors="pt",
                       padding=True, truncation=True,
                       max_length=MAX_SOURCE).to(appareil)

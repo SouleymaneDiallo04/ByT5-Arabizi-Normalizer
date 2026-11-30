@@ -148,6 +148,7 @@ def ventiler(donnees):
 
 
 def afficher(comptes, natures, exemples, total, libelle):
+    """Affiche les operations d'edition par categorie, avec leurs principaux cas."""
     print(f"\n{libelle} : {total} operations d'edition")
     print(f"{'categorie':<26} {'ops':>6} {'part':>7} {'en trop':>9} "
           f"{'manquant':>9} {'confusion':>10}   principaux cas")

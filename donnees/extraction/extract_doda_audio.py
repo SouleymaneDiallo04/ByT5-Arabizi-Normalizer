@@ -41,6 +41,11 @@ COLS = [COL_TRANSLIT, COL_DARIJA, COL_PHONETIQUE]
 
 
 def entetes():
+    """En-tetes HTTP portant le jeton Hugging Face de la connexion locale.
+
+    Raises:
+        SystemExit: aucun jeton ; le message explique comment se connecter.
+    """
     jeton = get_token()
     if not jeton:
         raise SystemExit(

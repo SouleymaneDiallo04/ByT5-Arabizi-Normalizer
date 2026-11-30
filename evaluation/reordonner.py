@@ -78,6 +78,12 @@ COLONNES = ["id", "transliteration", "darija", "darija_norm",
 
 
 def charger(chemin, echantillon=None):
+    """Lit un fichier en local ou sur le depot du corpus.
+
+    Args:
+        chemin: nom du fichier.
+        echantillon: nombre de lignes a tirer ; toutes si None.
+    """
     try:
         d = pd.read_csv(chemin)
     except FileNotFoundError:
@@ -125,6 +131,7 @@ def modele_de_langue(cibles):
 
 
 def score_langue(texte, unigrammes, bigrammes, vocabulaire):
+    """Log-probabilite moyenne par bigramme de mots, avec lissage additif."""
     suite = ["<d>"] + mots(texte) + ["<f>"]
     if len(suite) < 2:
         return 0.0
@@ -177,11 +184,13 @@ def traits(listes, scores, langue):
 
 
 def choisir(traits_phrase, poids):
+    """Indice de l'hypothese dont le score pondere est le plus eleve."""
     melange = [sum(p * t for p, t in zip(poids, trio)) for trio in traits_phrase]
     return max(range(len(melange)), key=melange.__getitem__)
 
 
 def cer(listes, choix, references):
+    """CER et exactitude des hypotheses choisies, sur l'ensemble des phrases."""
     erreurs = sum(distance(liste[i], r) for liste, i, r in zip(listes, choix, references))
     longueurs = sum(len(r) for r in references) or 1
     exactes = sum(liste[i] == r for liste, i, r in zip(listes, choix, references))

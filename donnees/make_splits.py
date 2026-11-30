@@ -1,3 +1,13 @@
+"""Construit le jeu de test, puis separe le corpus en train et dev.
+
+Le test est TerjamaBench. Toute ligne du corpus dont l'arabe ou l'arabizi y
+figure est retiree. Le decoupage porte sur la phrase arabe : une meme phrase
+n'est jamais a la fois dans train et dans dev. Le dev ne contient aucune
+ligne marquee conflit ou suspect.
+
+Usage, apres donnees.merge_all : python -m donnees.make_splits
+"""
+
 import pandas as pd
 import re
 from huggingface_hub import hf_hub_download

@@ -113,6 +113,7 @@ def systemes(m):
                            "t fort" if s["cle"] == "melange3" else "t", "end"))
     for cle, titre, x0, large, (a, b), reperes, ecrire, complet in panneaux:
         def x(v, x0=x0, large=large, a=a, b=b):
+            """Abscisse d'une valeur dans ce panneau."""
             return x0 + (v - a) / (b - a) * large
         corps.append(texte(x0, 22, titre, "t titre"))
         for v in reperes:
@@ -139,6 +140,7 @@ def longueurs(m):
     haut, bas, gauche, large, barre = 58, 286, 56, LARGEUR - 76, 24
 
     def y(v):
+        """Ordonnee d'une proportion."""
         return bas - v / 0.8 * (bas - haut)
 
     corps = [texte(gauche, 16, "Exactitude de phrase", "t titre")]
@@ -181,6 +183,7 @@ def regions(m):
     bas = haut + pas * len(m["regions"])
 
     def x(v):
+        """Abscisse d'un CER."""
         return gauche + v / 0.30 * large
 
     corps = [texte(gauche, 16, "CER, plus bas = mieux", "t titre")]
