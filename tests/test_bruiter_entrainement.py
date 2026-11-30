@@ -35,3 +35,12 @@ def test_une_copie_qui_tombe_sur_le_test_est_ecartee():
     test = pd.DataFrame({"transliteration": copies["transliteration"].head(1)})
     copies2, ecartees = bruiter(train(), part=1.0, test=test)
     assert ecartees == 1 and len(copies2) == len(copies) - 1
+
+
+def test_le_jeu_cinq_ajoute_deux_fautes():
+    grand = pd.concat([train().assign(id=[f"{k}-{i}" for i in train().id])
+                       for k in range(20)], ignore_index=True)
+    trois, _ = bruiter(grand, part=1.0)
+    cinq, _ = bruiter(grand, part=1.0, jeu="cinq")
+    assert set(trois["source"]) == {"bruit:faute", "bruit:voyelles", "bruit:colles"}
+    assert set(cinq["source"]) == set(trois["source"]) | {"bruit:consonne", "bruit:voisine"}

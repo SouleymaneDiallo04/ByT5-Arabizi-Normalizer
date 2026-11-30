@@ -47,9 +47,19 @@ FICHIER = "robustesse.csv"
 CACHE = "robustesse_cache.csv"
 LOT = 64
 VOYELLES = set("aeiouAEIOU")
-RANGEES = ("azertyuiop", "qsdfghjklm", "wxcvbn")
-VOISINES = {c: [r[k] for k in (j - 1, j + 1) if 0 <= k < len(r)]
-            for r in RANGEES for j, c in enumerate(r)}
+
+
+def voisines(rangees):
+    """Pour chaque lettre, ses voisines de gauche et de droite sur sa rangee."""
+    return {c: [r[k] for k in (j - 1, j + 1) if 0 <= k < len(r)]
+            for r in rangees for j, c in enumerate(r)}
+
+
+VOISINES = voisines(("azertyuiop", "qsdfghjklm", "wxcvbn"))
+VOISINES_QWERTY = {
+    c: propres for c, v in voisines(("qwertyuiop", "asdfghjkl", "zxcvbnm")).items()
+    if (propres := [x for x in v if x not in VOISINES[c]])}
+VOYELLES_PROCHES = {"a": ["e"], "e": ["a", "i"], "i": ["e"], "o": ["u"], "u": ["o"]}
 EMOJIS = ["😂", "🙏", "😍", "👍", "❤️"]
 PONCTUATIONS = ["!!!", "???", "...", "?!", "!!"]
 
@@ -122,8 +132,9 @@ def coller(p, tirage):
     return " ".join(mots[:i] + [mots[i] + mots[i + 1]] + mots[i + 2:])
 
 
-# --- Bruits neufs : jamais montres a l'entrainement (donnees/bruiter_entrainement.py
-# n'apprend que l'echange de deux lettres, les voyelles omises et les mots colles).
+# --- Bruits neufs, jamais montres au premier entrainement bruite (jeu « trois » de
+# donnees/bruiter_entrainement.py). Le jeu « cinq » apprend la consonne oubliee et
+# la lettre voisine : il se juge avec les bruits neufs2, plus bas.
 
 def _une_lettre(p, tirage, convient, remplacer):
     """Change une lettre, tiree parmi celles qui conviennent dans les mots d'au
@@ -158,6 +169,46 @@ def voisine(p, tirage):
         v = tirage.choice(VOISINES[c.lower()])
         return v.upper() if c.isupper() else v
     return _une_lettre(p, tirage, lambda c: c.lower() in VOISINES, remplacer)
+
+
+# --- Bruits neufs2 : absents des jeux d'entrainement « trois » et « cinq ».
+
+def ajouter(p, tirage):
+    """Une touche voisine (AZERTY) frappee en plus, juste apres la bonne."""
+    return _une_lettre(p, tirage, lambda c: c.lower() in VOISINES,
+                       lambda c: c + tirage.choice(VOISINES[c.lower()]))
+
+
+def couper(p, tirage):
+    """Une espace en trop dans un mot, chaque morceau gardant deux caracteres."""
+    mots = p.split()
+    choix = [(i, j) for i, m in enumerate(mots) for j in range(2, len(m) - 1)
+             if m[j - 1].isalnum() and m[j].isalnum()]
+    if not choix:
+        return p
+    i, j = tirage.choice(choix)
+    mots[i] = mots[i][:j] + " " + mots[i][j:]
+    return " ".join(mots)
+
+
+def changer_voyelle(p, tirage):
+    """Une voyelle prise pour une proche : a/e, e/i, o/u."""
+    def remplacer(c):
+        v = tirage.choice(VOYELLES_PROCHES[c.lower()])
+        return v.upper() if c.isupper() else v
+    return _une_lettre(p, tirage, lambda c: c.lower() in VOYELLES_PROCHES, remplacer)
+
+
+def voisine_qwerty(p, tirage):
+    """Une voisine de rangee sur un clavier QWERTY, qui ne l'est pas en AZERTY.
+
+    Ces paires ne sont jamais apprises : le modele qui les corrige a appris a
+    corriger une lettre remplacee, et non retenu des paires de lettres.
+    """
+    def remplacer(c):
+        v = tirage.choice(VOISINES_QWERTY[c.lower()])
+        return v.upper() if c.isupper() else v
+    return _une_lettre(p, tirage, lambda c: c.lower() in VOISINES_QWERTY, remplacer)
 
 
 def convention(motif, remplacement):
@@ -204,8 +255,14 @@ BRUITS_NEUFS = [
     ("lettre doublee", doubler, None),
     ("lettre voisine", voisine, None),
 ]
-JEUX = {"base": BRUITS, "neufs": BRUITS_NEUFS}
-TOUS = BRUITS + BRUITS_NEUFS
+BRUITS_NEUFS2 = [
+    ("lettre ajoutee", ajouter, None),
+    ("mot coupe", couper, None),
+    ("voyelle changee", changer_voyelle, None),
+    ("voisine qwerty", voisine_qwerty, None),
+]
+JEUX = {"base": BRUITS, "neufs": BRUITS_NEUFS, "neufs2": BRUITS_NEUFS2}
+TOUS = BRUITS + BRUITS_NEUFS + BRUITS_NEUFS2
 
 
 def bruiter(test, bruits=BRUITS):
@@ -374,8 +431,8 @@ def main():
                    help="regles de service/pretraitement.py, separees par des virgules")
     p.add_argument("--partie", choices=["reglage", "evaluation", "toutes"], default="toutes")
     p.add_argument("--jeu", choices=list(JEUX), default="base",
-                   help="base : les 14 bruits ; neufs : trois fautes absentes de "
-                        "l'entrainement bruite")
+                   help="base : les 14 bruits ; neufs : trois fautes absentes du premier "
+                        "entrainement bruite ; neufs2 : quatre fautes absentes des deux")
     p.add_argument("--contre", help="autre fichier de sorties : compare les deux passes")
     p.add_argument("--cache", default=CACHE,
                    help="cache des sorties ; un par modele quand le modele est un dossier local")

@@ -6,9 +6,10 @@ import pandas as pd
 import pytest
 
 from evaluation.robustesse_modele import (
-    BRUITS_NEUFS, TOUS, VOISINES, VOYELLES, allonger, bruiter, capitale, chiffre,
-    coller, convention, doubler, emojier, fauter, mesurer, oublier, sans_emojis,
-    sans_ponctuation, sans_voyelles, voisine)
+    BRUITS_NEUFS, BRUITS_NEUFS2, TOUS, VOISINES, VOISINES_QWERTY, VOYELLES,
+    VOYELLES_PROCHES, ajouter, allonger, bruiter, capitale, changer_voyelle,
+    chiffre, coller, convention, couper, doubler, emojier, fauter, mesurer, oublier, sans_emojis,
+    sans_ponctuation, sans_voyelles, voisine, voisine_qwerty)
 
 
 def t(graine="x"):
@@ -103,3 +104,33 @@ def test_bruiter_avec_les_bruits_neufs():
     test = pd.DataFrame({"id": ["a"], "transliteration": ["wach nta mzyan"]})
     assert set(bruiter(test, BRUITS_NEUFS)["bruit"]) == {
         "propre", "consonne oubliee", "lettre doublee", "lettre voisine"}
+
+
+def test_bruits_neufs2():
+    for graine in range(30):
+        b = ajouter("mzyan", t(graine))
+        assert len(b) == 6
+        assert any(b[:j] + b[j + 1:] == "mzyan" and b[j] in VOISINES[b[j - 1]]
+                   for j in range(1, 6))
+        morceaux = couper("mzyan", t(graine)).split(" ")
+        assert "".join(morceaux) == "mzyan" and min(map(len, morceaux)) >= 2
+        v = changer_voyelle("mzyan", t(graine))
+        assert v == "mzyen"
+        q = voisine_qwerty("mzyan", t(graine))
+        (avant, apres), = [(x, y) for x, y in zip("mzyan", q) if x != y]
+        assert apres in VOISINES_QWERTY[avant] and apres not in VOISINES[avant]
+    assert couper("daba", t()) == "da ba"
+    assert couper("chi", t()) == "chi"
+
+
+def test_aucune_paire_qwerty_n_est_une_paire_azerty():
+    assert VOISINES_QWERTY["a"] == ["s"] and VOISINES_QWERTY["n"] == ["m"]
+    assert all(x not in VOISINES[c] for c, v in VOISINES_QWERTY.items() for x in v)
+    assert set(VOYELLES_PROCHES) == set("aeiou")
+
+
+def test_les_bruits_neufs2_ne_sont_pas_appris():
+    from donnees.bruiter_entrainement import JEUX as APPRIS
+
+    appris = {f for jeu in APPRIS.values() for _, f in jeu}
+    assert not appris & {f for _, f, _ in BRUITS_NEUFS2}
