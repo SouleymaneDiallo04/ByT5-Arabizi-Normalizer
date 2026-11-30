@@ -10,6 +10,47 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — L'entraînement bruité ne généralise pas aux fautes neuves
+
+**Question.** Le modèle bruité corrige les trois fautes qu'il a apprises. Tient-il
+mieux des fautes qu'il n'a jamais vues ?
+
+**Mesure.** `robustesse_modele.py --jeu neufs`, en fp32, sur l'évaluation, contre
+le témoin `cbc759e`. Poids du modèle bruité : `5506f2e`, branche `bruit`.
+
+| évaluation, témoin → bruité | CER | meilleures / pires | p | exactes gagnées / perdues |
+|---|---:|---:|---:|---:|
+| consonne oubliée, 670 phrases | 0,1454 → 0,1468 | 70 / 87 | 0,20 | 4 / 3 |
+| lettre doublée, 670 | 0,1016 → 0,1038 | 68 / 81 | 0,33 | 13 / 19 |
+| lettre voisine, 670 | 0,1468 → 0,1470 | 93 / 97 | 0,83 | 9 / 5 |
+
+Cette passe a tourné sur une version du script antérieure à l'affichage du WER et
+de la SA. L'écart de SA se déduit des phrases exactes : +0,1, −0,9 et +0,6 point.
+Le WER reste à relever dans les fichiers de sorties. Le réglage montre la même
+absence de gain.
+
+**Lecture.** Aucun des trois bruits ne progresse, et aucun ne se dégrade
+significativement. La règle fixée avant la mesure en demandait deux avec
+p < 0,05. Le gain sur les bruits appris ne s'étend donc pas, de façon
+détectable, à ces trois fautes.
+
+Elles ne sont pas toutes aussi graves. Chez le témoin, une lettre doublée laisse
+le CER à 0,102. Une consonne oubliée ou une lettre voisine le portent à environ
+0,146, presque autant qu'un échange de lettres. Le CER propre, sur les 678
+phrases, est de 0,0946.
+
+**Décision.** `cbc759e` reste le modèle à servir, et l'entraînement harmonisé part
+de sa base, sans bruit. Le modèle bruité reste sur sa branche. Ses gains sur les
+mots collés, les échanges de lettres et les voyelles omises restent valables,
+mais ils ne valent que pour ces bruits.
+
+**Ce que ça entraîne.** Un prochain entraînement bruité devra couvrir plus de
+types de fautes. Des types de fautes devront rester hors de l'entraînement pour
+le test, et de nouveaux remplacer ceux qui y entrent. Ces bruits restent
+fabriqués : leur part dans les vrais messages n'est pas mesurée.
+
+---
+
 ## 30 novembre 2026 — Deux conventions harmonisées : un petit gain, sans réentraînement
 
 **Question.** La virgule arabe et la forme collée de ف ال (entrée suivante)
