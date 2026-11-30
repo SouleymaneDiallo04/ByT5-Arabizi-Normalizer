@@ -1,7 +1,7 @@
 # Normaliser l'arabizi marocain au niveau des octets
 
 {.auteurs}
-**Hinimdou Morsia Guitdam** et **Souleymane Diallo**. Version de travail du
+**Souleymane Diallo** et **Hinimdou Morsia Guitdam**. Version de travail du
 30 novembre 2026, non relue par des pairs.
 
 ::::{div} resume

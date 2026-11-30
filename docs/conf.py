@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 project = "ByT5-Arabizi-Normalizer"
-author = "Hinimdou Morsia Guitdam, Souleymane Diallo"
+author = "Souleymane Diallo, Hinimdou Morsia Guitdam"
 copyright = f"2026, {author}"
 release = "0.1.0"
 

@@ -474,8 +474,8 @@ python -m sphinx -b html docs docs/_build/html
 
 ## Contributeurs
 
-- **Hinimdou Morsia Guitdam**
 - **Souleymane Diallo**
+- **Hinimdou Morsia Guitdam**
 
 ## Licence
 
