@@ -10,6 +10,59 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — Règle du second entraînement bruité, fixée avant toute mesure
+
+**Question.** Le premier entraînement bruité ne généralise pas à trois fautes
+neuves (entrée suivante). Apprendre des fautes plus variées y suffit-il ?
+
+**Expérience préparée.** `bruiter_entrainement.py` reçoit un jeu « cinq » :
+l'échange de deux lettres, les voyelles omises et les mots collés, plus la
+consonne oubliée et la lettre voisine. La quantité totale de bruit ne change pas,
+30 % de copies, soit 71 757 au lieu de 71 755, et environ 14 000 par faute au
+lieu de 24 000. Le jeu « trois » rend encore le même fichier, octet pour octet.
+Le départ, les 7 500 pas et les réglages sont ceux du témoin : le modèle
+harmonisé s'il est retenu, sinon `cbc759e`. La base et l'harmonisation des cibles
+sont aussi celles du témoin.
+
+**Test.** `robustesse_modele.py --jeu neufs2`, quatre fautes absentes des deux
+jeux d'entraînement :
+
+- une touche voisine frappée en plus ;
+- une espace qui coupe un mot ;
+- une voyelle prise pour une proche (a/e, e/i, o/u) ;
+- une lettre voisine sur un clavier QWERTY, mais pas sur AZERTY. Le modèle apprend
+  les voisines AZERTY : cette faute dit s'il sait corriger une lettre remplacée
+  ou s'il a retenu des paires. Aucune des deux dispositions n'a été vérifiée
+  auprès de vrais utilisateurs.
+
+**Choix des fautes du test, avant tout entraînement.** Une faute qui ne gêne pas
+le témoin ne peut pas montrer de progrès, comme la lettre doublée. Une faute
+n'est donc gardée que si elle dégrade significativement `cbc759e` sur les 172
+phrases de réglage : plus de phrases pires que meilleures que sans faute, avec
+p < 0,05. Aucun résultat d'un modèle bruité n'entre dans ce choix. Il faut en
+garder au moins trois, sinon le test est à revoir avant l'entraînement.
+
+**Règle de décision**, sur l'évaluation, contre le témoin. Les deux modèles
+reçoivent les mêmes règles de sortie. CER, WER et SA sont donnés partout. Le
+modèle remplace le témoin s'il remplit les trois conditions :
+
+1. **test propre** : ni les phrases ni les phrases exactes ne se dégradent
+   significativement, et au plus 2 phrases restent en latin ;
+2. **fautes apprises** : au moins quatre sur cinq progressent avec p < 0,05 ;
+3. **généralisation** : parmi les fautes gardées, au moins la moitié, et jamais
+   moins de deux, progressent avec p < 0,05. Aucune des quatre ne se dégrade
+   significativement.
+
+S'il ne remplit que les deux premières, il reste candidat pour les fautes
+apprises, sans pouvoir être présenté comme plus robuste en général. Le comparer
+au premier modèle bruité dira si la variété aide, mais seulement si les deux ont
+la même base et les mêmes cibles.
+
+Cette règle ne corrige pas les comparaisons multiples, et l'évaluation a déjà
+servi plusieurs fois : ses valeurs de p restent optimistes.
+
+---
+
 ## 30 novembre 2026 — L'entraînement bruité ne généralise pas aux fautes neuves
 
 **Question.** Le modèle bruité corrige les trois fautes qu'il a apprises. Tient-il
