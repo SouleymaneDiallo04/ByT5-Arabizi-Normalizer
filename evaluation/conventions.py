@@ -35,10 +35,12 @@ PAS_UN_PRESENT = r"(?!كان|كاين|كاتب)"
 
 
 def ponctuation(t):
+    """Remplace chaque signe de ponctuation par une espace."""
     return "".join(" " if unicodedata.category(c).startswith("P") else c for c in t)
 
 
 def hamzas(t):
+    """Ramene les lettres a hamza a leur support, et retire ء seule."""
     return re.sub("[أإآ]", "ا", t).replace("ؤ", "و").replace("ئ", "ي").replace("ء", "")
 
 
@@ -48,6 +50,7 @@ def finales(t):
 
 
 def velaires(t):
+    """Ramene ڭ, گ et ݣ a ك, ڤ a ف, et پ a ب."""
     return re.sub("[ڭگݣ]", "ك", t).replace("ڤ", "ف").replace("پ", "ب")
 
 
@@ -58,6 +61,7 @@ def clitiques(t):
 
 
 def relatif(t):
+    """Ecrit اللي le relatif لي, seulement quand il forme un mot entier."""
     return re.sub(r"(?<!\w)لي(?!\w)", "اللي", t)
 
 
@@ -67,6 +71,7 @@ def present(t):
 
 
 def squelette(t):
+    """Retire les voyelles longues, ة, ى et les hamzas."""
     return re.sub("[اويىةأإآؤئء]", "", t)
 
 
@@ -82,6 +87,7 @@ CONVENTIONS = [
 
 
 def appliquer(texte, regles):
+    """Normalise un texte, puis lui applique les regles dans l'ordre."""
     t = normaliser(str(texte))
     for regle in regles:
         t = re.sub(r"\s+", " ", regle(t)).strip()
@@ -96,11 +102,13 @@ def noter(d, regles):
 
 
 def ligne(nom, notes):
+    """Affiche CER, WER et SA de chaque fichier, sous un meme jeu de regles."""
     print(f"{nom:<26}" + "".join(f"{c:>9.4f}{100 * w:>7.1f}{100 * s:>7.1f}  "
                                  for c, w, s in notes))
 
 
 def main():
+    """Mesure chaque fichier sous des conventions de plus en plus tolerantes."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("fichiers", nargs="+", help="fichiers de predictions")
     p.add_argument("--sans-fautes", action="store_true",

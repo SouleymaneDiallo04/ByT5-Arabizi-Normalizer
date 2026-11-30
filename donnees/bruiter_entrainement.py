@@ -73,6 +73,11 @@ def bruiter(train, part=PART, test=None, graine=GRAINE, jeu="trois"):
 
 
 def main():
+    """Ajoute les copies bruitees au corpus et ecrit le resultat.
+
+    Raises:
+        SystemExit: jeu de bruits inconnu.
+    """
     entree, sortie = sys.argv[1], sys.argv[2]
     part = float(sys.argv[3]) if len(sys.argv) > 3 else PART
     jeu = sys.argv[4] if len(sys.argv) > 4 else "trois"

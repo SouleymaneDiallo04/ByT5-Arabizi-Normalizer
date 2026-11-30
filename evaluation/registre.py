@@ -60,6 +60,7 @@ def lettres(texte):
 
 
 def assez_long(textes):
+    """Vrai pour les textes normalises d'au moins trois mots, donc deux espaces."""
     return textes.str.count(" ") >= 2
 
 
@@ -86,6 +87,7 @@ def contradictions(train, source=PHONETIQUE):
 
 
 def grammes(texte):
+    """Suites de 2, 3 et 4 caracteres du texte entoure d'espaces."""
     t = f" {texte} "
     return [t[i:i + n] for n in (2, 3, 4) for i in range(len(t) - n + 1)]
 
@@ -157,6 +159,11 @@ def basculements(temoin, modele, poids, seuil, bruit, partie="evaluation"):
 
 
 def main():
+    """Affiche le diagnostic de l'ecriture phonetique.
+
+    Juge aussi des predictions, ou compare un modele a son temoin sur des
+    entrees bruitees.
+    """
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("train", help="corpus d'entrainement, avec DODa-10K")
     p.add_argument("predictions", nargs="*")

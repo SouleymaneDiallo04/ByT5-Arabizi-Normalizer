@@ -64,6 +64,7 @@ def signe(gagnees, perdues):
 
 
 def a_du_latin(texte):
+    """Vrai si le texte normalise contient une lettre latine."""
     return bool(LATIN.search(normaliser(str(texte))))
 
 
@@ -133,6 +134,7 @@ def asymetries(references, predictions, caracteres=SURVEILLES):
 
 
 def afficher(nom, c):
+    """Affiche les metriques avant et apres, et les deux tests du signe."""
     print(f"\n== {nom}, {c['phrases']} phrases")
     print(f"{'':8}{'CER':>9}{'WER':>9}{'SA':>8}{'exactes':>9}{'latin':>7}")
     for i, lib in enumerate(("avant", "apres")):
@@ -145,6 +147,7 @@ def afficher(nom, c):
 
 
 def afficher_intervalles(ic):
+    """Affiche les ecarts de CER, WER et SA, avec leur intervalle a 95 %."""
     (c, cb, ch), (w, wb, wh), (s, sb, sh) = ic["cer"], ic["wer"], ic["sa"]
     print("ecart apres - avant, intervalle a 95 % (bootstrap apparie) :")
     print(f"  CER {c:+.4f} [{cb:+.4f} ; {ch:+.4f}]")
@@ -153,6 +156,7 @@ def afficher_intervalles(ic):
 
 
 def par_groupe(d, colonne):
+    """Affiche la comparaison pour chaque valeur d'une colonne."""
     print(f"\n== evaluation, par {colonne}")
     print(f"{'avant -> apres':22}{'phrases':>8}{'CER':>17}{'WER %':>15}{'SA %':>15}"
           f"{'meilleures':>12}{'pires':>7}{'latin apres':>13}")
@@ -165,6 +169,11 @@ def par_groupe(d, colonne):
 
 
 def main():
+    """Compare deux fichiers de predictions, phrase par phrase.
+
+    Raises:
+        SystemExit: les deux fichiers ne portent pas les memes phrases.
+    """
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("apres", help="predictions du modele a juger")
     p.add_argument("avant", help="predictions du modele de reference")

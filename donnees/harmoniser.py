@@ -33,11 +33,17 @@ LATIN = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]")
 
 
 def coller_fa(texte):
+    """Colle « ف » a l'article qui suit : ف الدار devient فالدار."""
     return FA_ISOLE.sub(r"\1", texte)
 
 
 def virgule_arabe(texte):
+    """Ecrit la virgule latine en arabe.
+
+    Elle reste latine entre deux chiffres et a cote d'une lettre latine.
+    """
     def remplacer(m):
+        """La virgule a ecrire, d'apres les caracteres voisins."""
         avant, apres = texte[:m.start()], texte[m.end():]
         if avant[-1:].isdigit() and apres[:1].isdigit():
             return ","
@@ -47,6 +53,7 @@ def virgule_arabe(texte):
 
 
 def harmoniser(texte):
+    """Applique les deux regles a une cible ou a une sortie, jamais a une reference."""
     return virgule_arabe(coller_fa(texte))
 
 
@@ -73,6 +80,11 @@ def harmoniser_fichier(d):
 
 
 def main():
+    """Harmonise un fichier de paires et affiche les lignes changees par source.
+
+    Raises:
+        SystemExit: nombre d'arguments incorrect.
+    """
     if len(sys.argv) != 3:
         raise SystemExit("usage : python -m donnees.harmoniser entree.csv sortie.csv")
     entree, sortie = sys.argv[1:3]

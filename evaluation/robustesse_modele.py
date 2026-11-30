@@ -72,6 +72,7 @@ def capitale(p, tirage):
 
 
 def majuscules(p, tirage):
+    """Met toute la phrase en majuscules."""
     return p.upper()
 
 
@@ -89,10 +90,12 @@ def allonger(p, tirage):
 
 
 def ponctuer(p, tirage):
+    """Ajoute une ponctuation tiree au hasard a la fin."""
     return p.rstrip() + tirage.choice(PONCTUATIONS)
 
 
 def emojier(p, tirage):
+    """Ajoute un emoji tire au hasard a la fin, avec ou sans espace."""
     return p.rstrip() + tirage.choice(["", " "]) + tirage.choice(EMOJIS)
 
 
@@ -166,6 +169,7 @@ def doubler(p, tirage):
 def voisine(p, tirage):
     """Une lettre remplacee par sa voisine de rangee, sur un clavier AZERTY."""
     def remplacer(c):
+        """Le caractere choisi, dans la casse de l'original."""
         v = tirage.choice(VOISINES[c.lower()])
         return v.upper() if c.isupper() else v
     return _une_lettre(p, tirage, lambda c: c.lower() in VOISINES, remplacer)
@@ -194,6 +198,7 @@ def couper(p, tirage):
 def changer_voyelle(p, tirage):
     """Une voyelle prise pour une proche : a/e, e/i, o/u."""
     def remplacer(c):
+        """Le caractere choisi, dans la casse de l'original."""
         v = tirage.choice(VOYELLES_PROCHES[c.lower()])
         return v.upper() if c.isupper() else v
     return _une_lettre(p, tirage, lambda c: c.lower() in VOYELLES_PROCHES, remplacer)
@@ -206,6 +211,7 @@ def voisine_qwerty(p, tirage):
     corriger une lettre remplacee, et non retenu des paires de lettres.
     """
     def remplacer(c):
+        """Le caractere choisi, dans la casse de l'original."""
         v = tirage.choice(VOISINES_QWERTY[c.lower()])
         return v.upper() if c.isupper() else v
     return _une_lettre(p, tirage, lambda c: c.lower() in VOISINES_QWERTY, remplacer)
@@ -214,6 +220,7 @@ def voisine_qwerty(p, tirage):
 def convention(motif, remplacement):
     """Un autre scripteur, une autre convention, appliquee partout."""
     def bruit(p, tirage):
+        """Remplace chaque occurrence du motif, sans tenir compte de la casse."""
         return re.sub(motif, remplacement, p, flags=re.IGNORECASE)
     return bruit
 
@@ -225,10 +232,12 @@ def chiffre(c, lettre):
 
 
 def sans_emojis(t):
+    """Le texte sans emojis, ses espaces ramenes a un seul."""
     return re.sub(r"\s+", " ", EMOJI.sub("", t)).strip()
 
 
 def sans_ponctuation(t):
+    """Le texte sans ponctuation, ses espaces ramenes a un seul."""
     t = "".join(c for c in t if not unicodedata.category(c).startswith("P"))
     return re.sub(r"\s+", " ", t).strip()
 
@@ -305,6 +314,7 @@ def decoder(entrees, regles=(), cache=CACHE):
     debut, nouveaux = time.time(), []
 
     def modele(textes):
+        """Rend une sortie par texte ; ne decode que ceux absents du cache."""
         manquants = [t for t in dict.fromkeys(textes) if t not in connu]
         for i in range(0, len(manquants), LOT):
             lot = manquants[i:i + LOT]
@@ -352,6 +362,7 @@ def taux(m):
 
 
 def tableau(resultats, partie):
+    """Affiche, pour chaque bruit, son effet sur le CER, le WER et la SA."""
     d = resultats[resultats["partie"] == partie]
     propre = d[d["bruit"] == "propre"].set_index("id")
     tout = mesurer(propre.assign(propre=propre["sortie"], bruitee=propre["sortie"]))
@@ -400,6 +411,7 @@ def exemples(resultats, partie, n=2):
 
 
 def lire(chemin):
+    """Lit un fichier de sorties, la colonne refusee etant convertie en booleen."""
     r = pd.read_csv(chemin, keep_default_na=False)
     r["refusee"] = r["refusee"].astype(str) == "True"
     return r
@@ -424,6 +436,7 @@ def comparer_passes(base, autre, partie):
 
 
 def main():
+    """Decode les phrases bruitees, ou relit leurs sorties, puis affiche les mesures."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--relire", action="store_true", help="relit --fichier sans decoder")
     p.add_argument("--fichier", default=FICHIER, help="fichier des sorties, ecrit ou relu")

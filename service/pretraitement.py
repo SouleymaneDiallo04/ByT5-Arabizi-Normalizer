@@ -26,6 +26,11 @@ FIN_DE_PHRASE = re.compile(r"(?<=[.!?])\s+")
 
 
 def verifier(regles):
+    """Rend les regles demandees sous forme de tuple.
+
+    Raises:
+        ValueError: regle inconnue.
+    """
     inconnues = set(regles) - set(REGLES)
     if inconnues:
         raise ValueError(f"regles inconnues : {sorted(inconnues)} ; connues : {REGLES}")
@@ -33,6 +38,7 @@ def verifier(regles):
 
 
 def reduire_repetitions(texte):
+    """Ramene a deux une lettre latine repetee trois fois ou plus."""
     return REPETITION.sub(lambda m: m.group(0)[:2], texte)
 
 
@@ -43,6 +49,7 @@ def retirer_emojis(texte):
 
 
 def decouper(texte):
+    """Decoupe un texte en phrases, sans les morceaux vides."""
     return [p for p in FIN_DE_PHRASE.split(texte) if p]
 
 
