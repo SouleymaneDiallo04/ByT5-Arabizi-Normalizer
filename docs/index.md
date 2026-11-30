@@ -9,11 +9,6 @@ au niveau des octets et gère bien les orthographes non standard.
 Cette documentation regroupe tout ce qui concerne le projet : sa présentation,
 les données, le modèle et la manière de contribuer. Elle évolue avec le projet.
 
-```{note}
-Version préliminaire. Les sections marquées « À compléter » seront remplies au
-fur et à mesure de l'avancement.
-```
-
 ## Où commencer ?
 
 ```{list-table}
@@ -23,6 +18,8 @@ fur et à mesure de l'avancement.
   - Aller à
 * - Comprendre le projet
   - {doc}`project/overview`
+* - Voir comment le système est construit
+  - {doc}`project/architecture`
 * - Reproduire le jeu de données
   - {doc}`getting-started/quickstart`
 * - Connaître les sources de données
@@ -46,6 +43,7 @@ getting-started/quickstart
 :caption: Projet
 
 project/overview
+project/architecture
 project/roadmap
 project/decisions
 project/validation-humaine

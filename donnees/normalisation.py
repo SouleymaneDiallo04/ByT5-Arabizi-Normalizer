@@ -27,6 +27,11 @@ EQUIVALENCES = [("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "
 
 
 def normaliser_cible(texte):
+    """Ramene une cible arabe a la convention de sortie (PO-01).
+
+    Applique NFKC, retire la vocalisation, convertit ? et ; en signes arabes et
+    reduit les espaces. Les variantes de lettres restent telles quelles.
+    """
     # Ce que le modèle devra produire. Seules les différences non débattues sont
     # corrigées ici ; la convention orthographique proprement dite reste à arbitrer.
     t = unicodedata.normalize("NFKC", str(texte)).translate(TABLE_VOCAL)
@@ -34,6 +39,11 @@ def normaliser_cible(texte):
 
 
 def cle_arabe(texte):
+    """Cle de rapprochement d'un texte arabe, pour reperer doublons et fuites.
+
+    Ignore la ponctuation, la vocalisation et quelques variantes de lettres.
+    Elle sert a comparer des textes, jamais de cible ni de reference.
+    """
     t = unicodedata.normalize("NFKC", str(texte)).translate(TABLE_PONCT).translate(TABLE_VOCAL)
     for avant, apres in EQUIVALENCES:
         t = t.replace(avant, apres)
@@ -41,6 +51,7 @@ def cle_arabe(texte):
 
 
 def cle_latine(texte):
+    """Cle de rapprochement d'un arabizi : minuscules, sans ponctuation."""
     t = unicodedata.normalize("NFKC", str(texte)).lower().translate(TABLE_PONCT)
     return re.sub(r"\s+", " ", t).strip()
 

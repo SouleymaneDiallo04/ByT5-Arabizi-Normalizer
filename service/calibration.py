@@ -25,6 +25,14 @@ class Calibration:
     variante: str = "fp32"
 
     def __post_init__(self):
+        """Refuse une calibration vide, hors de [0, 1] ou non triee.
+
+        Le rang se calcule sur des confiances triees : sans ce controle, il serait
+        faux sans que rien ne le signale.
+
+        Raises:
+            ValueError: calibration invalide.
+        """
         if not self.scores:
             raise ValueError("calibration vide")
         if any(not 0.0 <= s <= 1.0 for s in self.scores):

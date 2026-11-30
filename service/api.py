@@ -47,16 +47,21 @@ def verifier_texte(texte):
 
 
 class Requete(BaseModel):
+    """Une phrase à normaliser."""
+
     texte: str = Field(description="Une phrase en arabizi.",
                        examples=["chrit 3 tomobilat"])
 
     @field_validator("texte")
     @classmethod
     def _verifier(cls, texte):
+        """Refuse une phrase vide ou trop longue."""
         return verifier_texte(texte)
 
 
 class RequeteLot(BaseModel):
+    """Plusieurs phrases à normaliser en une seule requête."""
+
     textes: list[str] = Field(
         min_length=1, max_length=MAX_LOT,
         description=f"De 1 à {MAX_LOT} phrases en arabizi.",
@@ -65,6 +70,7 @@ class RequeteLot(BaseModel):
     @field_validator("textes")
     @classmethod
     def _verifier(cls, textes):
+        """Refuse le lot des qu'une phrase est invalide, en indiquant laquelle."""
         for i, texte in enumerate(textes):
             try:
                 verifier_texte(texte)
@@ -74,6 +80,8 @@ class RequeteLot(BaseModel):
 
 
 class Resultat(BaseModel):
+    """Une phrase normalisée, sa confiance et son identifiant dans le registre."""
+
     id: int | None = Field(
         default=None,
         description="Identifiant de la prédiction dans le registre de "
@@ -94,8 +102,25 @@ class Resultat(BaseModel):
 
 
 class ReponseLot(BaseModel):
+    """Les résultats d'un lot."""
+
     resultats: list[Resultat] = Field(
         description="Un résultat par phrase, dans l'ordre de la requête.")
+
+
+class Sante(BaseModel):
+    """L'état du service et le modèle qu'il sert."""
+
+    statut: str = Field(description="`pret` dès que le modèle est chargé.")
+    modele: str = Field(description="Dépôt Hugging Face ou dossier du modèle.")
+    revision: str = Field(description="Révision exacte du modèle.")
+    appareil: str = Field(description="`cpu` ou `cuda`.")
+    variante: str = Field(description="`int8` si le modèle est quantifié, `fp32` sinon.")
+    phrases_calibration: int = Field(
+        description="Nombre de phrases ayant servi à calibrer la confiance.")
+    registre: bool = Field(
+        description="Vrai si un registre est configuré. Sinon, les prédictions "
+                    "ne sont pas soumises à la validation humaine.")
 
 
 INDISPONIBLE = {503: {"description": "Registre de validation injoignable : "
@@ -108,6 +133,11 @@ def creer_app(normaliseur=None, calibration=None, registre=None):
 
     @asynccontextmanager
     async def cycle(app):
+        """Charge le modele, controle la calibration et prepare le registre.
+
+        Raises:
+            RuntimeError: calibration faite pour un autre modele.
+        """
         n = normaliseur or Normaliseur()
         c = calibration or Calibration.charger(CALIBRATION)
         # Un rang calcule sur les confiances d'un autre modele serait faux sans
@@ -130,6 +160,19 @@ def creer_app(normaliseur=None, calibration=None, registre=None):
                   description=DESCRIPTION, lifespan=cycle)
 
     def traiter(request, textes):
+        """Normalise des textes et les enregistre avant de les rendre.
+
+        Args:
+            request: requete, par laquelle passent le modele, la calibration et
+                le registre.
+            textes: textes deja verifies.
+
+        Returns:
+            un Resultat par texte, dans l'ordre.
+
+        Raises:
+            HTTPException: 503 si le registre est actif mais injoignable.
+        """
         n, c = request.app.state.normaliseur, request.app.state.calibration
         r = request.app.state.registre
         propres = [nettoyer(t) for t in textes]
@@ -162,16 +205,36 @@ def creer_app(normaliseur=None, calibration=None, registre=None):
     @app.post("/normaliser", response_model=Resultat,
               summary="Normaliser une phrase", responses=INDISPONIBLE)
     def normaliser(requete: Requete, request: Request):
+        """Transcrit une phrase en arabizi vers la darija en écriture arabe.
+
+        Si le registre est actif, la prédiction est enregistrée avant la réponse et
+        attend une validation humaine ; `id` permet de la retrouver.
+
+        Une phrase vide ou de plus de 191 octets est refusée (422).
+        """
         return traiter(request, [requete.texte])[0]
 
     @app.post("/normaliser/lot", response_model=ReponseLot,
               summary="Normaliser un lot de phrases (EF-06)",
               responses=INDISPONIBLE)
     def normaliser_lot(requete: RequeteLot, request: Request):
+        """Transcrit plusieurs phrases et rend les résultats dans le même ordre.
+
+        Si une seule phrase est invalide, tout le lot est refusé (422), et le
+        message indique laquelle. Chaque prédiction est enregistrée comme avec
+        `/normaliser`.
+        """
         return ReponseLot(resultats=traiter(request, requete.textes))
 
-    @app.get("/sante", summary="État du service et modèle servi")
+    @app.get("/sante", response_model=Sante,
+             summary="État du service et modèle servi")
     def sante(request: Request):
+        """Indique le modèle servi, sa variante et si le registre est actif.
+
+        `registre` à `false` signifie que les prédictions ne sont pas enregistrées, et
+        échappent donc à la validation humaine. `true` indique qu'un registre est
+        configuré, sans vérifier que sa base répond.
+        """
         n, c = request.app.state.normaliseur, request.app.state.calibration
         return {"statut": "pret", "modele": n.nom, "revision": n.revision,
                 "appareil": n.appareil, "variante": n.variante,

@@ -30,6 +30,11 @@ FICHIER = "splits/dev.csv"
 
 
 def main():
+    """Calcule la calibration du modele servi et l'ecrit dans le fichier CALIBRATION.
+
+    Le fichier note la revision et la variante du modele : le service s'en sert
+    pour refuser une calibration faite pour un autre modele.
+    """
     # Revision du jeu de donnees figee et notee : reconstruire le corpus change
     # dev.csv, et la calibration doit pouvoir dire sur quoi elle a ete faite.
     revision_donnees = HfApi().dataset_info(DEPOT_DONNEES).sha

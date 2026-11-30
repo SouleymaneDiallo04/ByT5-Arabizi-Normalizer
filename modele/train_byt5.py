@@ -129,6 +129,7 @@ class Corpus(Dataset):
     """Paires arabizi vers arabe, encodees en octets pour ByT5."""
 
     def __init__(self, donnees, tokenizer):
+        """Garde les paires en texte ; chacune est convertie en jetons a la demande."""
         self.entrees = donnees["transliteration"].astype(str).tolist()
         self.cibles = donnees["darija_norm"].astype(str).tolist()
         self.tokenizer = tokenizer
@@ -138,9 +139,11 @@ class Corpus(Dataset):
                           for a, b in zip(self.entrees, self.cibles)]
 
     def __len__(self):
+        """Nombre de paires."""
         return len(self.entrees)
 
     def __getitem__(self, i):
+        """Jetons de l'entree et de la cible i, coupes aux longueurs maximales."""
         encode = self.tokenizer(self.entrees[i], max_length=MAX_SOURCE,
                                 truncation=True)
         encode["labels"] = self.tokenizer(self.cibles[i], max_length=MAX_CIBLE,
@@ -169,15 +172,18 @@ class ParLongueur(Sampler):
     BLOCS = 50
 
     def __init__(self, longueurs, taille_lot, graine):
+        """Recoit la longueur de chaque paire, la taille des lots et la graine du tirage."""
         self.longueurs = longueurs
         self.taille_lot = taille_lot
         self.graine = graine
         self.passages = 0
 
     def __len__(self):
+        """Nombre de paires tirees par passage."""
         return len(self.longueurs)
 
     def __iter__(self):
+        """Rend les indices d'un passage, les paires de longueur proche dans le meme lot."""
         if self.passages == 0:
             print(f"tirage par longueur actif : lots de {self.taille_lot}")
         # Une graine par passage : chaque epoque tire un ordre different, mais
@@ -210,10 +216,12 @@ class Entraineur(Seq2SeqTrainer):
     """
 
     def __init__(self, *args, longueurs=None, **kwargs):
+        """Ajoute au Trainer les longueurs des paires ; None garde son tirage habituel."""
         super().__init__(*args, **kwargs)
         self._longueurs = longueurs
 
     def _get_train_sampler(self, *args, **kwargs):
+        """Tirage par longueur si les longueurs sont connues, sinon celui du Trainer."""
         if self._longueurs is None:
             return super()._get_train_sampler(*args, **kwargs)
         return ParLongueur(self._longueurs, self.args.train_batch_size, self.args.seed)

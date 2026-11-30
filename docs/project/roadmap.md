@@ -11,10 +11,7 @@
 - [x] Fusion et nettoyage (`merge_all.py`) : 196 770 lignes conservées
 - [x] Publication du corpus nettoyé sur Hugging Face
 - [x] Jeu de test et découpage sans fuite (`make_splits.py`)
-- [ ] Jeu de contrôle d'arabizi réel de messagerie, annoté à la main, pour
-      mesurer l'écart avec l'arabizi d'annotateur de TerjamaBench
-- [ ] Script d'extraction pour `DODa-audio-dataset-V3`, pour un pipeline
-      entièrement reproductible
+- [x] Script d'extraction pour `DODa-audio-dataset`, qui remplace la variante V3
 - [ ] Amorçage d'un lexique français ↔ écriture arabe à partir de la colonne
       `mixte` de `daa-pairs`
 - [ ] Liste de mots français fréquents par domaine (santé, technologie,
@@ -25,21 +22,30 @@
       supprimées, chiffres variables)
 - [ ] Nouveau Testament en darija : traduction depuis le français (Groq) puis
       validation par un second modèle (Gemini)
-- [ ] Jeu de test réel, relu à la main
 
 ## Modèle
 
 - [x] Baseline déterministe (`baseline.py`) : CER 0,1735, exactitude 18,2 %
 - [x] Harnais d'évaluation (`evaluate.py`), commande unique et reproductible
 - [x] Score de confiance calibré (EF-03)
-- [ ] Comparaison aux modèles publics de translittération darija sur le même jeu de test
-- [ ] Choix de la configuration de ByT5
-- [ ] Entraînement de référence
-- [ ] Évaluation (métriques à définir)
-- [ ] Analyse d'erreurs
+- [x] Comparaison aux modèles publics de translittération darija sur le même jeu de test
+- [x] Choix de la configuration : ByT5-small, 15 000 pas
+- [x] Entraînement de référence : mélange 3, CER 0,1033 et exactitude 32,2 % sur
+      les 678 phrases d'évaluation
+- [x] Évaluation : exactitude de phrase, CER et WER
+- [x] Analyse d'erreurs par catégorie et au niveau du mot
+- [x] Quantification en entier 8 bits et service REST
+- [x] Validation humaine, registre d'erreurs et export pour le réentraînement
+- [ ] Robustesse aux entrées bruitées et cohérence des données
 
 ## Documentation
 
 - [x] Structure minimale de la documentation
 - [x] Déploiement sur Read the Docs
 - [x] Pages Modèle et Évaluation
+- [x] Diagrammes d'architecture : {doc}`architecture`
+
+## Hors du projet
+
+- **Campagne d'annotation** : le cadrage n'en demande pas. Les corrections
+  viennent de la validation humaine des prédictions ({doc}`validation-humaine`).
