@@ -1,8 +1,10 @@
 """Calculs de evaluation/registre.py, sur des donnees fabriquees."""
 
 import pandas as pd
+import pytest
 
-from evaluation.registre import (PHONETIQUE, apprendre, contradictions, lettres,
+from evaluation.registre import (PHONETIQUE, apprendre, basculements,
+                                 contradictions, lettres,
                                  mesurer_sorties, part_phonetique, score)
 
 
@@ -49,3 +51,29 @@ def test_mesurer_sorties():
     # La troisieme phrase est trop courte pour etre jugee.
     assert (m["phrases"], m["references"], m["sorties"], m["sorties seules"]) == (2, 0, 1, 1)
     assert 0 < m["erreurs"] < m["toutes les erreurs"]
+
+
+def sorties(textes, entrees=None):
+    """Un fichier de robustesse reduit : un seul bruit, une seule partie."""
+    n = len(textes)
+    return pd.DataFrame({
+        "id": [f"t{i}" for i in range(n)], "bruit": "capitale", "partie": "evaluation",
+        "refusee": False, "entree": entrees or [f"e{i}" for i in range(n)],
+        "sortie": textes, "darija_norm": ["المدينة ولكن الخدمة"] * (n - 1) + ["المدينة"]})
+
+
+def test_basculements():
+    pho, cou = "لمدينا والاكين لخدما", "المدينة ولكن الخدمة"
+    poids = apprendre([pho] * 10, [cou] * 10)
+    # La derniere phrase, d'un seul mot, n'est pas jugee.
+    m = basculements(sorties([pho, pho, cou, pho]), sorties([cou, cou, pho, cou]),
+                     poids, 0.0, "capitale")
+    assert (m["phrases"], m["temoin"], m["modele"]) == (3, 2, 1)
+    assert (m["quittent"], m["arrivent"]) == (2, 1)
+
+
+def test_basculements_refuse_des_entrees_differentes():
+    a, b = sorties(["x", "y"]), sorties(["x", "y"], entrees=["e0", "autre"])
+    a["darija_norm"] = b["darija_norm"] = "المدينة ولكن الخدمة"
+    with pytest.raises(ValueError, match="memes entrees"):
+        basculements(a, b, {}, 0.0, "capitale")

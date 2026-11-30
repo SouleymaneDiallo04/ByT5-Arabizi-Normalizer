@@ -22,6 +22,11 @@ registre : leur part est un ordre de grandeur, pas une mesure de cause.
 
 Rien n'est modifie. Usage, depuis la racine du depot :
     python -m evaluation.registre train_v3.csv predictions.csv [autres.csv ...]
+    python -m evaluation.registre train_v3.csv --robustesse rob.csv --contre temoin.csv
+
+La seconde forme compare deux modeles sur les memes entrees bruitees, sorties
+de evaluation/robustesse_modele.py. train_v3.csv doit contenir DODa-10K, dont le
+detecteur apprend l'ecriture : c'est le fichier d'avant donnees.retirer_source.
 """
 
 import argparse
@@ -35,12 +40,17 @@ import pandas as pd
 
 from donnees.decouper_test import prelever
 from donnees.normalisation import cle_arabe, cle_latine
+from evaluation.apparier import signe
 from evaluation.evaluate import distance, normaliser
+from evaluation.robustesse_modele import lire
 
 PHONETIQUE = "MBZUAI-Paris/DODa-10K"
 COUPLES = [("والاكين", "ولكن"), ("علا", "على"), ("لمدينا", "المدينة"),
            ("لخدما", "الخدمة"), ("موشكيل", "مشكل")]
 PAR_SOURCE, GRAINE, APPRIS = 2500, 1, 0.7
+# Les bruits du critere fixe au journal, puis ceux donnes pour information.
+CRITERE = ("capitale", "majuscules")
+SUIVIS = CRITERE + ("propre", "emoji", "ponctuation")
 
 
 def lettres(texte):
@@ -126,11 +136,35 @@ def mesurer_sorties(d, poids, seuil):
             "toutes les erreurs": int(erreurs.sum())}
 
 
+def basculements(temoin, modele, poids, seuil, bruit, partie="evaluation"):
+    """Sorties phonetiques des deux modeles, sur les memes phrases d'un bruit.
+
+    quittent : phonetiques chez le temoin seulement ; arrivent : chez le modele
+    seulement. Seules les references de trois mots et plus sont comptees.
+    """
+    a, b = (x[(x["bruit"] == bruit) & (x["partie"] == partie) & ~x["refusee"]]
+            .set_index("id") for x in (temoin, modele))
+    if set(a.index) != set(b.index):
+        raise ValueError(f"les deux fichiers n'ont pas les memes phrases pour {bruit}")
+    a = a[assez_long(a["darija_norm"].map(lettres))]
+    b = b.loc[a.index]
+    if not a["entree"].equals(b["entree"]):
+        raise ValueError(f"les deux fichiers n'ont pas les memes entrees pour {bruit}")
+    qa, qb = (x["sortie"].map(lambda t: score(t, poids) > seuil) for x in (a, b))
+    quittent, arrivent = int((qa & ~qb).sum()), int((~qa & qb).sum())
+    return {"phrases": len(a), "temoin": int(qa.sum()), "modele": int(qb.sum()),
+            "quittent": quittent, "arrivent": arrivent, "p": signe(quittent, arrivent)}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("train", help="corpus d'entrainement, avec DODa-10K")
-    p.add_argument("predictions", nargs="+")
+    p.add_argument("predictions", nargs="*")
+    p.add_argument("--robustesse", help="sorties bruitees du modele a juger")
+    p.add_argument("--contre", help="sorties bruitees de son temoin")
     a = p.parse_args()
+    if bool(a.robustesse) != bool(a.contre) or not (a.predictions or a.robustesse):
+        p.error("donner des predictions, ou --robustesse avec --contre")
     train = pd.read_csv(a.train, usecols=["transliteration", "darija_norm", "source"],
                         low_memory=False).dropna()
 
@@ -147,7 +181,16 @@ def main():
     poids, seuil, retrouve, n_pho, n_cou = detecteur(train)
     print(f"\n== detecteur : 1 % de fausses alertes sur {n_cou} lignes courantes non vues, "
           f"{100 * retrouve:.1f} % des {n_pho} lignes phonetiques non vues retrouvees")
-    print("sorties au registre phonetique, phrases de trois mots et plus :")
+    if a.robustesse:
+        temoin, modele = lire(a.contre), lire(a.robustesse)
+        print("\n== evaluation, memes phrases : sorties phonetiques, temoin puis modele")
+        for bruit in SUIVIS:
+            m = basculements(temoin, modele, poids, seuil, bruit)
+            print(f"  {bruit:12}{'[critere]' if bruit in CRITERE else '':10}"
+                  f"{m['temoin']:>3} -> {m['modele']:>3} sur {m['phrases']} ; "
+                  f"{m['quittent']} quittent, {m['arrivent']} arrivent, p = {m['p']:.4f}")
+    if a.predictions:
+        print("\nsorties au registre phonetique, phrases de trois mots et plus :")
     for chemin in a.predictions:
         for nom, d in zip(("reglage", "evaluation"), prelever(pd.read_csv(chemin))):
             m = mesurer_sorties(d, poids, seuil)
