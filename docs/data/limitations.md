@@ -59,15 +59,15 @@ Trois limites à connaître avant d'interpréter un score :
   portent une ponctuation finale contre 62,7 % dans le corpus, 1,1 % une
   apostrophe contre 21,4 %, et aucune ne contient d'emoji. Un score obtenu dessus
   est donc optimiste par rapport à de vrais messages.
-- **850 items donnent un intervalle de confiance de 3,4 points** à 95 % sur
-  l'exactitude phrase. Deux modèles séparés par moins que cela ne sont pas
-  distinguables. Le CER, mesuré au caractère, est plus fiable.
+- **Le jeu est petit.** Sur les 678 phrases d'évaluation, l'exactitude du modèle
+  servi a un intervalle à 95 % d'environ ± 3,5 points. Deux systèmes se comparent
+  par l'intervalle de leur écart apparié ({doc}`article <../article>`).
 - **163 items sont des mots isolés** et non des phrases. La colonne `mot_isole`
   permet de les évaluer à part.
 
 ```{important}
-Un jeu de test n'est verrouillé que si l'on cesse de le regarder. Les mesures de
-mise au point se font sur `dev.csv`. Le jeu de test ne s'ouvre qu'aux jalons
-décidés à l'avance, et chaque ouverture est consignée dans {doc}`../changelog`
-avec sa date et son objet.
+La mise au point se fait sur `dev.csv` et sur les 172 phrases de réglage, et les
+mesures sur les 678 autres. Ces dernières ont aussi servi à choisir entre les
+mélanges, si bien que leurs scores peuvent être optimistes. Les mesures sont
+notées dans le {doc}`journal des décisions <../project/decisions>`.
 ```

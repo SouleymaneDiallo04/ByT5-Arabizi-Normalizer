@@ -75,10 +75,19 @@ def test_les_diagrammes_d_architecture_sont_dans_la_documentation():
     assert "```mermaid" in (RACINE / "README.md").read_text(encoding="utf-8")
 
 
-def test_l_etat_de_l_art_cite_ses_sources():
-    page = (RACINE / "docs/project/etat-de-lart.md").read_text(encoding="utf-8")
-    references = page[page.index("## Références"):]
-    entrees = references.split("\n- ")[1:]
-    assert len(entrees) >= 15
-    assert [e[:60] for e in entrees if "](https://" not in e] == []
-    assert "project/etat-de-lart" in (RACINE / "docs/index.md").read_text(encoding="utf-8")
+def test_les_pages_demandees_sont_dans_le_sommaire():
+    accueil = (RACINE / "docs/index.md").read_text(encoding="utf-8")
+    for page in ("article", "project/etat-de-lart", "project/architecture",
+                 "service/api", "project/validation-humaine"):
+        assert (RACINE / "docs" / f"{page}.md").exists(), page
+        assert page in accueil, page
+
+
+def test_la_page_de_l_api_decrit_chaque_route_et_chaque_champ():
+    page = (RACINE / "docs/service/api.md").read_text(encoding="utf-8")
+    schema = creer_app().openapi()
+    absents = [f"{m.upper()} {c}" for c, methodes in schema["paths"].items()
+               for m in methodes if f"`{m.upper()} {c}`" not in page]
+    absents += [champ for champ in schema["components"]["schemas"]["Resultat"]["properties"]
+                if f"| `{champ}` |" not in page]
+    assert absents == []

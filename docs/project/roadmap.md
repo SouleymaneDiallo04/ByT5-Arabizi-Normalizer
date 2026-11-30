@@ -45,6 +45,8 @@
 - [x] Pages Modèle et Évaluation
 - [x] Diagrammes d'architecture : {doc}`architecture`
 - [x] État de l'art : {doc}`etat-de-lart`
+- [x] Article avec intervalles de confiance et limites : {doc}`../article`
+- [x] Documentation de l'API : {doc}`../service/api`
 
 ## Hors du projet
 

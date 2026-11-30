@@ -1,12 +1,8 @@
 # Contributeurs
 
-| Nom | Rôle |
-|---|---|
-| Hinimdou Morsia Guitdam | Contributeur |
-| Souleymane Diallo | Contributeur |
+Ce projet est réalisé en binôme par **Hinimdou Morsia Guitdam** et
+**Souleymane Diallo**.
 
-Dépôt : <https://github.com/SouleymaneDiallo04/ByT5-Arabizi-Normalizer>
-
-```{note}
-À compléter : rôles détaillés, affiliation, contacts.
-```
+- Code, questions et propositions :
+  [dépôt GitHub](https://github.com/SouleymaneDiallo04/ByT5-Arabizi-Normalizer)
+- Pour participer : {doc}`../contributing`

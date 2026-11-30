@@ -26,3 +26,6 @@ msgstr "Voir la source de cette page"
 
 msgid "Back to top"
 msgstr "Haut de page"
+
+msgid "Made with "
+msgstr "Réalisé avec "

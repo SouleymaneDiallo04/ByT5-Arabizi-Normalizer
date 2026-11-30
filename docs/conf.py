@@ -51,10 +51,17 @@ bibtex_bibfiles = ["references.bib"]
 bibtex_default_style = "francais"
 bibtex_reference_style = "label"
 
+# Par défaut, Mermaid nomme ses diagrammes d'après l'heure, en millisecondes. Deux
+# diagrammes dessinés dans la même milliseconde se superposent.
+mermaid_init_config = {"startOnLoad": False, "deterministicIds": True}
+# Sa hauteur naturelle pour chaque diagramme, au lieu de 500 px pour tous.
+mermaid_height = "auto"
+
 # Thème
 html_theme = "furo"
 html_title = "ByT5-Arabizi-Normalizer"
 html_static_path = ["_static"]
+html_show_sphinx = False
 html_css_files = ["css/theme.css"]
 html_js_files = [("js/bulles.js", {"defer": "defer"})]
 html_theme_options = {

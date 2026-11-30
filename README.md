@@ -48,7 +48,7 @@ Le projet change l'alphabet ; il ne traduit pas le darija et n'identifie pas le 
 | Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
 | **ByT5, mélange 3** (pleine précision) | **0,1033** | **38,9 %** | **32,2 %** |
 
-Le service sert ce modèle **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
+Le service sert ce modèle **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
 
 ## Architecture
 
@@ -150,6 +150,10 @@ entraîner, mesurer.
 │   └── Dockerfile                  # image de l'interface, sans PyTorch ni modèle
 ├── tests/                          # tests, sans modèle ni réseau
 ├── docs/                           # documentation (Sphinx, Read the Docs)
+│   ├── article.md                  # article : méthode, résultats, limites
+│   ├── references.bib              # bibliographie commune
+│   ├── figures/                    # mesures et figures calculées de l'article
+│   └── service/api.md              # guide de l'API
 ├── MODEL_CARD.md                   # carte du modèle publié sur Hugging Face
 ├── requirements.txt                # dépendances des données et de l'évaluation
 ├── requirements-train.txt          # dépendances de l'entraînement

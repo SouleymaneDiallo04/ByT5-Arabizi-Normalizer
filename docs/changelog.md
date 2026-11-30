@@ -23,6 +23,10 @@
   unique, ventilé par type, par thème et par variété régionale
 - `test_robustesse.py` et `requirements.txt` : contrôles de recette ENF-08 et ENF-04
 - Carte du dataset pour Hugging Face
+- Article avec équations, intervalles de confiance, figures calculées depuis
+  `docs/figures/mesures.json` et bibliographie ; tests de cohérence entre ses
+  tableaux de résultats et les mesures
+- Guide de l'API, thème et interface en français
 - Structure initiale de la documentation
 - Déploiement de la documentation sur Read the Docs
 - `.gitignore` : exclusion des CSV et Parquet produits, qui dépassent la limite

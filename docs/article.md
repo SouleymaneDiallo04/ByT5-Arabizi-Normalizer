@@ -191,11 +191,12 @@ et $|r|_m$ sont les longueurs en caractères et en mots. Nous mesurons :
 ```{math}
 :label: eq-metriques
 
+\begin{gathered}
 \mathrm{CER} = \frac{\sum_{i=1}^{N} d_c(\hat{y}_i, r_i)}{\sum_{i=1}^{N} |r_i|_c},
 \qquad
-\mathrm{WER} = \frac{\sum_{i=1}^{N} d_m(\hat{y}_i, r_i)}{\sum_{i=1}^{N} |r_i|_m},
-\qquad
+\mathrm{WER} = \frac{\sum_{i=1}^{N} d_m(\hat{y}_i, r_i)}{\sum_{i=1}^{N} |r_i|_m}, \\[1.2ex]
 \mathrm{SA} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}\left[\hat{y}_i = r_i\right].
+\end{gathered}
 ```
 
 Le cadrage du projet impose l'exactitude de phrase (SA) et le CER. Le WER les
@@ -331,15 +332,15 @@ l'annotateur : elle ne décrit pas forcément chaque mot de la phrase.
 Les mélanges font varier deux éléments : la part de NileChat et l'exposition au
 corpus du projet ({numref}`tab-melanges`).
 
-```{table} Composition des mélanges et résultats observés sur l'évaluation. La dernière colonne compte les sorties qui contiennent du latin.
+```{table} Composition des mélanges et résultats observés sur l'évaluation. « Passages » donne le nombre de fois où le corpus du projet est vu. La dernière colonne compte les sorties qui contiennent du latin.
 :name: tab-melanges
 
-| Modèle | NileChat | Passages sur le corpus | CER ↓ | SA ↑ | Sorties avec du latin ↓ |
-|---|---:|---:|---:|---:|---:|
-| Corpus seul | 0 % | 3 | 0,1087 | 29,4 % | 4 |
-| Mélange 1 | 50 % | 1,5 | 0,1016 | 29,6 % | 7 |
-| Mélange 2 | 33 % | 3 | 0,1089 | 31,4 % | 2 |
-| Mélange 3 | 42 % | 3 | 0,1033 | 32,2 % | 1 |
+| Modèle | NileChat | Passages | CER ↓ | WER ↓ | SA ↑ | Avec du latin ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| Corpus seul | 0 % | 3 | 0,1087 | 40,3 % | 29,4 % | 4 |
+| Mélange 1 | 50 % | 1,5 | 0,1016 | 38,1 % | 29,6 % | 7 |
+| Mélange 2 | 33 % | 3 | 0,1089 | 40,0 % | 31,4 % | 2 |
+| Mélange 3 | 42 % | 3 | 0,1033 | 38,9 % | 32,2 % | 1 |
 ```
 
 Entre les mélanges 2 et 3, l'exposition au corpus et le tirage par longueur sont
@@ -368,7 +369,7 @@ faisceau pour 54,3 % des entrées. Ce plafond suppose un choix parfait, qui
 connaîtrait la référence. La première hypothèse du faisceau améliore la SA
 de 1,1 point, mais dégrade le CER.
 
-```{table} Décodages essayés avec le modèle affiné sur le corpus seul, évaluation.
+```{table} Décodages essayés avec le modèle affiné sur le corpus seul, sur l'évaluation. Le WER n'a pas été relevé pour ces essais.
 :name: tab-decodage
 
 | Choix de la sortie | CER ↓ | SA ↑ |
@@ -432,9 +433,9 @@ multiplié le CER par 3,8. Nous avons donc mesuré chaque groupe séparément, s
 ```
 
 Les deux groupes en gras restent en pleine précision. Les 116 autres couches, sur
-129, sont quantifiées. Dans les mesures par lots, faites hors de l'API, le modèle
-passe de 1 199 à 493 Mo ; son CER de 0,1033 à 0,1042. À travers
-l'API, sur une autre machine, le {numref}`tab-service` donne :
+129, sont quantifiées. Le modèle passe ainsi de 1 199 à 493 Mo. Son CER passe de
+0,1033 à 0,1042 dans une mesure par lots, hors de l'API. Le {numref}`tab-service`
+donne les mesures faites à travers l'API, sur une autre machine.
 
 ```{table} Modèle servi, mesuré à travers l'API. CER et SA : 678 phrases d'évaluation. Latence : 100 phrases envoyées une à une.
 :name: tab-service

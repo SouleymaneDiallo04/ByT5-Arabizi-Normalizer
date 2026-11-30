@@ -259,33 +259,33 @@ lance à la main : il demande un GPU, et un nouveau modèle ne remplace l'ancien
 qu'après une évaluation.
 
 ```{mermaid}
-flowchart TB
-    subgraph auto["automatique"]
+flowchart LR
+    subgraph auto["1. automatique"]
+        direction TB
         api["api"]:::conteneur -->|"prédictions"| base[("registre")]:::base
         validation["validation"]:::conteneur -->|"décisions"| base
     end
-    subgraph donnees["données"]
-        export["<b>registre.exporter</b><br/>retire les phrases du test"]:::etape
-        ajout["<b>donnees.ajouter_source</b><br/>retire test, dev et doublons"]:::etape
-        melange["<b>donnees.melanger</b><br/>corpus et NileChat, proportion fixée"]:::etape
+    subgraph donnees["2. données, à la main"]
+        direction TB
+        export["<b>registre.exporter</b><br/>retire les phrases<br/>du test"]:::etape
+        ajout["<b>donnees.ajouter_source</b><br/>retire test, dev<br/>et doublons"]:::etape
+        melange["<b>donnees.melanger</b><br/>corpus et NileChat,<br/>proportion fixée"]:::etape
+        export -.-> ajout -.-> melange
     end
-    subgraph modele["modèle"]
+    subgraph modele["3. modèle, à la main"]
+        direction TB
         train["<b>modele.train_byt5</b><br/>GPU Kaggle"]:::etape
-        eval["<b>evaluation</b><br/>CER, WER, exactitude de phrase"]:::etape
-        publi["publication d'une révision<br/>sur Hugging Face"]:::etape
-        calibrer["nouvelle révision dans service/config.py,<br/>puis <b>service.calibrer</b>"]:::etape
-        image["reconstruction de l'image api"]:::etape
+        eval["<b>evaluation</b><br/>CER, WER, exactitude"]:::etape
+        publi["publication d'une<br/>révision du modèle"]:::etape
+        calibrer["service/config.py,<br/>puis <b>service.calibrer</b>"]:::etape
+        image["nouvelle image api :<br/>retour à l'étape 1"]:::etape
+        train -.-> eval
+        eval -.->|"si retenu"| publi
+        publi -.-> calibrer -.-> image
     end
 
-    base -.->|"à la main"| export
-    export -.->|"registre.csv"| ajout
-    ajout -.->|"nouveau fichier d'entraînement (BASE_CSV)"| melange
-    melange -.->|"train_melange.csv"| train
-    train -.->|"prédictions sur le test"| eval
-    eval -.->|"si le modèle est retenu"| publi
-    publi -.-> calibrer
-    calibrer -.-> image
-    image -.->|"nouveau modèle servi"| api
+    auto -.->|"registre"| donnees
+    donnees -.->|"corpus"| modele
 
     classDef conteneur fill:#1f6fb5,stroke:#0b4884,color:#ffffff
     classDef base fill:#2f7d4f,stroke:#1d5334,color:#ffffff

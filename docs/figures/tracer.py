@@ -22,11 +22,11 @@ LARGEUR = 760
 NOMS_REGIONS = {"Generic": "Sans région", "Tetouan": "Tétouan", "Fes": "Fès"}
 EXEMPLES = [
     {"entree": "labas 3lik a khouya", "sortie": "لاباس عليك أ خويا",
-     "cle_entree": 6, "cle_sortie": 6, "lecture": "ici, 3 est la lettre ع",
+     "cle_entree": 6, "cle_sortie": 6, "lecture": "Ici, 3 est la lettre ع",
      "sens": "Ça va, mon frère ?"},
     {"entree": "chrit 3 tomobilat", "sortie": "شريت 3 طوموبيلات",
-     "cle_entree": 6, "cle_sortie": 5, "lecture": "ici, 3 reste un nombre",
-     "sens": "J'ai acheté trois voitures."},
+     "cle_entree": 6, "cle_sortie": 5, "lecture": "Ici, 3 reste un nombre",
+     "sens": "J’ai acheté trois voitures."},
 ]
 
 
@@ -42,12 +42,12 @@ def cer(x):
 
 def pourcent(x):
     """Une proportion en pourcentage, avec une espace insecable."""
-    return f"{fr(100 * x, 1)} %"
+    return f"{fr(100 * x, 1)}\u00a0%"
 
 
 def avec_intervalle(m, ecrire):
     """Une valeur suivie de son intervalle."""
-    return f"{ecrire(m['valeur'])} [{ecrire(m['bas'])} ; {ecrire(m['haut'])}]"
+    return f"{ecrire(m['valeur'])} [{ecrire(m['bas'])}\u00a0; {ecrire(m['haut'])}]"
 
 
 def texte(x, y, contenu, classe="t", ancre="start"):
@@ -104,7 +104,7 @@ def systemes(m):
     panneaux = [("cer", "CER, plus bas = mieux", gauche, 225, (0.08, 0.19),
                  [0.08, 0.10, 0.12, 0.14, 0.16, 0.18], lambda v: fr(v, 2), cer),
                 ("sa", "Exactitude de phrase, plus haut = mieux", gauche + 275, 235, (0.10, 0.40),
-                 [0.10, 0.20, 0.30, 0.40], lambda v: f"{100 * v:.0f} %", pourcent)]
+                 [0.10, 0.20, 0.30, 0.40], lambda v: f"{100 * v:.0f}\u00a0%", pourcent)]
     bas = haut + pas * len(m["systemes"])
     corps = []
     for i, s in enumerate(m["systemes"]):
@@ -136,7 +136,7 @@ def systemes(m):
 
 def longueurs(m):
     """Exactitude de phrase selon le nombre de mots de la reference."""
-    haut, bas, gauche, large, barre = 34, 262, 56, LARGEUR - 76, 24
+    haut, bas, gauche, large, barre = 58, 286, 56, LARGEUR - 76, 24
 
     def y(v):
         return bas - v / 0.8 * (bas - haut)
@@ -145,7 +145,7 @@ def longueurs(m):
     for v in (0, 0.2, 0.4, 0.6, 0.8):
         corps.append(f'<line class="grille" x1="{gauche}" x2="{gauche + large}" '
                      f'y1="{y(v):.1f}" y2="{y(v):.1f}"/>')
-        corps.append(texte(gauche - 8, y(v) + 4, f"{100 * v:.0f} %", "t axe", "end"))
+        corps.append(texte(gauche - 8, y(v) + 4, f"{100 * v:.0f}\u00a0%", "t axe", "end"))
     pas = large / len(m["longueurs"])
     for i, g in enumerate(m["longueurs"]):
         centre = gauche + pas * (i + 0.5)
@@ -228,11 +228,13 @@ def octets(_=None):
             f'<p class="lecture"><strong>{escape(e["lecture"])}</strong>'
             f'<span>« {escape(e["sens"])} »</span></p>'
             f'<p class="phrase latin" lang="ary-Latn">{escape(e["entree"])}</p>'
-            f'<div class="bande" tabindex="0" aria-label="Octets lus : {escape(e["entree"])}">'
-            f'<div class="rang" dir="ltr">{cellules(e["entree"], e["cle_entree"])}</div></div>'
+            f'<div class="bande" dir="ltr" tabindex="0" role="group" '
+            f'aria-label="Octets lus : {escape(e["entree"])}">'
+            f'<div class="rang">{cellules(e["entree"], e["cle_entree"])}</div></div>'
             f'<p class="phrase arabe" dir="rtl" lang="ary-Arab">{escape(e["sortie"])}</p>'
-            f'<div class="bande" tabindex="0" aria-label="Octets écrits : {escape(e["sortie"])}">'
-            f'<div class="rang" dir="rtl">{cellules(e["sortie"], e["cle_sortie"])}</div></div>'
+            f'<div class="bande" dir="rtl" tabindex="0" role="group" '
+            f'aria-label="Octets écrits : {escape(e["sortie"])}">'
+            f'<div class="rang">{cellules(e["sortie"], e["cle_sortie"])}</div></div>'
             "</div>")
     return '<div class="octets">' + "".join(blocs) + "</div>\n"
 

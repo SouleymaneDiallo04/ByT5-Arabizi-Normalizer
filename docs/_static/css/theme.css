@@ -46,32 +46,35 @@ body[data-theme="dark"] {
 article[role="main"] { font-family: var(--lecture); font-size: 1.0625rem; line-height: 1.65; }
 article[role="main"] :is(h1, h2, h3, h4) { color: var(--color-foreground-primary); line-height: 1.22; text-wrap: balance; }
 article[role="main"] h1 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 1.25rem; }
-article[role="main"] h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.75rem; padding-top: 1.1rem; border-top: 1px solid var(--color-background-border); }
+article[role="main"] h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.75rem; margin-inline: 0; padding: 1.1rem 0 0; border-top: 1px solid var(--color-background-border); border-radius: 0; }
 article[role="main"] h3 { font-size: 1.16rem; font-weight: 600; margin-top: 2rem; }
-article[role="main"] code.literal { font-size: 0.86em; }
+/* Isolé, un extrait comme `7` ne prend pas le sens du mot arabe voisin. */
+article[role="main"] code.literal { font-size: 0.86em; unicode-bidi: isolate; }
 .sidebar-brand-text { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
-.sidebar-tree .reference, .toc-tree, .related-pages, footer, .admonition, .sd-card, .legende, .valeurs,
+.sidebar-tree .reference, .toc-tree, .related-pages, footer, .admonition, .sd-card, .sd-tab-set > label, .legende, .valeurs,
 table.docutils { font-family: var(--font-stack); }
 a:focus-visible, [tabindex]:focus-visible, summary:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
 
 /* --- Tableaux : filets horizontaux, chiffres alignés --------------------- */
 article[role="main"] table.docutils {
-  border: 0; border-radius: 0; box-shadow: none; border-collapse: collapse;
+  min-width: min(100%, 36rem); margin-inline: 0; border: 0; border-radius: 0; box-shadow: none; border-collapse: collapse;
   border-block: 2px solid var(--color-foreground-primary);
   font-size: 0.9rem; line-height: 1.45; font-variant-numeric: tabular-nums;
 }
-article[role="main"] table.docutils :is(th, td) { border: 0; padding: 0.5rem 0.75rem; }
+article[role="main"] table.docutils :is(th, td) { border: 0; padding: 0.5rem 0.75rem; vertical-align: baseline; }
+.table-wrapper { padding-inline: 0; }
 article[role="main"] table.docutils thead { background: none; }
 article[role="main"] table.docutils thead th { background: none; border-bottom: 1px solid var(--color-foreground-primary); font-weight: 600; text-align: start; vertical-align: bottom; }
 article[role="main"] table.docutils tbody tr + tr :is(th, td) { border-top: 1px solid var(--color-background-border); }
 article[role="main"] table.docutils :is(th, td).text-right { text-align: end; white-space: nowrap; }
-table caption, figcaption, .figure-donnees > figcaption {
+table caption, figcaption, .legende-libre {
   font-family: var(--font-stack); font-size: 0.9rem; line-height: 1.5;
   color: var(--color-foreground-secondary); text-align: start;
 }
 table caption { caption-side: top; padding-bottom: 0.6rem; }
 .caption-number { font-weight: 700; color: var(--color-foreground-primary); }
-figure.figure-donnees { margin: 2.25rem 0; text-align: start; }
+.figure-donnees { margin: 2.25rem 0; text-align: start; }
+.legende-libre { margin: 0.9rem 0 0; }
 figure.figure-donnees > figcaption { margin-top: 0.9rem; }
 figure.figure-donnees > figcaption p { margin: 0; }
 div.math { overflow-x: auto; overflow-y: hidden; }
@@ -116,11 +119,11 @@ svg.graphique { display: block; width: 100%; min-width: 620px; height: auto; fon
 }
 
 /* --- La bande d'octets --------------------------------------------------- */
-.octets { display: grid; gap: 2rem; margin: 0.5rem 0 0.25rem; }
+.octets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin: 0.5rem 0 0.25rem; }
 .octets p { margin: 0; }
 .octets .lecture { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; align-items: baseline; font-family: var(--font-stack); font-size: 0.95rem; margin-bottom: 0.7rem; }
 .octets .lecture span { color: var(--color-foreground-muted); }
-.octets .phrase { font-weight: 600; line-height: 1.5; margin-bottom: 0.35rem; }
+.octets .phrase { text-align: start; font-weight: 600; line-height: 1.5; margin-bottom: 0.35rem; }
 .octets .latin { font-family: "Plex Mono", monospace; font-size: 1.25rem; color: var(--lu); }
 .octets .arabe { font-family: "Plex Arabe", sans-serif; font-size: 1.6rem; color: var(--ecrit); margin-top: 0.9rem; }
 .octets .bande { overflow-x: auto; padding-bottom: 0.2rem; }
@@ -135,7 +138,11 @@ svg.graphique { display: block; width: 100%; min-width: 620px; height: auto; fon
 .octets .cellule.cle i { font-weight: 600; color: var(--cle-encre); }
 .octets .cellule.cle b { font-weight: 600; color: var(--cle-encre); }
 
+/* --- Diagrammes Mermaid --------------------------------------------------- */
+article[role="main"] pre.mermaid > svg { max-height: 46rem; }
+
 /* --- Cartes d'accès de l'accueil ----------------------------------------- */
+.sd-container-fluid { padding-inline: 0; }
 .sd-card { border: 1px solid var(--color-background-border) !important; border-radius: 8px !important; box-shadow: none !important; background: var(--color-background-primary); }
 .sd-card:hover { border-color: var(--color-brand-primary) !important; }
 .sd-card .sd-card-title { font-weight: 600 !important; color: var(--color-brand-content); margin-bottom: 0.3rem; }
