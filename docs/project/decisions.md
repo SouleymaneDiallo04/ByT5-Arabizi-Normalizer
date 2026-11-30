@@ -78,7 +78,11 @@ une estimation fiable.
   encore être mesurée sur cette nouvelle base.
 
 **Modèle harmonisé de la première paire.** Ses poids sont dans la version Kaggle
-376182344. Ils seront copiés sur la branche `harmonise` du dépôt privé.
+376182344. Ils sont copiés depuis le 30 novembre sur la branche `harmonise` du
+dépôt privé, révision `49e6f29446f1af4d40627690f194de1040948dda`. La copie est
+complète, et l'empreinte des poids diffère de celles du mélange 3, de `cbc759e` et
+du modèle bruité. Les sorties des poids copiés n'ont pas encore été comparées à
+`byt5_harmonise.csv` : c'est à faire avant de les utiliser.
 
 ---
 
