@@ -31,6 +31,7 @@ def test_comparer():
     })
     c = comparer(d)
     assert c["exactes"] == (2, 2)
+    assert c["sa"] == (pytest.approx(2 / 3), pytest.approx(2 / 3))
     assert (c["gagnees"], c["perdues"]) == (1, 1)
     assert (c["mieux"], c["pire"]) == (1, 1)
     assert c["latin"] == (0, 1)

@@ -10,6 +10,132 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — Les conventions d'écriture expliquent environ un quart du WER
+
+**Question.** Le meilleur modèle a un WER de 36,0 %. Vient-il de vraies erreurs,
+ou de conventions d'écriture et de normalisation que nous n'avons pas tranchées ?
+
+**Mesure.** `python -m evaluation.conventions`, sur les 678 phrases
+d'évaluation. Chaque règle s'applique aux références comme aux prédictions, en
+cumul. Les trois métriques sont données à chaque pas ; SA est l'exactitude de
+phrase.
+
+| `cbc759e` | CER | WER | SA |
+|---|---:|---:|---:|
+| **strict, mesure principale** | 0,0946 | **36,0 %** | 32,4 % |
+| + ponctuation ignorée | 0,0902 | 34,0 % | 34,7 % |
+| + hamzas | 0,0853 | 32,5 % | 37,2 % |
+| + ة, ه et ا confondus en fin de mot | 0,0831 | 32,1 % | 37,8 % |
+| + vélaires, ڤ/ف, پ/ب | 0,0822 | 31,7 % | 38,2 % |
+| + clitiques : في الدار = ف الدار = فالدار | 0,0769 | 28,1 % | 40,4 % |
+| + اللي / لي | 0,0765 | 27,7 % | 40,7 % |
+| + كاي / كي | 0,0757 | **27,3 %** | 41,0 % |
+| borne : sans voyelles longues ni hamzas | 0,0516 | 17,9 % | 56,6 % |
+
+La baseline passe de 50,4 % à 40,8 %, et l'écart avec elle à peine, de 14,4 à
+13,5 points : ces règles ne changent pas la conclusion du projet.
+
+**Lecture.** Ensemble, ces règles retirent 8,7 points, soit 24 % du WER : 3,6
+pour les clitiques, 2,0 pour la ponctuation et 1,5 pour les hamzas. Elles sont
+permissives, et certaines confondent des mots distincts : c'est un plafond. La
+borne retire encore 9,4 points, qui mêlent variantes d'écriture et vraies
+erreurs de voyelles, sans qu'on puisse les séparer ici. Le reste, 17,9 %,
+résiste à toutes ces règles.
+
+**Ce que les références et les sources montrent** (hors *incorrect_spellings*
+pour les références et les sorties) :
+
+| | références | `cbc759e` | DODa-10K | `doda_synthetic` | daa-pairs |
+|---|---:|---:|---:|---:|---:|
+| ف ال en deux mots, parmi فال, ف ال et في ال | 1,8 % | **40,4 %** | 87,6 % | 54,3 % | 11,6 % |
+| virgule latine | 0 % | **12,7 %** | 96,5 % | 0,2 % | 0,4 % |
+| كاي/كات, face à كي/كت | 22,0 % | 28,3 % | 86,2 % | 46,8 % | 5,6 % |
+| اللي, face à لي | 57,9 % | 72,3 % | 44,9 % | 85,6 % | 88,1 % |
+
+- **Les sources d'entraînement se contredisent.** Pour ف ال et la virgule, le
+  modèle s'écarte nettement des références.
+- **Les références se contredisent aussi.** Pour `li` en entrée, elles donnent
+  25 fois اللي et 18 fois لي. L'entrée seule ne dit pas laquelle choisir : une
+  règle unique ne donnera jamais toujours la bonne forme.
+- **La virgule est un écart à PO-03.** Le cahier demande la ponctuation arabe,
+  mais `normaliser_cible` ne convertit que `?` et `;`. La convertir des deux
+  côtés ne change le WER que de 0,1 point.
+
+**Des références volontairement fautives.** Dans *incorrect_spellings*, la
+référence arabe porte souvent des fautes : البوم pour اليوم, سكرا pour شكرا,
+غانمسي pour غانمشي. Sur 50 phrases, 48 ont la même traduction anglaise qu'une
+phrase d'un autre thème, ce qui permet de les comparer. Un modèle qui écrit juste
+y est parfois compté faux. Sans ce thème, sur 638 phrases, `cbc759e` a un CER de
+0,0924, un WER de 35,2 % et une SA de 33,9 %. Le jeu de test reste figé : ce
+chiffre est secondaire.
+
+**Décision.**
+
+- La mesure stricte sur les 678 phrases reste la principale. Choisir une règle
+  parce qu'elle améliore le score reviendrait à ajuster la mesure au résultat.
+- **Toutes les mesures donnent désormais CER, WER et SA** : `apparier.py`,
+  `quantification.py` et `robustesse_modele.py` ne les donnaient pas tous.
+- Deux conventions sont candidates à l'harmonisation des **cibles
+  d'entraînement**, sans toucher au test : la virgule arabe, que PO-03 demande
+  déjà, et la forme collée de ف ال. Pour cette dernière, les références
+  d'évaluation ont été regardées ici : le choix doit être confirmé sur les 172
+  phrases de réglage, et son gain sur l'évaluation sera optimiste. PO-01
+  prévoit de ramener les cibles à la convention de TerjamaBench, mais PO-02 ne
+  retouche pas le français : ces règles ne le toucheront pas.
+
+**À arbitrer.** PO-03 laisse les emojis à leur place et ne réduit pas les
+allongements, sans aucun prétraitement de l'entrée. Les règles `emojis`, qui les
+déplace à la fin, et `repetitions` s'en écartent. Elles restent inactives ; les
+activer demandera une décision explicite, avec leur mesure.
+
+**Comparer avec un autre WER.** Un WER dépend du jeu, des références et de la
+normalisation. Celui d'un système TTS compare souvent un texte à ce qu'un
+modèle de reconnaissance vocale entend dans l'audio produit : ce serait une
+autre tâche. Il ne se compare au nôtre qu'avec les mêmes phrases, les mêmes
+références et la même normalisation.
+
+---
+
+## 30 novembre 2026 — Le CER sur 172 phrases ne suffit pas à choisir les couches int8
+
+**Mesure.** Réglage, int8 décodé une phrase à la fois, prédictions gardées pour
+comparer phrase par phrase au fp32.
+
+| | CER | WER | SA | meilleures / pires | p |
+|---|---:|---:|---:|---:|---:|
+| `cbc759e`, fp32 | 0,0967 | 33,3 % | 31,4 % | | |
+| `cbc759e`, 116 couches | 0,0937 | 34,4 % | 32,0 % | 8 / 12 | 0,50 |
+| `cbc759e`, 129 couches | 0,0882 | 32,0 % | 33,1 % | 26 / 23 | 0,78 |
+| mélange 3, fp32 | 0,1179 | 36,7 % | 29,7 % | | |
+| mélange 3, 116 couches | 0,1348 | 37,3 % | 30,2 % | 7 / 9 | 0,80 |
+| mélange 3, 117 couches, avec la tête | 0,1159 | 37,5 % | 30,2 % | 26 / 26 | 1,00 |
+| mélange 3, 129 couches | 0,1378 | 38,6 % | 31,4 % | 28 / 21 | 0,39 |
+| mélange 3, sortie des feed-forward de l'encodeur seule | 0,1366 | 36,3 % | 30,8 % | 9 / 4 | 0,27 |
+
+**Lecture.** Sur le mélange 3, la dégradation apparente vient surtout de la
+phrase 0832, coupée à 60 caractères dans trois configurations. Sans elle ni la
+0825, la sortie des feed-forward de l'encodeur donne 0,1089, contre 0,1072 en
+fp32. Le gain de `cbc759e` avec 129 couches, 34 erreurs de moins, tient lui
+aussi à peu de phrases : les deux plus gros écarts en valent 20 et 19. Aucun
+test du signe n'est significatif, ce qui ne prouve pas l'équivalence.
+
+La tête, qui doublait le CER le 20 novembre, ne dégrade pas le mélange 3 en
+décodage une phrase à la fois (117 couches). Le décodage par lots est la cause
+probable, mais elle n'a pas été isolée.
+
+**Sur l'évaluation**, `cbc759e` donne en fp32 un CER de 0,0946 et une SA de
+32,4 %. Il donne 0,0955 et 32,6 % avec 116 couches, 0,0943 et 34,2 % avec 129.
+Deux configurations y ont été mesurées, au lieu de la seule prévue : 116 par
+erreur, puis 129, que la règle de sélection avait retenue. Le WER n'y a pas été
+relevé. Les latences, issues de passes différentes, ne se comparent pas.
+
+**Décision.** La tolérance de 2 % sur le CER du réglage ne suffit pas à choisir
+une configuration. Le choix entre 116 et 129 couches reste ouvert. Il se fera
+sur le modèle à servir, avec les trois métriques, le test du signe et le nombre
+de phrases coupées.
+
+---
+
 ## 29 novembre 2026 — L'entraînement bruité corrige les fautes apprises ; reste à savoir s'il généralise
 
 **Question.** Aucune règle ne corrige les fautes de frappe, les voyelles omises
@@ -27,14 +153,14 @@ propre : pas de dégradation significative des phrases ni des phrases exactes, e
 au plus 2 phrases en latin. Sur le test bruité : p < 0,05 pour au moins deux des
 trois bruits appris, et aucun autre bruit significativement dégradé.
 
-| évaluation | CER témoin → bruité | meilleures / pires | p | exactes gagnées / perdues |
-|---|---:|---:|---:|---:|
-| propre, 678 phrases | 0,0946 → 0,0964 | 61 / 61 | 1,00 | 19 / 15 |
-| mots collés, 522 | 0,1270 → 0,1087 | 193 / 51 | < 0,001 | 38 / 9 |
-| faute de frappe, 670 | 0,1474 → 0,1414 | 152 / 74 | < 0,001 | 34 / 4 |
-| voyelles omises, 659 | 0,1250 → 0,1204 | 129 / 72 | < 0,001 | 31 / 7 |
-| emoji, 678 | 0,1052 → 0,1113 | 76 / 100 | 0,08 | 21 / 16 |
-| lettres allongées, 675 | 0,2113 → 0,1914 | 106 / 105 | 1,00 | 24 / 13 |
+| évaluation, témoin → bruité | CER | WER | SA | meilleures / pires | p |
+|---|---:|---:|---:|---:|---:|
+| propre, 678 phrases | 0,0946 → 0,0964 | 36,0 → 36,5 % | 32,4 → 33,0 % | 61 / 61 | 1,00 |
+| mots collés, 522 | 0,1270 → 0,1087 | 46,9 → 39,9 % | 12,5 → 18,0 % | 193 / 51 | < 0,001 |
+| faute de frappe, 670 | 0,1474 → 0,1414 | 46,0 → 45,2 % | 7,9 → 12,4 % | 152 / 74 | < 0,001 |
+| voyelles omises, 659 | 0,1250 → 0,1204 | 43,1 → 41,7 % | 16,1 → 19,7 % | 129 / 72 | < 0,001 |
+| emoji, 678 | 0,1052 → 0,1113 | 36,9 → 37,3 % | 28,8 → 29,5 % | 76 / 100 | 0,08 |
+| lettres allongées, 675 | 0,2113 → 0,1914 | 40,0 → 40,6 % | 25,0 → 26,7 % | 106 / 105 | 1,00 |
 
 Aucune phrase propre d'évaluation ne garde de latin. Les autres bruits ne
 changent pas significativement.
@@ -46,9 +172,13 @@ des faiblesses. Quatre réserves :
 
 - **le test emploie les générateurs de bruit de l'entraînement**. Il ne dit rien
   des autres fautes ;
-- **les fautes réelles ne progressent pas.** *incorrect_spellings*, écrit par des
-  humains, donne 2 phrases meilleures et 9 pires (p = 0,065). Ce n'est qu'un
-  thème de 40 phrases parmi douze, mais le seul qui porte sur de vraies fautes ;
+- **aucune mesure ne porte encore sur de vraies fautes.** Corrigé le
+  30 novembre : cette entrée prenait *incorrect_spellings*, 2 phrases meilleures
+  et 9 pires (p = 0,065), pour un test de vraies fautes. Or ses références
+  portent elles aussi des fautes volontaires, et un modèle qui écrit juste peut
+  y être compté faux. Sur les 48 phrases appariées à une version d'un autre
+  thème, réglage compris, et contre la référence de cette version, le modèle
+  bruité reste sans gain visible : 4 meilleures, 10 pires, p = 0,18 ;
 - **l'allongement ne s'améliore pas.** Son CER tient surtout aux sorties qui
   s'emballent, 10 pour le témoin et 7 pour le modèle bruité. Sans elles, il passe
   de 0,126 à 0,131 ;

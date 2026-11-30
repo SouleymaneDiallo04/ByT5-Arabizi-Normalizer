@@ -37,6 +37,7 @@ import unicodedata
 import pandas as pd
 
 from evaluation.apparier import signe
+from evaluation.evaluate import mesurer as metriques
 from evaluation.evaluate import normaliser
 from evaluation.relecture import par_phrase
 from service.normaliseur import MAX_OCTETS, nettoyer
@@ -266,7 +267,7 @@ def decoder(entrees, regles=(), cache=CACHE):
 
 
 def mesurer(d, transformation=None):
-    """CER propre et bruite, et bilan apparie, sur les phrases d'un bruit.
+    """CER, WER, exactitude (SA) et bilan apparie, sur les phrases d'un bruit.
 
     d porte darija_norm, propre et bruitee, une ligne par phrase.
     """
@@ -274,16 +275,23 @@ def mesurer(d, transformation=None):
     ref, a, b = (d[c].map(lambda x: t(normaliser(str(x))))
                  for c in ("darija_norm", "propre", "bruitee"))
     pa, pb = par_phrase(ref, a), par_phrase(ref, b)
-    longueur = max(int(pa["longueur"].sum()), 1)
+    ma, mb = metriques(ref, a), metriques(ref, b)
     mieux, pire = int((pb["erreurs"] < pa["erreurs"]).sum()), int((pb["erreurs"] > pa["erreurs"]).sum())
     perdues = int((pa["exacte"] & ~pb["exacte"]).sum())
     gagnees = int((~pa["exacte"] & pb["exacte"]).sum())
     return {"phrases": len(d),
-            "cer_propre": pa["erreurs"].sum() / longueur,
-            "cer_bruite": pb["erreurs"].sum() / longueur,
+            "cer_propre": ma["cer"], "cer_bruite": mb["cer"],
+            "wer_propre": ma["wer"], "wer_bruite": mb["wer"],
+            "sa_propre": ma["exactitude"], "sa_bruite": mb["exactitude"],
             "changees": int((a.values != b.values).sum()),
             "mieux": mieux, "pire": pire, "p": signe(mieux, pire),
             "perdues": perdues, "gagnees": gagnees, "p_exactes": signe(gagnees, perdues)}
+
+
+def taux(m):
+    """WER puis SA, propres -> bruites, en pourcentage."""
+    return (f"{100 * m['wer_propre']:>8.1f}->{100 * m['wer_bruite']:>4.1f}"
+            f"{100 * m['sa_propre']:>8.1f}->{100 * m['sa_bruite']:>4.1f}")
 
 
 def tableau(resultats, partie):
@@ -291,9 +299,10 @@ def tableau(resultats, partie):
     propre = d[d["bruit"] == "propre"].set_index("id")
     tout = mesurer(propre.assign(propre=propre["sortie"], bruitee=propre["sortie"]))
     print(f"\n== {partie}, {len(propre)} phrases ; CER propre de toutes : "
-          f"{tout['cer_propre']:.4f}")
+          f"{tout['cer_propre']:.4f}, WER {100 * tout['wer_propre']:.1f} %, "
+          f"SA {100 * tout['sa_propre']:.1f} %")
     print(f"{'bruit':<17}{'phrases':>8}{'refusees':>9}{'CER propre':>11}{'bruite':>8}"
-          f"{'ecart':>8}{'changees':>9}{'pires/meill.':>13}{'p':>7}{'exactes -/+':>12}")
+          f"{'ecart':>8}{'WER %':>14}{'SA %':>14}{'changees':>9}{'pires/meill.':>13}{'p':>7}{'exactes -/+':>12}")
     for nom, _, t in TOUS:
         x = d[d["bruit"] == nom]
         refusees = int(x["refusee"].sum())
@@ -304,7 +313,7 @@ def tableau(resultats, partie):
                              bruitee=x["sortie"]), t)
         ecart = (m["cer_bruite"] - m["cer_propre"]) / max(m["cer_propre"], 1e-9)
         print(f"{nom:<17}{m['phrases']:>8}{refusees:>9}{m['cer_propre']:>11.4f}"
-              f"{m['cer_bruite']:>8.4f}{100 * ecart:>+7.0f}%{m['changees']:>9}"
+              f"{m['cer_bruite']:>8.4f}{100 * ecart:>+7.0f}%{taux(m)}{m['changees']:>9}"
               f"{m['pire']:>7}/{m['mieux']:<5}{m['p']:>7.3f}"
               f"{m['perdues']:>7}/{m['gagnees']:<4}")
 
@@ -345,7 +354,7 @@ def comparer_passes(base, autre, partie):
     d = base.merge(autre[cles + ["sortie"]], on=cles, suffixes=("_base", "_regles"))
     d = d[(d["partie"] == partie) & ~d["refusee"]]
     print(f"\n== {partie} : passe --contre -> passe --fichier, sur les memes entrees")
-    print(f"{'bruit':<17}{'phrases':>8}{'changees':>9}{'CER contre':>11}{'fichier':>8}"
+    print(f"{'bruit':<17}{'phrases':>8}{'changees':>9}{'CER contre':>11}{'fichier':>8}{'WER %':>14}{'SA %':>14}"
           f"{'pires/meill.':>13}{'p':>7}{'exactes -/+':>12}")
     for nom, t in [("propre", None)] + [(nom, t) for nom, _, t in TOUS]:
         x = d[d["bruit"] == nom]
@@ -353,7 +362,7 @@ def comparer_passes(base, autre, partie):
             continue
         m = mesurer(x.assign(propre=x["sortie_base"], bruitee=x["sortie_regles"]), t)
         print(f"{nom:<17}{m['phrases']:>8}{m['changees']:>9}{m['cer_propre']:>11.4f}"
-              f"{m['cer_bruite']:>8.4f}{m['pire']:>7}/{m['mieux']:<5}{m['p']:>7.3f}"
+              f"{m['cer_bruite']:>8.4f}{taux(m)}{m['pire']:>7}/{m['mieux']:<5}{m['p']:>7.3f}"
               f"{m['perdues']:>7}/{m['gagnees']:<4}")
 
 

@@ -67,7 +67,7 @@ def evaluer(nom, groupes, par_groupe, tok, donnees):
     phrases = donnees["transliteration"].astype(str).tolist()[:PHRASES_LATENCE]
     lat = latence(modele, tok, phrases, "cpu", 1)
     return {"configuration": nom, "couches": len(noms), "taille_mo": taille_mo(modele),
-            "cer": m["cer"], "exactitude": m["exactitude"],
+            "cer": m["cer"], "wer": m["wer"], "exactitude": m["exactitude"],
             "latence_mediane": lat["mediane"], "latence_p90": lat["p90"],
             "duree_s": duree}
 
@@ -76,6 +76,7 @@ def afficher(ligne, reference):
     print(f"{ligne['configuration'][:44]:44} {ligne['couches']:>4} "
           f"{ligne['taille_mo']:>6.0f} {ligne['cer']:>8.4f} "
           f"{ligne['cer'] / reference['cer']:>6.2f}x "
+          f"{100 * ligne['wer']:>6.1f}% "
           f"{100 * ligne['exactitude']:>6.1f}% "
           f"{ligne['latence_mediane']:>7.3f}s {ligne['latence_p90']:>6.3f}s", flush=True)
 
@@ -114,7 +115,7 @@ def main():
         print(f"\nselection, {len(reglage)} phrases du jeu de reglage")
 
     print(f"\n{'configuration':44} {'couch':>4} {'Mo':>6} {'CER':>8} {'/fp32':>7} "
-          f"{'exact.':>7} {'lat.med':>8} {'p90':>7}")
+          f"{'WER':>7} {'SA':>7} {'lat.med':>8} {'p90':>7}")
     lignes = []
     for nom, groupes in plan:
         lignes.append(evaluer(nom, groupes, par_groupe, tok, donnees))

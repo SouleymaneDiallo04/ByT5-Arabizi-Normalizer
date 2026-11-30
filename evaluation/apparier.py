@@ -64,6 +64,7 @@ def comparer(d):
     return {
         "phrases": len(d),
         "cer": (ma["cer"], mb["cer"]), "wer": (ma["wer"], mb["wer"]),
+        "sa": (ma["exactitude"], mb["exactitude"]),
         "exactes": (int(a["exacte"].sum()), int(b["exacte"].sum())),
         "latin": (int(d["avant"].map(a_du_latin).sum()),
                   int(d["apres"].map(a_du_latin).sum())),
@@ -86,9 +87,9 @@ def asymetries(references, predictions, caracteres=SURVEILLES):
 
 def afficher(nom, c):
     print(f"\n== {nom}, {c['phrases']} phrases")
-    print(f"{'':8}{'CER':>9}{'WER':>9}{'exactes':>9}{'latin':>7}")
+    print(f"{'':8}{'CER':>9}{'WER':>9}{'SA':>8}{'exactes':>9}{'latin':>7}")
     for i, lib in enumerate(("avant", "apres")):
-        print(f"{lib:8}{c['cer'][i]:>9.4f}{c['wer'][i]:>9.4f}"
+        print(f"{lib:8}{c['cer'][i]:>9.4f}{100 * c['wer'][i]:>8.1f}%{100 * c['sa'][i]:>7.1f}%"
               f"{c['exactes'][i]:>9}{c['latin'][i]:>7}")
     print(f"exactes gagnees / perdues : {c['gagnees']} / {c['perdues']}, "
           f"p = {c['p_exactes']:.3f}")
@@ -98,12 +99,14 @@ def afficher(nom, c):
 
 def par_groupe(d, colonne):
     print(f"\n== evaluation, par {colonne}")
-    print(f"{'':22}{'phrases':>8}{'CER avant':>11}{'CER apres':>11}"
+    print(f"{'avant -> apres':22}{'phrases':>8}{'CER':>17}{'WER %':>15}{'SA %':>15}"
           f"{'meilleures':>12}{'pires':>7}{'latin apres':>13}")
     for valeur, x in sorted(d.groupby(colonne), key=lambda kv: -len(kv[1])):
         c = comparer(x)
-        print(f"{str(valeur)[:22]:22}{c['phrases']:>8}{c['cer'][0]:>11.4f}"
-              f"{c['cer'][1]:>11.4f}{c['mieux']:>12}{c['pire']:>7}{c['latin'][1]:>13}")
+        print(f"{str(valeur)[:22]:22}{c['phrases']:>8}"
+              f"{c['cer'][0]:>9.4f}->{c['cer'][1]:.4f}"
+              f"{100 * c['wer'][0]:>9.1f}->{100 * c['wer'][1]:>4.1f}"
+              f"{100 * c['sa'][0]:>9.1f}->{100 * c['sa'][1]:>4.1f}{c['mieux']:>12}{c['pire']:>7}{c['latin'][1]:>13}")
 
 
 def main():

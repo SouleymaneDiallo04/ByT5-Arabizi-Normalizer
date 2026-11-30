@@ -74,6 +74,8 @@ def test_mesurer():
     m = mesurer(d)
     assert m["cer_propre"] == 0
     assert m["cer_bruite"] == pytest.approx(1 / 7)
+    assert (m["wer_propre"], m["wer_bruite"]) == (0, 0.5)
+    assert (m["sa_propre"], m["sa_bruite"]) == (1, 0.5)
     assert (m["pire"], m["mieux"], m["perdues"], m["changees"]) == (1, 0, 1, 1)
 
 
