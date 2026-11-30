@@ -10,6 +10,61 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — Deux conventions harmonisées : un petit gain, sans réentraînement
+
+**Question.** La virgule arabe et la forme collée de ف ال (entrée suivante)
+améliorent-elles le modèle ? Faut-il réentraîner pour les obtenir ?
+
+**Confirmation sur le réglage, 172 phrases.** Devant ال, les références collent
+ف 11 fois sur 11. `cbc759e` le colle 4 fois et l'isole 3 fois. Les autres
+clitiques sont déjà presque toujours collés devant ال : la règle se limite à ف ال.
+
+**Règles.** `donnees/harmoniser.py` colle ف ال et convertit la virgule latine,
+sauf entre deux chiffres ou contre une lettre latine (PO-02). في ال n'est pas
+touché. Elles s'appliquent aux sorties d'un modèle ou aux cibles d'un fichier
+d'entraînement, jamais aux références : `normaliser_cible` ne change pas, et le
+script refuse un fichier qui contient des phrases du test.
+
+**Mesure, règles appliquées aux seules sorties**, par
+`python -m evaluation.apparier f.csv f.csv --harmoniser apres` :
+
+| | CER | WER | SA | meilleures / pires | p |
+|---|---:|---:|---:|---:|---:|
+| `cbc759e`, réglage | 0,0967 → 0,0945 | 33,3 → 32,4 % | 31,4 → 32,0 % | 6 / 0 | 0,03 |
+| `cbc759e`, évaluation | 0,0946 → 0,0938 | 36,0 → 35,6 % | 32,4 → 32,7 % | 17 / 6 | 0,035 |
+| modèle bruité, réglage | 0,0975 → 0,0950 | 34,4 → 33,5 % | 29,7 → 30,2 % | 7 / 0 | 0,02 |
+| modèle bruité, évaluation | 0,0964 → 0,0949 | 36,5 → 35,8 % | 33,0 → 33,5 % | 21 / 6 | 0,006 |
+
+Aucune phrase exacte n'est perdue.
+
+**Lecture.** Les trois métriques progressent, mais de peu : 0,4 à 0,7 point de
+WER sur l'évaluation. C'est bien moins que les 3,6 points des clitiques dans
+l'entrée suivante. Ce plafond neutralisait les deux côtés et d'autres formes. Sur
+le réglage, le reste se disperse, et les références hésitent elles-mêmes, comme
+entre و collé et و isolé. Les valeurs de p de l'évaluation sont optimistes : ses
+références avaient été regardées avant de choisir les règles.
+
+**Expérience préparée.** Un entraînement harmonisé peut faire mieux que ces
+règles si des cibles plus cohérentes profitent au reste. Il se fait sur le
+mélange final, NileChat compris, car NileChat en fournit 42 %. Le dev garde
+l'ancienne écriture, pour que la perte de départ reste comparable. Les pertes
+suivantes ne se comparent pas exactement à celles du témoin, et il faut vérifier
+que le checkpoint gardé est le dernier. Tout le reste suit le témoin : `cbc759e`,
+ou le modèle bruité s'il généralise aux fautes neuves.
+
+**Règle fixée avant la mesure**, sur l'évaluation, contre le témoin **avec les
+règles appliquées aux sorties des deux modèles** (`--harmoniser deux`).
+L'entraînement harmonisé est retenu si :
+
+- plus de phrases s'améliorent qu'il ne s'en dégrade, avec p < 0,05 ;
+- le WER baisse, et la SA ne baisse pas ;
+- au plus 2 phrases restent en latin.
+
+Sinon, on garde le témoin, avec les règles en sortie. Les activer dans le service
+est une décision séparée : elles restent pour l'instant un outil de mesure.
+
+---
+
 ## 30 novembre 2026 — Les conventions d'écriture expliquent environ un quart du WER
 
 **Question.** Le meilleur modèle a un WER de 36,0 %. Vient-il de vraies erreurs,

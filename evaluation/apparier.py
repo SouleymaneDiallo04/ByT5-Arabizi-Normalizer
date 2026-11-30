@@ -12,6 +12,10 @@ Avec --sans-latin, la comparaison se restreint aux phrases ou aucune des deux
 sorties n'a de latin. Ce n'est qu'un diagnostic : la selection depend des
 sorties, et une phrase recopiee en latin par un modele en sort.
 
+--harmoniser applique donnees/harmoniser.py aux predictions, jamais aux
+references : « apres » mesure ce que les regles apportent a un modele, « deux »
+juge un entrainement harmonise contre un temoin qui a recu les memes regles.
+
 La ventilation par categorie se lit avec :
     python -m evaluation.erreurs apres.csv avant.csv
 
@@ -28,6 +32,7 @@ import re
 import pandas as pd
 
 from donnees.decouper_test import prelever
+from donnees.harmoniser import harmoniser
 from evaluation.erreurs import aligner
 from evaluation.evaluate import mesurer, normaliser
 from evaluation.relecture import par_phrase
@@ -115,12 +120,16 @@ def main():
     p.add_argument("avant", help="predictions du modele de reference")
     p.add_argument("--sans-latin", action="store_true",
                    help="seulement les phrases ou aucune sortie n'a de latin")
+    p.add_argument("--harmoniser", choices=["apres", "deux"],
+                   help="harmonise les predictions du premier fichier, ou des deux")
     a = p.parse_args()
 
     apres, avant = pd.read_csv(a.apres), pd.read_csv(a.avant)
     if apres["id"].tolist() != avant["id"].tolist():
         raise SystemExit("les deux fichiers ne portent pas les memes phrases")
     d = apres.rename(columns={"prediction": "apres"}).assign(avant=avant["prediction"])
+    for colonne in {"apres": ["apres"], "deux": ["apres", "avant"]}.get(a.harmoniser, []):
+        d[colonne] = d[colonne].map(lambda t: harmoniser(normaliser(str(t))))
     # Le prelevement se fait sur les 850 phrases, avant tout filtre : il est
     # stratifie et seme, et ne retomberait pas sur les memes phrases sinon.
     reglage, evaluation = prelever(d)
