@@ -76,6 +76,11 @@ MOTIFS = collections.Counter()
 
 
 def entetes():
+    """En-tetes HTTP portant le jeton Hugging Face de la connexion locale.
+
+    Raises:
+        SystemExit: aucun jeton ; le message explique comment se connecter.
+    """
     jeton = get_token()
     if not jeton:
         raise SystemExit(
@@ -85,6 +90,11 @@ def entetes():
 
 
 def shards(jeu, h):
+    """Adresses des fichiers Parquet du jeu, partition train.
+
+    Raises:
+        requests.HTTPError: liste refusee par le serveur.
+    """
     r = requests.get("https://datasets-server.huggingface.co/parquet",
                      params={"dataset": jeu}, headers=h, timeout=120)
     r.raise_for_status()
@@ -92,6 +102,7 @@ def shards(jeu, h):
 
 
 def lignes(texte):
+    """Lignes non vides d'un texte, sans espaces aux extremites."""
     return [x.strip() for x in str(texte).split("\n") if x.strip()]
 
 

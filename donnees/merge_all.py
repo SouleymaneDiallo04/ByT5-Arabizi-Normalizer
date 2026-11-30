@@ -1,3 +1,12 @@
+"""Fusionne les extractions en un seul corpus, darija_all.csv.
+
+Retire les lignes inutilisables et les doublons, et marque sans les retirer
+les lignes en conflit ou suspectes. Le texte n'est pas reecrit, a part la
+forme NFKC et les espaces.
+
+Usage, apres les scripts d'extraction : python -m donnees.merge_all
+"""
+
 import pandas as pd
 import re
 import unicodedata
@@ -38,11 +47,13 @@ TABLE_VOCAL = {ord(c): None for c in VOCALISATION}
 
 
 def nettoyer(texte):
+    """Texte en forme NFKC, avec des espaces ramenes a un seul."""
     # Normalise les espaces : les sous-titres YouTube contiennent des retours à la ligne
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(texte))).strip()
 
 
 def cle_arabe(texte):
+    """Cle de rapprochement d'un texte arabe ; jamais une cible."""
     # Clé de comparaison seulement : ponctuation, vocalisation et variantes neutralisées
     t = texte.translate(TABLE_PONCT).translate(TABLE_VOCAL)
     for avant, apres in EQUIVALENCES:
@@ -51,10 +62,12 @@ def cle_arabe(texte):
 
 
 def cle_latine(texte):
+    """Cle de rapprochement d'un arabizi : minuscules, sans ponctuation."""
     return re.sub(r"\s+", " ", texte.lower().translate(TABLE_PONCT)).strip()
 
 
 def richesse(texte):
+    """Nombre de signes de vocalisation, pour choisir entre deux doublons."""
     # Départage les doublons : on garde la copie vocalisée, plus informative
     return sum(ord(c) in TABLE_VOCAL for c in texte)
 

@@ -31,10 +31,12 @@ stabiliser. **Quand l'exactitude et le CER se contredisent, c'est lui qui
 départage deux modèles.**
 
 ```{important}
-Avec 850 items, l'intervalle de confiance à 95 % sur l'exactitude phrase est
-d'environ **3,4 points**. Deux systèmes séparés par moins que cela ne sont pas
-distinguables. Le CER, mesuré au caractère sur des milliers de caractères, est
-nettement plus fiable : c'est lui qu'il faut traiter comme métrique principale.
+Sur les 678 phrases d'évaluation, l'exactitude du mélange 3 a un intervalle à
+95 % d'environ ± 3,5 points. Cet intervalle concerne un système **seul** et ne
+suffit pas à comparer deux systèmes sur les mêmes phrases. Il faut pour cela
+l'intervalle de leur **écart apparié**, qui peut être plus étroit. Les trois
+métriques sont toujours données ensemble. {doc}`L'article <../article>` décrit
+cette méthode et ses limites.
 ```
 
 ## Deux références, et ce que leur écart raconte
@@ -59,6 +61,8 @@ items, quelques tours de « voyons ce que le modèle a raté et ajustons » suff
 à l'éroder sans que rien ne le signale.
 ```
 
-Les mesures de mise au point se font sur `dev.csv`. Le jeu de test ne s'ouvre
-qu'aux jalons décidés à l'avance, et chaque ouverture est consignée dans le
-{doc}`../changelog` avec sa date et son objet.
+La mise au point se fait sur `dev.csv` et sur les 172 phrases de réglage. Les
+678 autres phrases servent à la mesure, et chaque mesure est notée dans le
+{doc}`journal des décisions <../project/decisions>`. **Elles ont toutefois aussi
+servi à choisir entre les mélanges** : leurs scores peuvent donc être optimistes.
+Il faudrait un nouveau jeu de test pour les confirmer.

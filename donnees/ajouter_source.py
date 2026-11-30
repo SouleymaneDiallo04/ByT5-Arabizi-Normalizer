@@ -52,6 +52,7 @@ def integrer(candidat, train, dev, test):
     bilan["vides"] = bilan["lues"] - len(c)
 
     def retirer(masque, motif):
+        """Retire du candidat les lignes du masque, et note leur nombre au bilan."""
         nonlocal c
         bilan[motif] = int(masque.sum())
         c = c[~masque]

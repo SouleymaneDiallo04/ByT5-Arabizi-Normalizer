@@ -1,3 +1,13 @@
+"""Amorce un lexique de mots laisses en latin, avec leur ecriture arabe.
+
+Aligne les colonnes mixte et arabic de OiQ/daa-pairs. Seuls les remplacements
+d'un mot par un mot, vus au moins deux fois, sont gardes. Le resultat,
+seed_lexicon_from_daa.xlsx, est une base a relire : il n'entre pas dans
+l'entrainement.
+
+Usage : python -m donnees.extraction.seed_lexicon
+"""
+
 import re
 import difflib
 from collections import Counter, defaultdict
@@ -13,10 +23,16 @@ COLS = ["arabic", "mixte"]
 
 
 def load_via_parquet():
+    """Lit a distance les seules colonnes utiles du fichier Parquet."""
     return pd.read_parquet(PARQUET, columns=COLS)
 
 
 def load_via_parquet_list():
+    """Plan B : demande a Hugging Face la liste des fichiers Parquet, puis les lit.
+
+    Raises:
+        requests.HTTPError: liste refusee par le serveur.
+    """
     r = requests.get("https://datasets-server.huggingface.co/parquet",
                      params={"dataset": SOURCE}, timeout=60)
     r.raise_for_status()
@@ -35,6 +51,7 @@ LATIN = re.compile(r"[A-Za-z]")
 
 
 def tokens(text):
+    """Mots d'un texte, sans la ponctuation qui les entoure."""
     out = []
     for t in str(text).split():
         t = t.strip(PUNCT)

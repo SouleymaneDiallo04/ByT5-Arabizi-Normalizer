@@ -26,6 +26,18 @@ class Normaliseur:
 
     def __init__(self, modele=MODELE, revision=REVISION, appareil=None,
                  quantifie=QUANTIFIE):
+        """Charge le tokenizer et le modele, et quantifie ce dernier si demande.
+
+        Args:
+            modele: depot Hugging Face ou dossier local.
+            revision: revision exacte du depot.
+            appareil: cpu ou cuda ; sans choix, le GPU s'il existe, et toujours le
+                processeur pour un modele quantifie.
+            quantifie: sert le modele en entier 8 bits, sur processeur seulement.
+
+        Raises:
+            ValueError: modele quantifie demande ailleurs que sur processeur.
+        """
         import torch
         from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 

@@ -27,6 +27,8 @@ public non plus : l'ensemble tourne en local, par `docker compose`.
 
 ## Architecture
 
+Cette vue résume la chaîne. Les diagrammes complets sont dans {doc}`architecture`.
+
 ```{mermaid}
 flowchart LR
     C[Client : Sawti, Swagger, script] -->|POST /normaliser| A

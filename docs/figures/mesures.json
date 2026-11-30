@@ -1,0 +1,374 @@
+{
+ "phrases": 678,
+ "tirages": 10000,
+ "graine": 20261130,
+ "systemes": [
+  {
+   "cle": "baseline",
+   "nom": "Baseline, dictionnaire et règles",
+   "cer": {
+    "valeur": 0.169907,
+    "bas": 0.161875,
+    "haut": 0.17833
+   },
+   "wer": {
+    "valeur": 0.50424,
+    "bas": 0.483416,
+    "haut": 0.526096
+   },
+   "sa": {
+    "valeur": 0.175516,
+    "bas": 0.147493,
+    "haut": 0.20354
+   }
+  },
+  {
+   "cle": "reference",
+   "nom": "ByT5, corpus seul",
+   "cer": {
+    "valeur": 0.108723,
+    "bas": 0.101243,
+    "haut": 0.116287
+   },
+   "wer": {
+    "valeur": 0.403457,
+    "bas": 0.381068,
+    "haut": 0.426471
+   },
+   "sa": {
+    "valeur": 0.29351,
+    "bas": 0.258112,
+    "haut": 0.328909
+   }
+  },
+  {
+   "cle": "melange1",
+   "nom": "ByT5, mélange 1",
+   "cer": {
+    "valeur": 0.101558,
+    "bas": 0.094335,
+    "haut": 0.109352
+   },
+   "wer": {
+    "valeur": 0.380626,
+    "bas": 0.358664,
+    "haut": 0.40374
+   },
+   "sa": {
+    "valeur": 0.29646,
+    "bas": 0.262537,
+    "haut": 0.331858
+   }
+  },
+  {
+   "cle": "melange2",
+   "nom": "ByT5, mélange 2",
+   "cer": {
+    "valeur": 0.10891,
+    "bas": 0.101071,
+    "haut": 0.11745
+   },
+   "wer": {
+    "valeur": 0.39987,
+    "bas": 0.377261,
+    "haut": 0.423533
+   },
+   "sa": {
+    "valeur": 0.314159,
+    "bas": 0.278761,
+    "haut": 0.349558
+   }
+  },
+  {
+   "cle": "melange3",
+   "nom": "ByT5, mélange 3 (servi)",
+   "cer": {
+    "valeur": 0.103302,
+    "bas": 0.095794,
+    "haut": 0.111302
+   },
+   "wer": {
+    "valeur": 0.389106,
+    "bas": 0.365651,
+    "haut": 0.413112
+   },
+   "sa": {
+    "valeur": 0.321534,
+    "bas": 0.286136,
+    "haut": 0.356932
+   }
+  }
+ ],
+ "ecarts": {
+  "melange3 - baseline": {
+   "cer": {
+    "valeur": -0.066604,
+    "bas": -0.075724,
+    "haut": -0.057662
+   },
+   "wer": {
+    "valeur": -0.115134,
+    "bas": -0.139032,
+    "haut": -0.091144
+   },
+   "sa": {
+    "valeur": 0.146018,
+    "bas": 0.112094,
+    "haut": 0.181416
+   }
+  },
+  "melange3 - reference": {
+   "cer": {
+    "valeur": -0.005421,
+    "bas": -0.011394,
+    "haut": 0.000717
+   },
+   "wer": {
+    "valeur": -0.014351,
+    "bas": -0.030141,
+    "haut": 0.001211
+   },
+   "sa": {
+    "valeur": 0.028024,
+    "bas": 0.007375,
+    "haut": 0.048673
+   }
+  }
+ },
+ "longueurs": [
+  {
+   "nom": "1 mot",
+   "phrases": 146,
+   "baseline": {
+    "valeur": 0.493151,
+    "bas": 0.410959,
+    "haut": 0.575342
+   },
+   "melange3": {
+    "valeur": 0.726027,
+    "bas": 0.650685,
+    "haut": 0.794521
+   }
+  },
+  {
+   "nom": "2 ou 3",
+   "phrases": 181,
+   "baseline": {
+    "valeur": 0.176796,
+    "bas": 0.121547,
+    "haut": 0.232044
+   },
+   "melange3": {
+    "valeur": 0.325967,
+    "bas": 0.259669,
+    "haut": 0.39779
+   }
+  },
+  {
+   "nom": "4 ou 5",
+   "phrases": 190,
+   "baseline": {
+    "valeur": 0.068421,
+    "bas": 0.036842,
+    "haut": 0.105263
+   },
+   "melange3": {
+    "valeur": 0.205263,
+    "bas": 0.147368,
+    "haut": 0.263158
+   }
+  },
+  {
+   "nom": "6 à 8",
+   "phrases": 102,
+   "baseline": {
+    "valeur": 0.019608,
+    "bas": 0.0,
+    "haut": 0.04902
+   },
+   "melange3": {
+    "valeur": 0.117647,
+    "bas": 0.058824,
+    "haut": 0.186275
+   }
+  },
+  {
+   "nom": "9 et plus",
+   "phrases": 59,
+   "baseline": {
+    "valeur": 0.0,
+    "bas": 0.0,
+    "haut": 0.0
+   },
+   "melange3": {
+    "valeur": 0.033898,
+    "bas": 0.0,
+    "haut": 0.084746
+   }
+  }
+ ],
+ "regions": [
+  {
+   "nom": "Marrakech",
+   "phrases": 293,
+   "baseline": {
+    "valeur": 0.145216,
+    "bas": 0.135699,
+    "haut": 0.155083
+   },
+   "melange3": {
+    "valeur": 0.094549,
+    "bas": 0.084401,
+    "haut": 0.105683
+   }
+  },
+  {
+   "nom": "Generic",
+   "phrases": 108,
+   "baseline": {
+    "valeur": 0.184569,
+    "bas": 0.165048,
+    "haut": 0.2048
+   },
+   "melange3": {
+    "valeur": 0.097187,
+    "bas": 0.079384,
+    "haut": 0.115846
+   }
+  },
+  {
+   "nom": "Casablanca",
+   "phrases": 95,
+   "baseline": {
+    "valeur": 0.230922,
+    "bas": 0.206826,
+    "haut": 0.255461
+   },
+   "melange3": {
+    "valeur": 0.1333,
+    "bas": 0.109873,
+    "haut": 0.158636
+   }
+  },
+  {
+   "nom": "Tetouan",
+   "phrases": 48,
+   "baseline": {
+    "valeur": 0.193443,
+    "bas": 0.148936,
+    "haut": 0.244277
+   },
+   "melange3": {
+    "valeur": 0.081967,
+    "bas": 0.038023,
+    "haut": 0.123016
+   }
+  },
+  {
+   "nom": "Agadir",
+   "phrases": 42,
+   "baseline": {
+    "valeur": 0.209099,
+    "bas": 0.180722,
+    "haut": 0.242337
+   },
+   "melange3": {
+    "valeur": 0.125109,
+    "bas": 0.098404,
+    "haut": 0.155702
+   }
+  },
+  {
+   "nom": "Fes",
+   "phrases": 28,
+   "baseline": {
+    "valeur": 0.147458,
+    "bas": 0.119163,
+    "haut": 0.178201
+   },
+   "melange3": {
+    "valeur": 0.094915,
+    "bas": 0.070707,
+    "haut": 0.122373
+   }
+  },
+  {
+   "nom": "Rabat",
+   "phrases": 27,
+   "baseline": {
+    "valeur": 0.188889,
+    "bas": 0.144543,
+    "haut": 0.237333
+   },
+   "melange3": {
+    "valeur": 0.075,
+    "bas": 0.048518,
+    "haut": 0.107249
+   }
+  },
+  {
+   "nom": "Guelmim",
+   "phrases": 20,
+   "baseline": {
+    "valeur": 0.229075,
+    "bas": 0.16256,
+    "haut": 0.293333
+   },
+   "melange3": {
+    "valeur": 0.180617,
+    "bas": 0.132154,
+    "haut": 0.229167
+   }
+  },
+  {
+   "nom": "Nador",
+   "phrases": 17,
+   "baseline": {
+    "valeur": 0.178082,
+    "bas": 0.101766,
+    "haut": 0.255814
+   },
+   "melange3": {
+    "valeur": 0.150685,
+    "bas": 0.094017,
+    "haut": 0.210526
+   }
+  }
+ ],
+ "mots isoles": {
+  "phrases": 130,
+  "cer": {
+   "valeur": 0.101724,
+   "bas": 0.067518,
+   "haut": 0.140678
+  },
+  "wer": {
+   "valeur": 0.267176,
+   "bas": 0.192308,
+   "haut": 0.345865
+  },
+  "sa": {
+   "valeur": 0.730769,
+   "bas": 0.653846,
+   "haut": 0.807692
+  }
+ },
+ "phrases entieres": {
+  "phrases": 548,
+  "cer": {
+   "valeur": 0.103361,
+   "bas": 0.095549,
+   "haut": 0.11149
+  },
+  "wer": {
+   "valeur": 0.394549,
+   "bas": 0.370155,
+   "haut": 0.419475
+  },
+  "sa": {
+   "valeur": 0.224453,
+   "bas": 0.189781,
+   "haut": 0.25917
+  }
+ }
+}

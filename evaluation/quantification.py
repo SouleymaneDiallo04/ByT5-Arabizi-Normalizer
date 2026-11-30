@@ -73,6 +73,7 @@ def evaluer(nom, groupes, par_groupe, tok, donnees):
 
 
 def afficher(ligne, reference):
+    """Affiche une configuration, son CER etant aussi rapporte a la reference."""
     print(f"{ligne['configuration'][:44]:44} {ligne['couches']:>4} "
           f"{ligne['taille_mo']:>6.0f} {ligne['cer']:>8.4f} "
           f"{ligne['cer'] / reference['cer']:>6.2f}x "
@@ -82,6 +83,7 @@ def afficher(ligne, reference):
 
 
 def main():
+    """Mesure les groupes de couches sur le reglage, ou un choix avec --final."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--final", help="groupes separes par des virgules, mesures une "
                                    "fois sur les 678 phrases d'evaluation")

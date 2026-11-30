@@ -1,40 +1,76 @@
 # ByT5-Arabizi-Normalizer
 
-**ByT5-Arabizi-Normalizer** est un projet de normalisation de l'**arabizi** :
-convertir du darija marocain écrit en lettres latines et en chiffres
-(`3tini`, `9alb`, `7ta`) vers l'écriture arabe, malgré la grande variabilité
-d'orthographe des messages réels. Le modèle repose sur **ByT5**, qui travaille
-au niveau des octets et gère bien les orthographes non standard.
+Ce projet convertit la darija marocaine écrite en arabizi, c'est-à-dire en lettres
+latines et en chiffres, vers l'écriture arabe. Il s'appuie sur ByT5, un modèle qui
+travaille directement sur les octets. Il change l'alphabet : il ne traduit pas.
 
-Cette documentation regroupe tout ce qui concerne le projet : sa présentation,
-les données, le modèle et la manière de contribuer. Elle évolue avec le projet.
+```{graphique} /figures/fragments/octets.html
 
-```{note}
-Version préliminaire. Les sections marquées « À compléter » seront remplies au
-fur et à mesure de l'avancement.
+Deux sorties réelles du service. Chaque case montre un caractère, puis ses octets
+en hexadécimal, les seules données que lit le modèle. Il doit déduire du contexte
+si `3` est une lettre ou un nombre.
 ```
 
-## Où commencer ?
+Sur 678 phrases écrites par des humains et absentes de l'entraînement, le modèle
+réduit de 39 % le taux d'erreur de caractères (CER) de la baseline. Il rend 32,2 %
+des phrases exactement comme la référence, contre 17,6 %. Les autres ne sont pas
+toutes fausses : une écriture correcte, mais différente de la référence, compte
+aussi comme une erreur. {doc}`L'article <article>` donne les intervalles de
+confiance, les expériences qui n'ont pas fonctionné et les limites.
 
-```{list-table}
-:header-rows: 1
+| Sur les 678 phrases d'évaluation | CER ↓ | WER ↓ | Exactitude ↑ |
+|---|---:|---:|---:|
+| Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
+| **ByT5, mélange 3**, pleine précision | **0,1033** | **38,9 %** | **32,2 %** |
 
-* - Je veux...
-  - Aller à
-* - Comprendre le projet
-  - {doc}`project/overview`
-* - Reproduire le jeu de données
-  - {doc}`getting-started/quickstart`
-* - Connaître les sources de données
-  - {doc}`data/sources`
-* - Voir ce qui est prévu
-  - {doc}`project/roadmap`
-* - Contribuer
-  - {doc}`contributing`
+Le service utilise une version en entier 8 bits de ce modèle (CER de 0,1047 et
+exactitude de 31,3 %).
+
+## Par où commencer
+
+::::{grid} 1 1 2 2
+:gutter: 3
+
+:::{grid-item-card} Lire l'article
+:link: article
+:link-type: doc
+
+Méthode, résultats avec intervalles, études, erreurs et limites.
+:::
+
+:::{grid-item-card} Utiliser le service
+:link: service/api
+:link-type: doc
+
+Lancer l'API, envoyer une phrase et lire la confiance.
+:::
+
+:::{grid-item-card} Comprendre le système
+:link: project/architecture
+:link-type: doc
+
+Diagrammes C4, parcours d'une prédiction, base et boucle de correction.
+:::
+
+:::{grid-item-card} Reproduire le corpus
+:link: getting-started/quickstart
+:link-type: doc
+
+Des sources publiques aux jeux d'entraînement et de test.
+:::
+::::
+
+```{toctree}
+:hidden:
+:caption: Recherche
+
+Article <article>
+project/etat-de-lart
+project/decisions
 ```
 
 ```{toctree}
-:maxdepth: 2
+:hidden:
 :caption: Démarrage
 
 getting-started/installation
@@ -42,18 +78,17 @@ getting-started/quickstart
 ```
 
 ```{toctree}
-:maxdepth: 2
-:caption: Projet
+:hidden:
+:caption: Système
 
 project/overview
-project/roadmap
-project/decisions
+project/architecture
+service/api
 project/validation-humaine
-project/contributors
 ```
 
 ```{toctree}
-:maxdepth: 2
+:hidden:
 :caption: Données
 
 data/index
@@ -64,7 +99,7 @@ data/limitations
 ```
 
 ```{toctree}
-:maxdepth: 2
+:hidden:
 :caption: Modèle
 
 model/index
@@ -74,17 +109,13 @@ model/lora
 ```
 
 ```{toctree}
-:maxdepth: 2
-:caption: Annotation
+:hidden:
+:caption: Projet
 
-annotation/protocole
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Ressources
-
+project/roadmap
 contributing
+project/contributors
 changelog
 glossary
+annotation/protocole
 ```

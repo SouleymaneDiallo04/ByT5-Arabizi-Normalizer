@@ -50,6 +50,7 @@ STRATES = ["topic", "annotator_dialect"]
 
 
 def charger(chemin):
+    """Lit un fichier de paires en local, ou a defaut sur le depot du corpus."""
     try:
         return pd.read_csv(chemin)
     except FileNotFoundError:

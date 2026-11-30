@@ -70,6 +70,7 @@ def verifier(decision, texte, sortie, motif, validateur):
 
 
 def nombre_de_pages(total):
+    """Nombre de pages pour afficher un total de lignes, au moins une."""
     return max(1, -(-total // PAR_PAGE))
 
 
@@ -78,6 +79,11 @@ def creer_app(registre=None):
 
     @asynccontextmanager
     async def cycle(app):
+        """Ouvre le registre au demarrage.
+
+        Raises:
+            RuntimeError: DATABASE_URL non definie.
+        """
         r = registre
         if r is None:
             url = os.environ.get("DATABASE_URL")
@@ -93,12 +99,18 @@ def creer_app(registre=None):
                   lifespan=cycle)
 
     def lire(request, prediction_id):
+        """La prediction demandee.
+
+        Raises:
+            HTTPException: 404 si elle est inconnue.
+        """
         p = request.app.state.registre.prediction(prediction_id)
         if p is None:
             raise HTTPException(404, "prédiction inconnue")
         return p
 
     def page_prediction(request, p, texte, validateur, depuis, message=None):
+        """Page d'une prediction ; avec un message d'erreur, elle est rendue en 422."""
         return GABARITS.TemplateResponse(
             request, "prediction.html",
             {"p": p, "texte": texte, "validateur": validateur,
@@ -107,6 +119,7 @@ def creer_app(registre=None):
 
     @app.get("/", summary="Prédictions à valider, les moins sûres d'abord")
     def liste(request: Request, page: int = Query(1, ge=1)):
+        """Affiche les prédictions en attente, les moins sûres d'abord."""
         lignes, total = request.app.state.registre.a_valider(page, PAR_PAGE)
         return GABARITS.TemplateResponse(request, "liste.html", {
             "lignes": lignes, "total": total, "page": page,
@@ -114,11 +127,13 @@ def creer_app(registre=None):
 
     @app.get("/suivante", summary="Ouvrir la prédiction la moins sûre en attente")
     def suivante(request: Request):
+        """Ouvre la prédiction en attente la moins sûre, ou la liste s'il n'en reste pas."""
         i = request.app.state.registre.premiere_a_valider()
         return RedirectResponse(f"/prediction/{i}" if i else "/", status_code=303)
 
     @app.get("/prediction/{prediction_id}", summary="Ouvrir une prédiction")
     def ouvrir(request: Request, prediction_id: int, depuis: str = "suivante"):
+        """Affiche une prédiction, avec sa dernière correction s'il y en a une."""
         p = lire(request, prediction_id)
         d = p["derniere"]
         texte = d["correction"] if d and d["decision"] == "corrigee" else p["sortie"]
@@ -132,6 +147,11 @@ def creer_app(registre=None):
                 decision: str = Form(...), texte: str = Form(""),
                 motif: str = Form(""), validateur: str = Form(""),
                 remarque: str = Form(""), depuis: str = Form("suivante")):
+        """Enregistre la décision du validateur.
+
+        Une saisie incohérente est refusée avec un message (422) : rien n'est corrigé
+        à la place du validateur. La décision s'ajoute aux précédentes.
+        """
         p = lire(request, prediction_id)
         depuis = depuis if depuis in RETOURS else "suivante"
         correction, message = verifier(decision, texte, p["sortie"], motif,
@@ -149,6 +169,7 @@ def creer_app(registre=None):
 
     @app.get("/historique", summary="Décisions prises, les plus récentes d'abord")
     def historique(request: Request, page: int = Query(1, ge=1)):
+        """Affiche les décisions prises, les plus récentes d'abord."""
         lignes, total = request.app.state.registre.historique(page, PAR_PAGE)
         return GABARITS.TemplateResponse(request, "historique.html", {
             "lignes": lignes, "total": total, "page": page,
