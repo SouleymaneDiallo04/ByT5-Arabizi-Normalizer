@@ -1,0 +1,28 @@
+# Libelles du theme Furo absents des traductions de Sphinx.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "On this page"
+msgstr "Sur cette page"
+
+msgid "Previous"
+msgstr "Page précédente"
+
+msgid "Next"
+msgstr "Page suivante"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Edit this page"
+msgstr "Modifier cette page"
+
+msgid "View this page"
+msgstr "Voir la source de cette page"
+
+msgid "Back to top"
+msgstr "Haut de page"

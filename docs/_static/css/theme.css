@@ -1,0 +1,155 @@
+/* Identité de la documentation.
+
+   IBM Plex existe en latin, en arabe et en chasse fixe : les trois écritures du
+   projet (arabizi, darija, octets) partagent un même dessin. Bleu de Fès pour la
+   structure, vert des tuiles de Meknès pour ce que le modèle écrit, safran pour
+   le chiffre qui change de lecture. Polices sous licence OFL : polices/OFL.txt. */
+
+@font-face { font-family: "Plex Sans"; font-weight: 400; font-display: swap; src: url("../polices/plex-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 600; font-display: swap; src: url("../polices/plex-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 700; font-display: swap; src: url("../polices/plex-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Plex Serif"; font-weight: 400; font-display: swap; src: url("../polices/plex-serif-400.woff2") format("woff2"); }
+@font-face { font-family: "Plex Serif"; font-weight: 400; font-style: italic; font-display: swap; src: url("../polices/plex-serif-400-italique.woff2") format("woff2"); }
+@font-face { font-family: "Plex Serif"; font-weight: 600; font-display: swap; src: url("../polices/plex-serif-600.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; font-display: swap; src: url("../polices/plex-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 600; font-display: swap; src: url("../polices/plex-mono-600.woff2") format("woff2"); }
+@font-face { font-family: "Plex Arabe"; font-weight: 400; font-display: swap; src: url("../polices/plex-arabic-400.woff2") format("woff2"); }
+@font-face { font-family: "Plex Arabe"; font-weight: 600; font-display: swap; src: url("../polices/plex-arabic-600.woff2") format("woff2"); }
+
+body {
+  --lecture: "Plex Serif", "Plex Arabe", Georgia, serif;
+  --surface: #ffffff;
+  --grille: #e3e9f1;
+  --encre: #10203a;
+  --encre-2: #5c6b80;
+  --serie-modele: #1d6fbf;
+  --serie-baseline: #c4650f;
+  --lu: #174a8b;
+  --ecrit: #0b6650;
+  --cle: #ffd98a;
+  --cle-encre: #3b2600;
+}
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) {
+    --surface: #101b2d; --grille: #24344d; --encre: #e6ecf5; --encre-2: #a3b0c3;
+    --serie-modele: #4c93dd; --serie-baseline: #d9772b;
+    --lu: #8bbbf2; --ecrit: #5fcfa8; --cle: #e9b44c; --cle-encre: #1f1400;
+  }
+}
+body[data-theme="dark"] {
+  --surface: #101b2d; --grille: #24344d; --encre: #e6ecf5; --encre-2: #a3b0c3;
+  --serie-modele: #4c93dd; --serie-baseline: #d9772b;
+  --lu: #8bbbf2; --ecrit: #5fcfa8; --cle: #e9b44c; --cle-encre: #1f1400;
+}
+
+/* --- Texte -------------------------------------------------------------- */
+article[role="main"] { font-family: var(--lecture); font-size: 1.0625rem; line-height: 1.65; }
+article[role="main"] :is(h1, h2, h3, h4) { color: var(--color-foreground-primary); line-height: 1.22; text-wrap: balance; }
+article[role="main"] h1 { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 1.25rem; }
+article[role="main"] h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.75rem; padding-top: 1.1rem; border-top: 1px solid var(--color-background-border); }
+article[role="main"] h3 { font-size: 1.16rem; font-weight: 600; margin-top: 2rem; }
+article[role="main"] code.literal { font-size: 0.86em; }
+.sidebar-brand-text { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
+.sidebar-tree .reference, .toc-tree, .related-pages, footer, .admonition, .sd-card, .legende, .valeurs,
+table.docutils { font-family: var(--font-stack); }
+a:focus-visible, [tabindex]:focus-visible, summary:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+
+/* --- Tableaux : filets horizontaux, chiffres alignés --------------------- */
+article[role="main"] table.docutils {
+  border: 0; border-radius: 0; box-shadow: none; border-collapse: collapse;
+  border-block: 2px solid var(--color-foreground-primary);
+  font-size: 0.9rem; line-height: 1.45; font-variant-numeric: tabular-nums;
+}
+article[role="main"] table.docutils :is(th, td) { border: 0; padding: 0.5rem 0.75rem; }
+article[role="main"] table.docutils thead { background: none; }
+article[role="main"] table.docutils thead th { background: none; border-bottom: 1px solid var(--color-foreground-primary); font-weight: 600; text-align: start; vertical-align: bottom; }
+article[role="main"] table.docutils tbody tr + tr :is(th, td) { border-top: 1px solid var(--color-background-border); }
+article[role="main"] table.docutils :is(th, td).text-right { text-align: end; white-space: nowrap; }
+table caption, figcaption, .figure-donnees > figcaption {
+  font-family: var(--font-stack); font-size: 0.9rem; line-height: 1.5;
+  color: var(--color-foreground-secondary); text-align: start;
+}
+table caption { caption-side: top; padding-bottom: 0.6rem; }
+.caption-number { font-weight: 700; color: var(--color-foreground-primary); }
+figure.figure-donnees { margin: 2.25rem 0; text-align: start; }
+figure.figure-donnees > figcaption { margin-top: 0.9rem; }
+figure.figure-donnees > figcaption p { margin: 0; }
+div.math { overflow-x: auto; overflow-y: hidden; }
+
+/* --- Résumé, auteurs, bibliographie -------------------------------------- */
+.auteurs { font-family: var(--font-stack); color: var(--color-foreground-secondary); margin: -0.5rem 0 1.75rem; }
+.auteurs strong { color: var(--color-foreground-primary); font-weight: 600; }
+.resume { border-inline-start: 4px solid var(--ecrit); padding: 0.15rem 0 0.15rem 1.35rem; margin: 1.75rem 0 2.25rem; }
+.resume p { margin: 0.55rem 0; }
+div.citation { font-size: 0.95rem; }
+
+/* --- Graphiques ---------------------------------------------------------- */
+.cadre-figure { overflow-x: auto; }
+svg.graphique { display: block; width: 100%; min-width: 620px; height: auto; font-family: var(--font-stack); }
+.graphique .t { fill: var(--encre); font-size: 13px; }
+.graphique .fort, .graphique .titre { font-weight: 600; }
+.graphique .axe { fill: var(--encre-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.graphique .etiquette { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.graphique .grille { stroke: var(--grille); stroke-width: 1; }
+.graphique .zone { fill: transparent; }
+.graphique .intervalle { stroke-width: 2; stroke-linecap: round; }
+.graphique .point { stroke: var(--color-background-primary); stroke-width: 2; }
+.graphique .moustache { stroke: var(--encre); stroke-width: 1.25; stroke-opacity: 0.75; }
+.graphique .intervalle.s-modele { stroke: var(--serie-modele); }
+.graphique .intervalle.s-baseline { stroke: var(--serie-baseline); }
+.graphique :is(.point, .barre).s-modele, .puce.s-modele { fill: var(--serie-modele); background: var(--serie-modele); }
+.graphique :is(.point, .barre).s-baseline, .puce.s-baseline { fill: var(--serie-baseline); background: var(--serie-baseline); }
+.graphique .marque { outline: none; }
+.graphique .marque:is(:hover, :focus-visible) .zone { fill: var(--color-brand-primary); fill-opacity: 0.07; }
+.legende { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 0.5rem 0 0; font-size: 0.87rem; }
+.legende span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.puce { width: 11px; height: 11px; border-radius: 50%; }
+.valeurs { margin-top: 0.75rem; font-size: 0.87rem; overflow-x: auto; }
+.valeurs summary { cursor: pointer; color: var(--color-brand-content); width: max-content; }
+.valeurs table { border-collapse: collapse; margin-top: 0.6rem; font-variant-numeric: tabular-nums; }
+.valeurs :is(th, td) { padding: 0.3rem 1rem 0.3rem 0; text-align: start; border-bottom: 1px solid var(--color-background-border); font-weight: 400; white-space: nowrap; }
+.valeurs thead th { font-weight: 600; }
+.bulle {
+  position: absolute; z-index: 20; max-width: 18rem; padding: 0.45rem 0.65rem; border-radius: 5px;
+  background: var(--color-foreground-primary); color: var(--color-background-primary);
+  font: 0.82rem/1.4 var(--font-stack); font-variant-numeric: tabular-nums; pointer-events: none;
+}
+
+/* --- La bande d'octets --------------------------------------------------- */
+.octets { display: grid; gap: 2rem; margin: 0.5rem 0 0.25rem; }
+.octets p { margin: 0; }
+.octets .lecture { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; align-items: baseline; font-family: var(--font-stack); font-size: 0.95rem; margin-bottom: 0.7rem; }
+.octets .lecture span { color: var(--color-foreground-muted); }
+.octets .phrase { font-weight: 600; line-height: 1.5; margin-bottom: 0.35rem; }
+.octets .latin { font-family: "Plex Mono", monospace; font-size: 1.25rem; color: var(--lu); }
+.octets .arabe { font-family: "Plex Arabe", sans-serif; font-size: 1.6rem; color: var(--ecrit); margin-top: 0.9rem; }
+.octets .bande { overflow-x: auto; padding-bottom: 0.2rem; }
+.octets .rang { display: flex; width: max-content; min-width: 100%; }
+.octets .cellule {
+  flex: 0 0 1.95rem; display: flex; flex-direction: column; align-items: center; gap: 0.05rem; padding: 0.3rem 0 0.35rem;
+  border-block: 1px solid var(--color-background-border); font-family: "Plex Mono", monospace; font-size: 0.72rem; line-height: 1.35;
+}
+.octets .cellule i { font: 400 1rem/1.5 "Plex Sans", "Plex Arabe", sans-serif; }
+.octets .cellule b { font-weight: 400; color: var(--color-foreground-muted); }
+.octets .cellule.cle { background: var(--cle); border-color: var(--cle); border-radius: 4px; }
+.octets .cellule.cle i { font-weight: 600; color: var(--cle-encre); }
+.octets .cellule.cle b { font-weight: 600; color: var(--cle-encre); }
+
+/* --- Cartes d'accès de l'accueil ----------------------------------------- */
+.sd-card { border: 1px solid var(--color-background-border) !important; border-radius: 8px !important; box-shadow: none !important; background: var(--color-background-primary); }
+.sd-card:hover { border-color: var(--color-brand-primary) !important; }
+.sd-card .sd-card-title { font-weight: 600 !important; color: var(--color-brand-content); margin-bottom: 0.3rem; }
+.sd-card p { line-height: 1.5; font-size: 0.95rem; }
+
+@media (max-width: 46em) {
+  article[role="main"] h1 { font-size: 1.8rem; }
+  .octets .arabe { font-size: 1.4rem; }
+  .octets .latin { font-size: 1.08rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sd-card { transition: border-color 120ms ease-out; }
+}
+@media print {
+  .bulle, .valeurs summary { display: none; }
+  svg.graphique { min-width: 0; }
+}
