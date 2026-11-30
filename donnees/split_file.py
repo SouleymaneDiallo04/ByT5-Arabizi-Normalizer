@@ -1,3 +1,11 @@
+"""Decoupe l'export des conflits en six fichiers Excel, un par relecteur.
+
+Les lignes d'un meme conflit, reperees par key_la, restent dans le meme
+fichier. A lancer apres donnees.conflict_detector.
+
+Usage : python -m donnees.split_file
+"""
+
 import numpy as np
 import pandas as pd
 

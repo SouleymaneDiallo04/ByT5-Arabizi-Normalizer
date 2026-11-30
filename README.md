@@ -27,22 +27,45 @@ Quatre difficultés rendent la tâche non triviale :
 - **Une écriture sans norme.** Un même mot s'écrit de plusieurs façons (`merci`, `mersi`, `mrc`), et un même caractère latin peut correspondre à plusieurs lettres arabes : `ga3` s'écrit ڭاع alors que `ghanmchiw` s'écrit غانمشيو.
 - **Une cible elle aussi variable.** L'orthographe du darija en caractères arabes n'est pas standardisée : dans `Haitam03/doda_synthetic`, `ngoulik` apparaît sous la forme نڭوليك dans la sortie brute d'un modèle et نقوليك dans la version corrigée. Il faut fixer une convention.
 - **Le mélange avec le français.** Les locuteurs insèrent des mots et expressions françaises (`l'adresse`, `stp`, `application`) qu'un modèle ne connaissant pas ces cas risque de déformer.
-- **Des données limitées et inégales.** Les sources existantes ont des conventions différentes, plus de 90 % des lignes collectées sont synthétiques, et il n'existe pas de jeu de test réel.
+- **Des données limitées et inégales.** Les sources existantes ont des conventions différentes et plus de 90 % des lignes collectées sont synthétiques. Notre seul arabizi de test écrit par des humains, TerjamaBench, compte 850 phrases.
 
-### Ce que nous construisons
+### Ce que nous avons construit
 
-**Un corpus de paires darija arabe ↔ arabizi**, rassemblé à partir de sources publiques puis enrichi :
+- **Un modèle de normalisation**, ByT5-small affiné en séquence-à-séquence. Il reçoit une phrase en arabizi et l'écrit en darija, en caractères arabes. ByT5 traite le texte octet par octet, sans vocabulaire fermé : une faute de frappe ou un mot jamais vu ne sont pas « hors vocabulaire ».
+- **Un corpus d'entraînement** rassemblé à partir de sources publiques, nettoyé, dédoublonné et purgé des phrases du test.
+- **Une évaluation reproductible** contre une baseline (dictionnaire et règles) et des modèles publics.
+- **Un service REST** quantifié, documenté par Swagger et conteneurisé avec Docker. Il donne une confiance entre 0 et 1 à chaque prédiction.
+- **Une validation humaine** : avec `docker compose`, chaque prédiction est enregistrée en base et attend une décision. Les corrections forment un registre d'erreurs, exportable pour le réentraînement.
 
-- un **lexique de mots français fréquents**, par domaine (santé, technologie, administration, banque, école, commerce, etc.), avec leurs variantes d'écriture latine et leur forme en écriture arabe ;
-- des **phrases mixtes darija / français** générées à partir de ce lexique, avec la version en écriture arabe correspondante, et du bruit réaliste sur l'arabizi (apostrophes oubliées, voyelles supprimées, chiffres variables) ;
-- un **Nouveau Testament en darija**, traduit depuis le français (texte Louis Segond 1910, dans le domaine public) par un modèle de langage, puis validé par un second modèle ;
-- un **jeu de test réel**, relu à la main et jamais utilisé pour générer des données d'entraînement.
+Le projet change l'alphabet ; il ne traduit pas le darija et n'identifie pas le dialecte.
 
-**Un modèle de normalisation** basé sur **ByT5**, utilisé en séquence-à-séquence : il reçoit une phrase en arabizi et produit la phrase correspondante en darija écrit en caractères arabes. ByT5 traite le texte octet par octet, sans vocabulaire fermé : une faute de frappe, une variante d'orthographe ou un mot français jamais vu ne sont pas « hors vocabulaire ». Il sera évalué sur le jeu de test réel (taux d'erreur de caractères, correspondance exacte), avec une analyse d'erreurs par source et par type de phrase.
+### Résultats
 
-Le projet normalise l'écriture ; il ne cherche pas à traduire le darija, ni à identifier le dialecte.
+678 phrases d'évaluation de TerjamaBench, absentes de l'entraînement. Le cadrage demande d'augmenter l'exactitude de phrase et de réduire le CER ; le WER complète ces deux métriques.
 
-> **Statut.** Les cinq sources sont extraites, unifiées et fusionnées en un corpus nettoyé. Le lexique, les phrases mixtes, le jeu de test et l'entraînement du modèle restent à réaliser.
+| Système | CER ↓ | WER ↓ | Exactitude de phrase ↑ |
+|---|---:|---:|---:|
+| Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
+| **ByT5, mélange 3** (pleine précision) | **0,1033** | **38,9 %** | **32,2 %** |
+
+Le service sert ce modèle **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
+
+## Architecture
+
+Trois conteneurs isolés : le service, une base de données dédiée et l'interface de validation.
+
+```mermaid
+flowchart LR
+    client["Client de l'API"] -->|"POST /normaliser"| api
+    subgraph compose["docker compose"]
+        api["<b>api</b> :8000<br/>FastAPI et ByT5 int8"] -->|"chaque prédiction"| base[("<b>base</b><br/>PostgreSQL")]
+        validation["<b>validation</b> :8001<br/>pages HTML"] -->|"décisions"| base
+    end
+    validateur["Validateur"] -->|"confirme, corrige, écarte"| validation
+    base -.->|"export à la main,<br/>sans les phrases du test"| train["corpus de<br/>réentraînement"]
+```
+
+Les diagrammes détaillés sont dans [`docs/project/architecture.md`](docs/project/architecture.md) : niveaux C4, parcours d'une prédiction, validation, données et boucle de réentraînement. Ils s'affichent dans la documentation en ligne.
 
 ## Données
 
@@ -89,16 +112,25 @@ entraîner, mesurer.
 │   ├── decouper_test.py            # jeu de réglage prélevé dans le test
 │   ├── augmenter.py                # augmentation par graphies attestées
 │   ├── ajouter_source.py           # nouvelle source au train, dev et test intacts
+│   ├── normalisation.py            # normalisation et clés communes, sans dépendance
+│   ├── conflict_detector.py        # export des lignes en conflit, pour relecture
+│   ├── split_file.py               # découpage de cet export en plusieurs fichiers
 │   ├── melanger.py                 # mélange avec un corpus candidat, à budget fixe
 │   └── profil_corpus.py            # profil d'un candidat avant entraînement
 ├── modele/                         # entraîner
 │   ├── baseline.py                 # baseline déterministe, règles et table de mots
+│   ├── baseline_lexique.py         # variante de la baseline avec lexique
 │   ├── train_byt5.py               # affinage de ByT5
+│   ├── quantification.py           # quantification int8, commune à la mesure et au service
 │   └── inference.py                # décodage et confiance, communs aux mesures et au service
 ├── evaluation/                     # mesurer
 │   ├── evaluate.py                 # CER et exactitude, commande unique
 │   ├── erreurs.py                  # ventilation des erreurs par catégorie
 │   ├── mesures.py                  # décodage, confiance, quantification, latence
+│   ├── quantification.py           # choix des couches à quantifier
+│   ├── comparer_modeles.py         # comparaison aux modèles publics
+│   ├── relecture.py                # la confiance trouve-t-elle les erreurs ?
+│   ├── textes_darija.py            # valeur de paires tirées de textes en darija
 │   ├── oracle.py                   # diagnostic du classement des hypothèses
 │   ├── reordonner.py               # réordonnancement des hypothèses
 │   └── test_robustesse.py          # contrôle de recette ENF-08
@@ -108,12 +140,27 @@ entraîner, mesurer.
 │   ├── calibration.py              # rang calibré de la confiance (PO-05)
 │   ├── calibrer.py                 # calcule service/calibration.json
 │   └── config.py                   # modèle, révision, limites
-├── tests/                          # tests du service, sans le modèle
+├── registre/                       # base des prédictions et des décisions
+│   ├── schema.py                   # tables et vue registre_erreurs
+│   ├── depot.py                    # lecture et écriture, commun au service et à l'interface
+│   └── exporter.py                 # export pour le réentraînement, sans le jeu de test
+├── validation/                     # interface de validation humaine
+│   ├── app.py                      # pages et contrôle des décisions
+│   ├── gabarits/                   # pages HTML
+│   └── Dockerfile                  # image de l'interface, sans PyTorch ni modèle
+├── tests/                          # tests, sans modèle ni réseau
 ├── docs/                           # documentation (Sphinx, Read the Docs)
+│   ├── article.md                  # article : méthode, résultats, limites
+│   ├── references.bib              # bibliographie commune
+│   ├── figures/                    # mesures et figures calculées de l'article
+│   └── service/api.md              # guide de l'API
 ├── MODEL_CARD.md                   # carte du modèle publié sur Hugging Face
 ├── requirements.txt                # dépendances des données et de l'évaluation
 ├── requirements-train.txt          # dépendances de l'entraînement
 ├── requirements-service.txt        # dépendances du service
+├── requirements-validation.txt     # dépendances de l'interface de validation
+├── Dockerfile                      # image du service
+├── compose.yaml                    # service, base et interface
 ├── .readthedocs.yaml
 └── .gitignore
 ```
@@ -165,7 +212,51 @@ jeu de test, donc autant d'erreurs de caractères sans erreur de langue.
 Les limites du jeu de test, sa taille et la discipline de son usage sont décrites
 dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/).
 
+## Prérequis
+
+| Pour | Il faut |
+|---|---|
+| la chaîne complète (service, base, interface) | **Docker** avec Compose v2, sans installer Python. Versions utilisées : Docker 29.4 et Compose 5.1. Prévoir au moins **4 Go de mémoire** pour Docker, le service montant à 3 Go au démarrage, et au moins **10 Go de disque** : les trois images font près de 5 Go, et leur construction demande de la place en plus |
+| construire l'image du service | un **jeton Hugging Face** ayant accès au modèle privé `sawti-nlp/byt5-arabizi-normalizer` |
+| les scripts de données et d'évaluation, et les tests | **Python 3.13**, la version utilisée pour les tests et les images. Les dépendances de chaque usage sont dans les fichiers `requirements*.txt` |
+| l'entraînement | un GPU. Les entraînements retenus ont tourné sur deux T4, sur Kaggle : ByT5-small demande environ 11 h 30 pour 15 000 pas |
+
+## Variables d'environnement
+
+Toutes ont une valeur par défaut, sauf `HF_TOKEN` et `DATABASE_URL`. `docker compose` fixe `DATABASE_URL` et ne transmet que les variables de `compose.yaml` : pour changer un autre réglage du service ainsi lancé, ajouter la variable à sa section `environment`.
+
+**Service, base et interface**
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `HF_TOKEN` | aucun | jeton Hugging Face. Avec Docker, il ne sert qu'à construire l'image et n'y reste pas ; sans Docker, il sert à télécharger le modèle privé |
+| `REGISTRE_MOT_DE_PASSE` | `registre` | mot de passe de PostgreSQL, lu par `compose.yaml` à la création de la base. À changer avant le premier démarrage, hors simple essai local, et sans caractère spécial : il est placé dans une adresse |
+| `DATABASE_URL` | aucune | adresse du registre. Obligatoire pour l'interface et l'export. **Sans elle, le service répond mais n'enregistre rien : les prédictions échappent à la validation humaine** |
+| `MODELE` | `sawti-nlp/byt5-arabizi-normalizer` | dépôt Hugging Face ou dossier du modèle |
+| `MODELE_REVISION` | révision du mélange 3 | révision exacte du modèle. La changer demande une nouvelle calibration et, avec Docker, une image qui contient cette révision |
+| `QUANTIFIE` | `1` | `0` sert la pleine précision ; demande aussi une nouvelle calibration |
+| `CALIBRATION` | `service/calibration.json` | fichier de calibration. Le service refuse de démarrer s'il ne correspond pas au modèle |
+| `MAX_LOT` | `64` | nombre maximal de phrases par lot |
+
+**Données et entraînement**
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `BASE_CSV` | `train.csv` | corpus de base de `donnees.melanger` |
+| `TRAIN_CSV` | `train.csv` | fichier d'entraînement |
+| `MAX_PAS` | `0` | nombre de pas ; à `0`, trois époques |
+| `TAILLE_LOT`, `PAS_ACCUMULATION` | `16`, `2` | phrases par carte et pas d'accumulation. Multipliés par le nombre de cartes, ils donnent le lot effectif : 64 avec deux cartes |
+| `GROUPER_LONGUEUR` | `0` | `1` regroupe les phrases de longueur proche, pour réduire le remplissage |
+| `CONTINUER` | aucun | dossier de poids déjà affinés, à prolonger avec un optimiseur neuf |
+| `TAUX` | `1e-4` | taux d'apprentissage, utilisé seulement avec `CONTINUER` |
+| `ESSAI_VITESSE` | `0` | nombre de pas d'un simple essai de vitesse, sans évaluation ni sauvegarde |
+| `SORTIE_MODELE` | `byt5-arabizi` | dossier du modèle entraîné |
+| `SORTIE_PREDICTIONS` | `byt5_predictions.csv` | prédictions sur le jeu de test |
+| `PYTORCH_CUDA_ALLOC_CONF` | `expandable_segments:True` | réglage de la mémoire GPU de PyTorch, fixé par le script s'il est absent |
+
 ## Démarrage rapide
+
+Pour lancer directement la chaîne complète, voir [Validation humaine](#validation-humaine). Les commandes suivantes reconstruisent le corpus et la baseline :
 
 ```bash
 git clone https://github.com/SouleymaneDiallo04/ByT5-Arabizi-Normalizer
@@ -202,12 +293,14 @@ conversion caractère par caractère pour les mots qu'elle ignore.
 | Règles seules, aucune donnée | 0,2224 | 9,6 % |
 | **Règles + table apprise sur le train** | **0,1735** | **18,2 %** |
 
-C'est contre **0,1735** que ByT5 doit être comparé, les deux utilisant les mêmes
-données. L'écart mesurera ce que le modèle apporte au-delà d'une recherche dans
-un dictionnaire.
+Ces chiffres portent sur les 850 phrases du test. Sur les 678 phrases
+d'évaluation, qui servent à comparer les modèles, la seconde baseline a un CER de
+0,1699 et une exactitude de 17,6 %, contre 0,1033 et 32,2 % pour ByT5 (voir
+[Résultats](#résultats)). L'écart mesure ce que le modèle apporte au-delà d'un
+dictionnaire.
 
 Les métriques sont produites par une **commande unique**, `evaluate.py`, qui
-servira aussi au modèle et aux modèles publics de comparaison. Le détail des
+sert aussi au modèle et aux modèles publics de comparaison. Le détail des
 résultats, par thème et par variété régionale, est dans la
 [documentation](https://byt5-arabizi-normalizer.readthedocs.io/).
 
@@ -241,6 +334,10 @@ docker build --secret id=hf_token,env=HF_TOKEN -t byt5-arabizi .
 docker run --rm -p 8000:8000 byt5-arabizi
 ```
 
+**Lancé seul, ce conteneur n'enregistre pas les prédictions, qui échappent à la
+validation humaine.** Cette commande ne sert qu'à un essai : pour la chaîne
+complète, voir [Validation humaine](#validation-humaine).
+
 Le jeton passe par un secret de construction : il ne reste dans aucune couche
 de l'image. Une fois `docker ps` affichant `healthy`, la page Swagger est sur
 <http://localhost:8000/docs>.
@@ -250,6 +347,16 @@ de l'image. Une fois `docker ps` affichant `healthy`, la page Swagger est sur
 ```bash
 python -m pip install -r requirements-service.txt
 uvicorn service.api:app --port 8000
+```
+
+Cette commande non plus n'enregistre rien tant que `DATABASE_URL` n'est pas définie.
+
+Exemple d'appel, en Bash, quel que soit le mode de lancement :
+
+```bash
+curl -X POST http://localhost:8000/normaliser \
+    -H "Content-Type: application/json" \
+    -d '{"texte": "chrit 3 tomobilat"}'
 ```
 
 Chaque résultat porte :
@@ -337,24 +444,38 @@ python -m sphinx -b html docs docs/_build/html
 
 - Les conventions d'arabizi diffèrent selon les sources (la colonne `source` permet de les séparer).
 - Les données synthétiques n'ont pas été relues exhaustivement par des locuteurs natifs.
-- Pas encore de jeu de test réel, ni de phrases mêlant darija et français.
+- **Une seule référence par phrase.** Une autre écriture correcte compte comme une erreur, et certaines références de TerjamaBench portent des fautes volontaires (thème `incorrect_spellings`).
+- **Un jeu de test limité.** Le CER, le WER et l'exactitude viennent de 678 phrases d'un seul jeu public, dont 40 mêlent darija et français.
+- **Lots et int8.** En int8, la sortie d'une phrase peut dépendre des autres phrases de son lot : pour une même phrase, `/normaliser` et `/normaliser/lot` peuvent répondre différemment.
+- **Modèle privé.** Les licences de certaines données d'entraînement, dont NileChat, ne permettent pas encore de décider s'il peut être publié.
+- **Usage local.** L'interface de validation n'a pas d'authentification, et l'intégration à la plateforme Sawti reste à faire.
 
 ## Feuille de route
 
-- [x] Extraction et unification de cinq sources
-- [x] Carte du dataset et documentation initiale
-- [x] Fusion et nettoyage du corpus (`merge_all.py`)
+**Réalisé**
+
+- [x] Corpus : extraction, fusion, nettoyage, jeu de test et découpage sans fuite
+- [x] Baseline et évaluation reproductible
+- [x] Entraînement de ByT5 et comparaison aux modèles publics
+- [x] Service REST quantifié, confiance calibrée et Swagger
+- [x] Validation humaine, registre d'erreurs et export pour le réentraînement
+- [x] Diagrammes d'architecture et état de l'art
+
+**En cours ou à faire**
+
+- [ ] Améliorer le modèle : robustesse, cohérence des données et des écritures
+- [ ] Rendre les sorties int8 indépendantes du lot, puis recalibrer la confiance
+- [ ] Intégrer le service à la plateforme Sawti
+
+**Pistes non réalisées**
+
 - [ ] Lexique de mots français fréquents et phrases mixtes darija / français
 - [ ] Nouveau Testament en darija (génération puis validation)
-- [x] Jeu de test et découpage sans fuite (`make_splits.py`)
-- [x] Baseline déterministe et harnais d'évaluation
-- [ ] Jeu de contrôle d'arabizi réel de messagerie, annoté à la main
-- [ ] Entraînement et évaluation du modèle ByT5
 
 ## Contributeurs
 
-- **Hinimdou Morsia Guitdam**
 - **Souleymane Diallo**
+- **Hinimdou Morsia Guitdam**
 
 ## Licence
 

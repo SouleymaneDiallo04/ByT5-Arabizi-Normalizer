@@ -1,5 +1,13 @@
 # Protocole d'annotation
 
+```{admonition} Protocole non retenu
+:class: warning
+
+Le cadrage ne demande pas de campagne d'annotation. Ce document est conservé comme
+trace et **ne décrit pas une étape en cours**. Les corrections viennent de la
+{doc}`validation humaine <../project/validation-humaine>` des prédictions.
+```
+
 Ce document s'adresse aux personnes qui vont annoter. Il tient en dix minutes
 de lecture, et il faut l'avoir lu en entier avant de commencer : la moitié des
 désaccords entre annotateurs vient de règles qu'on croyait évidentes.

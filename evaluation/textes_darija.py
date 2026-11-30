@@ -76,6 +76,7 @@ def mots_faux(reference, prediction):
 
 
 def mots_latins(texte):
+    """Mots d'un arabizi qui contiennent une lettre, reduits aux lettres et chiffres."""
     t = str(texte).lower().translate(TABLE_PONCT)
     return [re.sub(r"[^a-z0-9]", "", m) for m in t.split() if re.search(r"[a-z]", m)]
 
@@ -146,6 +147,7 @@ def phrases_fw(dossier):
 
 
 def pourcent(a, b):
+    """La part de a dans b, en pourcentage ; 0.0% si a et b sont nuls."""
     return f"{100 * a / max(b, 1):.1f}%"
 
 
@@ -283,6 +285,7 @@ def realisme(train, test):
 
 
 def main():
+    """Mesure la couverture des mots manquants et le realisme de l'arabizi fabrique."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("predictions", help="sortie d'evaluation du modele, sur test_real.csv")
     p.add_argument("--sans-nilechat", action="store_true",

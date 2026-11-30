@@ -1,33 +1,42 @@
 # Présentation du projet
 
-## Problème
+## Le problème
 
-Sur les réseaux sociaux et les messageries, le darija marocain est très souvent
-écrit en **arabizi** : lettres latines complétées par des chiffres qui
-représentent des sons arabes (`3` pour ع, `7` pour ح, `9` pour ق). Il n'existe
-pas d'orthographe standard : un même mot peut s'écrire de plusieurs façons
-(`merci`, `mersi`, `mrc`), ce qui complique le traitement automatique.
+Sur les réseaux sociaux et les messageries, la darija marocaine est souvent écrite
+en **arabizi**, avec des lettres latines et des chiffres : `3` peut noter ع, `7`
+peut noter ح et `9` peut noter ق. Un même mot a plusieurs formes, comme `merci`,
+`mersi` et `mrc`. La plupart des outils de traitement de l'arabe attendent pourtant
+de l'écriture arabe.
 
-## Objectif
+## L'objectif
 
-Entraîner un modèle qui **normalise** l'arabizi, c'est-à-dire qui le convertit
-en darija écrit en caractères arabes, de façon robuste face aux fautes, aux
-variantes d'écriture et aux abréviations.
+Convertir l'arabizi en darija écrite en caractères arabes, malgré les fautes, les
+variantes et les abréviations. Le cadrage demande d'augmenter l'exactitude de
+phrase et de réduire le taux d'erreur de caractères (CER) par rapport à une
+baseline. Le système doit aussi être quantifié, rapide et conteneurisé. Chaque
+prédiction doit être validée par une personne.
 
-## Approche
+## Ce qui existe aujourd'hui
 
-- **Modèle** : ByT5, un modèle de type encodeur-décodeur qui travaille sur les
-  octets plutôt que sur des mots ou des sous-mots. Il n'a donc pas de
-  vocabulaire fermé et supporte bien les orthographes non standard.
-- **Données** : un corpus de paires darija en écriture arabe ↔ arabizi,
-  rassemblé à partir de quatre jeux de données publics (voir
-  {doc}`../data/sources`).
-- **Cas particulier** : les messages qui mélangent darija et français.
-  Un lexique de mots français fréquents et des phrases mixtes dédiées sont
-  prévus pour que le modèle ne soit pas pris au dépourvu (voir
-  {doc}`roadmap`).
+| Élément | État |
+|---|---|
+| Corpus | 186 861 paires d'entraînement issues de cinq jeux de données, et un jeu de développement séparé |
+| Modèle servi | ByT5-small, mélange 3, quantifié en entier 8 bits |
+| Évaluation | baseline et cinq modèles publics, mesurés sur les mêmes 678 phrases |
+| Service | API REST documentée et conteneurisée, avec une confiance de 0 à 1 |
+| Validation humaine | base dédiée, interface, registre d'erreurs et export pour le réentraînement |
 
-## État actuel
+{doc}`L'article <../article>` présente la méthode et les résultats, et
+{doc}`l'architecture <architecture>` la construction du système.
 
-Les données sont extraites, unifiées et fusionnées en un corpus nettoyé.
-L'entraînement du modèle n'a pas encore commencé. Voir {doc}`roadmap`.
+## Ce qui est en cours
+
+Le travail porte surtout sur la fiabilité du modèle : entrées bruitées, sources
+aux écritures contradictoires et choix du prochain modèle à servir. La
+{doc}`feuille de route <roadmap>` suit ces tâches.
+
+## Hors du projet
+
+Le système ne traduit pas la darija et n'identifie pas le dialecte. Il ne doit
+pas non plus remplacer une forme régionale par une forme plus répandue, un défaut
+encore observé.

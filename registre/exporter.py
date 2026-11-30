@@ -27,6 +27,15 @@ TEST = "test_real.csv"
 
 
 def cles_du_test(chemin):
+    """Cles arabes et latines du jeu de test, que l'export doit epargner.
+
+    Args:
+        chemin: fichier CSV du jeu de test.
+
+    Raises:
+        SystemExit: fichier absent. Exporter sans lui pourrait faire entrer
+            des phrases du test dans l'entrainement.
+    """
     try:
         with open(chemin, encoding="utf-8-sig", newline="") as f:
             lignes = list(csv.DictReader(f))
@@ -70,6 +79,14 @@ def exporter(registre, sortie, test=TEST, avec_confirmations=False):
 
 
 def main(arguments=None):
+    """Point d'entree : exporte la base designee par DATABASE_URL et affiche le bilan.
+
+    Args:
+        arguments: arguments de la commande ; None lit ceux du terminal.
+
+    Returns:
+        le bilan de exporter.
+    """
     p = argparse.ArgumentParser(
         description="Exporte le registre de validation pour le réentraînement.")
     p.add_argument("sortie", help="fichier CSV à écrire")

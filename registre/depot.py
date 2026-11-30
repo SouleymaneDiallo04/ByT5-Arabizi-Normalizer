@@ -11,7 +11,18 @@ CHAMPS = ("entree", "entree_propre", "sortie", "confiance", "confiance_brute",
 
 
 class Registre:
+    """Acces a la base du registre, commun au service et a l'interface.
+
+    Une connexion est verifiee avant usage : une base redemarree ne laisse pas
+    de connexion morte.
+    """
+
     def __init__(self, url):
+        """Prepare l'acces a la base ; la connexion ne s'ouvre qu'au premier usage.
+
+        Args:
+            url: adresse SQLAlchemy, PostgreSQL en service, SQLite dans les tests.
+        """
         options = {"pool_pre_ping": True}
         if url.startswith("postgresql"):
             # Base arretee : echouer en cinq secondes, pour que le service
@@ -20,6 +31,7 @@ class Registre:
         self.moteur = create_engine(url, **options)
 
     def creer_tables(self):
+        """Cree les tables et la vue si elles manquent."""
         creer_tables(self.moteur)
 
     def enregistrer(self, lignes):
@@ -45,6 +57,7 @@ class Registre:
         return [dict(x) for x in lignes], total
 
     def premiere_a_valider(self):
+        """Identifiant de la prediction en attente la moins sure, ou None."""
         lignes, _ = self.a_valider(1, 1)
         return lignes[0]["id"] if lignes else None
 

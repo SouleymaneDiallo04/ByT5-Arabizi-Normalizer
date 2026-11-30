@@ -1,3 +1,11 @@
+"""Extrait les paires de Haitam03/doda_synthetic.
+
+L'entree est l'arabizi brut (latin_input), la cible l'arabe corrige
+(corrected_output). Ecrit doda_synthetic_translit.csv.
+
+Usage : python -m donnees.extraction.extract_doda_synthetic
+"""
+
 import pandas as pd
 import requests
 
@@ -12,11 +20,17 @@ COLS = [COL_DARIJA, COL_TRANSLIT]
 
 
 def load_via_parquet():
+    """Lit a distance les seules colonnes utiles du fichier Parquet."""
     # Lecture à distance des 2 colonnes seulement
     return pd.read_parquet(PARQUET, columns=COLS)
 
 
 def load_via_parquet_list():
+    """Plan B : demande a Hugging Face la liste des fichiers Parquet, puis les lit.
+
+    Raises:
+        requests.HTTPError: liste refusee par le serveur.
+    """
     # Plan B : liste des fichiers Parquet via l'API, puis lecture des 2 colonnes
     r = requests.get(
         "https://datasets-server.huggingface.co/parquet",

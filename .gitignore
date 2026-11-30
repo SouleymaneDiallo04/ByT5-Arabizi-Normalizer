@@ -223,3 +223,6 @@ __marimo__/
 # (darija_all.csv pèse à lui seul 66 Mo, au-delà de la limite GitHub)
 *.csv
 *.parquet
+
+# Traductions compilées par Sphinx
+docs/locales/**/*.mo

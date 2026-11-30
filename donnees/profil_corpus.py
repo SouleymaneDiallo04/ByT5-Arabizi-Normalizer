@@ -49,6 +49,12 @@ LATIN = re.compile("[A-Za-z]")
 
 
 def charger(chemin, colonnes=None):
+    """Lit un fichier en local, ou a defaut sur le depot du corpus.
+
+    Args:
+        chemin: nom du fichier.
+        colonnes: colonnes a lire ; toutes si None.
+    """
     try:
         return pd.read_csv(chemin, usecols=colonnes)
     except FileNotFoundError:
@@ -93,6 +99,7 @@ def distance(a, b):
 
 
 def octets(serie):
+    """Mediane et 90e centile des tailles en octets ; (0, 0) si la serie est vide."""
     tailles = sorted(len(str(t).encode()) for t in serie)
     n = len(tailles)
     return (tailles[n // 2], tailles[int(n * 0.9)]) if n else (0, 0)

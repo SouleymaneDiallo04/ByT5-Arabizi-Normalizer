@@ -19,6 +19,7 @@ MOTIFS = {
 
 
 def _parmi(colonne, valeurs):
+    """Condition SQL qui limite une colonne a une liste de valeurs."""
     return f"{colonne} IN ({', '.join(repr(v) for v in valeurs)})"
 
 

@@ -17,6 +17,10 @@ Le service sert le mélange 3 quantifié en entier 8 bits : CER 0,1047 et 31,3 %
 d'exactitude à travers l'API, pour une latence réduite de 42 % (journal du
 26 novembre).
 
+{doc}`L'article <../article>` donne le WER, les intervalles de confiance et
+les écarts entre ces modèles. Le gain du mélange 3 sur le premier
+entraînement est établi pour l'exactitude, mais pas pour le CER.
+
 Mesures sur les 678 phrases de TerjamaBench réservées à l'évaluation ; les
 métriques et la discipline d'usage du jeu de test sont décrites dans
 {doc}`evaluation`. Le cheminement d'un modèle à l'autre, expériences sans effet
