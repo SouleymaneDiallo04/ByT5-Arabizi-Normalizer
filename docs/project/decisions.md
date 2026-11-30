@@ -10,6 +10,78 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — Règle de l'expérience sur la graine, fixée avant tout entraînement
+
+**Question.** Le gain de SA du modèle harmonisé, +1,5 point [+0,3 ; +2,8], se
+reproduit-il avec une autre graine (entrée suivante) ? De combien deux
+entraînements identiques diffèrent-ils ? Souleymane a validé cette expérience le
+30 novembre.
+
+**Entraînements.** Deux nouveaux, avec `GRAINE=142` au lieu de 42 :
+
+| | fichier d'entraînement | première paire | nouvelle paire |
+|---|---|---|---|
+| témoin | `train_melange.csv` | `cbc759e` | `temoin_g142` |
+| harmonisé | `train_harmonise.csv` | `harmonise` | `harmonise_g142` |
+
+Les fichiers, le départ depuis le mélange 3, les 7 500 pas et les réglages restent
+les mêmes. En reprise, le script ajoute 1 à la graine : 43 pour la première paire,
+143 pour la nouvelle. La graine change l'ordre des exemples. Les 7 500 pas ne
+couvrent que 480 000 des 960 000 lignes : elle change donc aussi **celles qui sont
+vues**. Elle ne change ni le contenu du fichier, ni le tirage de NileChat. La
+variation mesurée n'inclut donc pas ce tirage.
+
+**Seule la nouvelle paire décide.** La première a fait naître l'hypothèse. La
+réutiliser pour la confirmer favoriserait le gain. Les deux paires ne seront donc
+pas regroupées pour décider.
+
+**Règle**, sur l'évaluation, `harmonise_g142` contre `temoin_g142`, par
+`apparier.py --harmoniser deux`. L'harmonisation des cibles est retenue si :
+
+1. l'intervalle à 95 % de l'écart de **SA est entièrement au-dessus de 0** ;
+2. aucun intervalle de CER ou de WER n'est entièrement du mauvais côté ;
+3. au plus 2 sorties de `harmonise_g142` contiennent du latin.
+
+Les issues possibles sont fixées d'avance :
+
+| résultat | conclusion |
+|---|---|
+| les trois conditions sont remplies | **gain confirmé** : on harmonise les cibles des entraînements suivants |
+| SA en hausse, mais l'intervalle contient 0 | **non concluant** : `cbc759e` reste le témoin |
+| SA égale ou en baisse | **gain non reproduit** : `cbc759e` reste le témoin |
+| SA confirmée, mais condition 2 ou 3 non remplie | non retenu, avec la raison |
+
+Aucune troisième graine ne sera lancée pour obtenir un meilleur résultat, sauf
+nouvelle décision et nouvelle règle.
+
+**Choix entre les deux modèles harmonisés, si le gain est confirmé.** Celui dont
+la perte finale sur le dev est la plus basse, sans regarder l'évaluation. Le dev
+garde l'ancienne écriture, mais les deux modèles y sont traités de la même façon.
+
+**Ce qui sera aussi donné, sans servir à décider** : l'écart entre les deux
+témoins, puis entre les deux modèles harmonisés, en CER, WER et SA. Deux
+entraînements par configuration donnent une première idée de cette variation, pas
+une estimation fiable.
+
+**Limites connues avant la mesure.**
+
+- **Le test peut manquer un vrai gain.** Si le gain réel était exactement celui de
+  la première paire, la condition 1 aurait environ 60 % de chances d'être
+  remplie, au mieux. Ce calcul approché suppose 20 phrases de statut différent
+  entre les deux modèles et ignore la variation de l'entraînement. Comme la
+  première paire a été remarquée pour son résultat, le gain réel est
+  probablement plus faible. Un résultat non concluant ne prouvera donc pas
+  l'absence de gain.
+- Les 678 phrases sont les mêmes que pour la première paire. Ce test montre si le
+  gain tient à l'entraînement, pas s'il se retrouve sur d'autres phrases.
+- Si l'expérience sans DODa-10K change la base, une harmonisation confirmée devra
+  encore être mesurée sur cette nouvelle base.
+
+**Modèle harmonisé de la première paire.** Ses poids sont dans la version Kaggle
+376182344. Ils seront copiés sur la branche `harmonise` du dépôt privé.
+
+---
+
 ## 30 novembre 2026 — L'entraînement harmonisé gagne en exactitude, mais ne remplit pas sa règle
 
 **Question.** Des cibles d'entraînement plus cohérentes font-elles mieux que les

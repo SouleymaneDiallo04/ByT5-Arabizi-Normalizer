@@ -249,6 +249,7 @@ Toutes ont une valeur par défaut, sauf `HF_TOKEN` et `DATABASE_URL`. `docker co
 | `GROUPER_LONGUEUR` | `0` | `1` regroupe les phrases de longueur proche, pour réduire le remplissage |
 | `CONTINUER` | aucun | dossier de poids déjà affinés, à prolonger avec un optimiseur neuf |
 | `TAUX` | `1e-4` | taux d'apprentissage, utilisé seulement avec `CONTINUER` |
+| `GRAINE` | `42` | graine de l'entraînement ; avec `CONTINUER`, la valeur plus 1 est utilisée |
 | `ESSAI_VITESSE` | `0` | nombre de pas d'un simple essai de vitesse, sans évaluation ni sauvegarde |
 | `SORTIE_MODELE` | `byt5-arabizi` | dossier du modèle entraîné |
 | `SORTIE_PREDICTIONS` | `byt5_predictions.csv` | prédictions sur le jeu de test |
