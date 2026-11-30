@@ -10,6 +10,53 @@ Les plus récentes d'abord.
 
 ---
 
+## 30 novembre 2026 — moul_sout 36k n'apporte rien, et moul_sout est synthétique
+
+**Accès et mesure.** L'accès à `atlasia/moul_sout_transliteration_36k` est ouvert.
+Ses 35 923 lignes non vides ont été comparées au jeu de 71k, sans tenir compte de
+la ponctuation, de la casse ni des variantes de lettres comme أ et ا :
+
+| 36k face au 71k | part des lignes non vides |
+|---|---:|
+| même phrase arabe | 100 % |
+| même arabizi | 100 % |
+| même paire | 100 % |
+
+Le 36k donne presque toujours un seul arabizi par phrase (0,6 % des phrases en
+ont au moins deux), contre 90,9 % dans le 71k. Il garde du latin côté arabe dans
+24,2 % des lignes, comme lui. Des 27 079 paires distinctes sans latin, 27 062 sont
+déjà dans `train_v3`. Les 17 autres sont aussi dans le 71k, donc déjà passées par
+les filtres de `ajouter_source.py`, sans être retenues.
+
+**Décision.** Le 36k n'est ni extrait ni ajouté : il répéterait des exemples déjà
+présents.
+
+**Origine et droits.** Haitam03, membre public d'AtlasIA sur Hugging Face, a
+répondu dans la [discussion](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_36k/discussions/2) :
+
+- les données sont **synthétiques** : un modèle Gemini a produit la
+  translittération. La réponse ne dit pas quel côté il a produit, ni d'où vient
+  l'autre. Les mots « vraies paires », dans l'entrée du 25 novembre, sont donc à
+  corriger ;
+- un **modèle** entraîné avec ces données peut être publié. La réponse invite à
+  citer AtlasIA, à signaler les données générées par Gemini et à tenir compte des
+  conditions applicables. Celles de Gemini n'ont pas été examinées. La fiche
+  n'affiche toujours aucune licence, et la réponse ne dit rien de la publication
+  des données.
+
+**Ce que ça ne règle pas.** Cette autorisation ne vaut que pour moul_sout. Le
+modèle apprend aussi avec NileChat, 42 % du mélange : CC-BY-ND-4.0 pour l'arabe,
+CC-BY-NC-4.0 pour l'arabizi, lui aussi généré. Leur effet sur la publication d'un
+modèle n'est pas tranché, pas plus que celui d'autres sources sans licence
+affichée, comme `doda_synthetic`. **Le modèle et les données restent privés.**
+
+**Ce que ça entraîne.** Le rapport devra dire que moul_sout et l'arabizi de
+NileChat sont générés par des modèles. Les gains mesurés restent valables : le jeu
+de test n'en fait pas partie, et les phrases qui le recoupent sont retirées avant
+l'entraînement.
+
+---
+
 ## 30 novembre 2026 — DODa-10K apprend au modèle une seconde façon d'écrire
 
 **Point de départ.** Sur le réglage, 59 des 189 mots remplacés par `cbc759e`,
@@ -926,8 +973,9 @@ pour `gbil`), qui est justement un trait régional.
 
 **Décision.** Pas de paires fabriquées à partir de ces textes pour l'instant :
 le plafond est bas, et les variétés qu'on voulait aider ne sont pas couvertes.
-La piste de données reste `moul_sout`, qui apporte de vraies paires et non un
-arabizi à fabriquer. AtlasIA a accordé l'accès au jeu de 71 112 paires le
+La piste de données reste `moul_sout`, dont les paires existent déjà. (Corrigé le
+30 novembre : cette entrée parlait de « vraies paires », mais elles sont
+synthétiques, produites avec Gemini.) AtlasIA a accordé l'accès au jeu de 71 112 paires le
 25 novembre au soir ; celui de 35 971 paires est encore en attente. Sa fiche ne
 dit ni sa provenance ni sa licence.
 

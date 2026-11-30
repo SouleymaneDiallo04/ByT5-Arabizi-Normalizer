@@ -1,10 +1,10 @@
 """Extraction de atlasia/moul_sout_transliteration_71k.
 
-De la parole retranscrite en darija, avec son arabizi : 71 112 lignes, mais
+Translitteration generee par un modele Gemini, selon un membre d'AtlasIA, sans
+que l'on sache quel cote il a produit (docs/data/sources.md) : 71 112 lignes, mais
 35 546 phrases arabes seulement. Presque chaque phrase y figure deux fois, avec
 deux arabizi ecrits differemment (lmo5alef et lmokhalif, b chwiya et bchwiya),
-soit 68 347 paires distinctes. Rien ne dit s'ils viennent de deux annotateurs
-ou d'un generateur.
+soit 68 347 paires distinctes.
 
 Mesure sur le jeu brut (journal du 25 novembre) :
 
@@ -25,10 +25,12 @@ Le depot porte deux autres configurations. moul_sout_transliteration contient
 exactement les memes paires ; synthetic_darija-open-dataset est doda_synthetic,
 deja dans le corpus a 95 %. Aucune n'est extraite.
 
-ATTENTION. La fiche du depot ne dit ni la provenance ni la licence. Comme pour
-NileChat, le fichier produit ne doit pas etre publie, ni verse dans le corpus
-du projet : seul ce script l'est. L'acces au depot se demande sur sa page et
-AtlasIA le valide a la main.
+ATTENTION. La fiche n'affiche aucune licence. L'autorisation recue d'AtlasIA porte
+sur un modele entraine avec ces donnees, pas sur les donnees elles-memes. Le
+fichier produit ne doit donc pas etre publie, ni verse dans le corpus du
+projet : seul ce script l'est. L'acces au depot se demande sur sa page et
+AtlasIA le valide a la main. Le jeu voisin de 36k n'apporte rien : il est
+entierement dans celui-ci.
 
 Usage, depuis le dossier des donnees :
     python -m donnees.extraction.extract_moul_sout
@@ -94,4 +96,4 @@ if __name__ == "__main__":
         print(f"{len(complet) - len(out)} ecartees pour du latin cote arabe")
     print(f"{out['darija'].nunique()} phrases arabes distinctes, "
           f"{len(out[['darija', 'transliteration']].drop_duplicates())} paires distinctes")
-    print("Ce fichier ne doit pas etre publie : la licence de la source est inconnue.")
+    print("Ce fichier ne doit pas etre publie : la source n'affiche aucune licence.")

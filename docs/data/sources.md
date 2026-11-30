@@ -100,9 +100,9 @@ hf download sawti-nlp/nilechat-arabizi-pairs nilechat_translit.csv --repo-type d
 python -m donnees.melanger nilechat_translit.csv
 ```
 
-## moul_sout, paires de parole retranscrite
+## moul_sout, translittération générée par Gemini
 
-Hors du corpus fusionné, comme NileChat : la licence de la source est inconnue.
+Hors du corpus fusionné, comme NileChat : la fiche n'affiche aucune licence.
 Ses paires s'ajoutent au train par `donnees/ajouter_source.py`, dans un fichier
 `train_v2.csv` qui reste local et sert de base à `donnees/melanger.py`
 (`BASE_CSV`).
@@ -112,10 +112,12 @@ Ses paires s'ajoutent au train par `donnees/ajouter_source.py`, dans un fichier
 | Fichier | `moul_sout_translit.csv`, 53 809 lignes sans latin côté arabe, 71 021 avec |
 | Produit par | `python -m donnees.extraction.extract_moul_sout [--avec-latin]` |
 | Source | [`atlasia/moul_sout_transliteration_71k`](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_71k), accès validé à la main par AtlasIA |
-| Licence | **non indiquée** : la fiche ne dit ni la licence ni la provenance |
+| Origine | **synthétique** : translittération produite par un modèle Gemini, selon [Haitam03, membre d'AtlasIA](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_36k/discussions/2), le 30 novembre 2026 |
+| Licence | **aucune sur la fiche**. La même réponse autorise à publier un **modèle** entraîné avec ces données. Elle invite à citer AtlasIA, à signaler les données générées par Gemini et à tenir compte des conditions applicables. Elle ne dit rien de la publication des données |
 
-C'est de la parole retranscrite : de longues phrases, beaucoup d'arabe standard
-et de français. Ses 71 021 lignes ne portent que 35 545 phrases arabes : presque
+Le texte arabe ressemble à de la parole retranscrite : de longues phrases,
+beaucoup d'arabe standard et de français. La réponse ne dit pas quel côté Gemini
+a produit. Ses 71 021 lignes ne portent que 35 545 phrases arabes : presque
 chacune figure deux fois, avec deux arabizi écrits différemment. 24 % des lignes
 gardent du latin côté arabe, souvent des phrases entières, et 5 860 dépassent
 les longueurs du modèle.
@@ -137,12 +139,13 @@ python -c "import pandas as pd; pd.concat([pd.read_csv('moul_sout_translit.csv')
 python -m donnees.ajouter_source candidats.csv train_v3.csv
 ```
 
-Le jeu voisin [`atlasia/moul_sout_transliteration_36k`](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_36k),
-35 971 lignes au même format, n'est pas encore extrait : son accès est annoncé
-accordé, mais Hugging Face le dit encore en attente.
+Le jeu voisin [`atlasia/moul_sout_transliteration_36k`](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_36k)
+n'est pas extrait : ses 35 923 lignes non vides sont toutes dans celui de 71k,
+avec le même arabizi et la même phrase arabe, ponctuation, casse et variantes de
+lettres mises à part (journal du 30 novembre).
 
 ```{danger}
-Sans licence connue, ni `moul_sout_translit.csv` ni `train_v2.csv` ou `train_v3.csv` ne doivent
+L'autorisation reçue porte sur un modèle, pas sur les données : ni `moul_sout_translit.csv` ni `train_v2.csv` ou `train_v3.csv` ne doivent
 être publiés, ni versés dans le corpus du projet. Seul le script l'est.
 ```
 
