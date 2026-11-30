@@ -4,5 +4,11 @@
 !requirements-service.txt
 !modele/__init__.py
 !modele/inference.py
+!modele/quantification.py
 !service/
+!requirements-validation.txt
+!registre/
+!validation/
+!donnees/__init__.py
+!donnees/normalisation.py
 **/__pycache__

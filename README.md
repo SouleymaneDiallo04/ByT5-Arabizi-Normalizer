@@ -214,12 +214,19 @@ résultats, par thème et par variété régionale, est dans la
 ## Service
 
 Le modèle est servi par une API REST documentée au format OpenAPI (EF-04).
+Il est **quantifié en entier 8 bits**, 116 couches linéaires sur 129 : la tête
+de sortie et la sortie des feed-forward de l'encodeur restent en pleine
+précision, parce qu'elles portent toute la dégradation. À travers l'API, il
+répond 42 % plus vite en médiane, pour un CER de 0,1047 contre 0,1033, et
+occupe 19 % de mémoire en moins en régime établi ; son pic au démarrage
+atteint toutefois 3 Go (journal du 26 novembre). `QUANTIFIE=0` sert la pleine
+précision.
 
 | Route | Rôle |
 |---|---|
 | `POST /normaliser` | une phrase : `{"texte": "chrit 3 tomobilat"}` |
 | `POST /normaliser/lot` | de 1 à 64 phrases, résultats dans le même ordre (EF-06) |
-| `GET /sante` | modèle, révision et appareil servis |
+| `GET /sante` | modèle, révision, variante (`int8` ou `fp32`) et appareil servis |
 | `GET /docs` | page Swagger, pour appeler l'API depuis le navigateur |
 
 ### Avec Docker (ENF-01)
@@ -249,6 +256,7 @@ Chaque résultat porte :
 
 | Champ | Contenu |
 |---|---|
+| `id` | l'identifiant de la prédiction dans le registre de validation, ou `null` si le service n'enregistre pas (voir [Validation humaine](#validation-humaine)) |
 | `sortie` | la transcription en écriture arabe |
 | `confiance` | le **rang** de la confiance parmi les phrases du jeu de développement, en centièmes (PO-05). À 0,10, neuf phrases sur dix étaient plus sûres : les rangs bas désignent les sorties à faire relire |
 | `confiance_brute` | la probabilité moyenne par octet produit, entre 0,92 et 1 en pratique, d'où le rang |
@@ -257,9 +265,23 @@ Chaque résultat porte :
 Quelques règles, qui évitent des résultats faux sans signalement :
 
 - **Une phrase ne dépasse pas 191 octets**, la longueur lue par le modèle à l'entraînement. Au-delà, le service répond 422 au lieu de tronquer l'entrée en silence.
-- **Le modèle est figé à une révision du dépôt Hugging Face** (`service/config.py`), et le service refuse de démarrer si `service/calibration.json` a été calculé pour une autre. `python -m service.calibrer` le recalcule.
+- **Le modèle est figé à une révision du dépôt Hugging Face** (`service/config.py`), et le service refuse de démarrer si `service/calibration.json` a été calculé pour une autre révision ou une autre variante : la quantification déplace les confiances. `python -m service.calibrer` le recalcule (voir plus bas).
 - **Transformers 5 est requis.** Le `config.json` publié ne se charge correctement qu'avec cette version ; voir le journal des décisions.
 - Le dépôt Hugging Face est privé : définir `HF_TOKEN` avant de lancer le service.
+
+La calibration se refait sur processeur, avec le torch de l'image, dans un
+conteneur jetable : `pandas` et `scipy` n'y sont installés que le temps de la
+commande, et le jeton Hugging Face local est monté en lecture seule pour lire
+le jeu de développement, privé. Compter trois quarts d'heure pour 2 000 phrases.
+
+```bash
+docker compose build api
+docker compose run --rm --no-deps -u root -e HF_HUB_OFFLINE=0 \
+    -e HF_TOKEN_PATH=/run/jeton -v ~/.cache/huggingface/token:/run/jeton:ro \
+    -v "$PWD:/app" --entrypoint sh api \
+    -c "pip install -q pandas==2.3.3 scipy==1.18.1 && python -m service.calibrer"
+docker compose build api                  # l'image embarque la nouvelle calibration
+```
 
 Les tests vérifient le contrat de l'API sans charger le modèle :
 
@@ -267,6 +289,38 @@ Les tests vérifient le contrat de l'API sans charger le modèle :
 python -m pip install pytest httpx
 python -m pytest
 ```
+
+## Validation humaine
+
+Toute prédiction passe par une validation humaine, qui alimente un registre
+d'erreurs réutilisable pour le réentraînement. La conception est décrite dans
+`docs/project/validation-humaine.md`. Trois conteneurs : le service, une base
+Postgres et l'interface de validation.
+
+```bash
+export HF_TOKEN=hf_...                     # pour construire l'image du service
+docker compose up --build -d
+```
+
+| Adresse | Rôle |
+|---|---|
+| <http://localhost:8000/docs> | le service ; chaque réponse porte l'`id` de la prédiction enregistrée |
+| <http://localhost:8001> | les prédictions à valider, les moins sûres d'abord |
+| <http://localhost:8001/historique> | les décisions prises, chacune réouvrable |
+
+Exporter les corrections pour l'entraînement (`--avec-confirmations` ajoute les
+sorties confirmées). Les phrases du jeu de test sont retirées de l'export :
+
+```bash
+docker compose run --rm --no-deps -v "$PWD:/travail" -w /travail validation \
+    python -m registre.exporter registre.csv --test test_real.csv
+```
+
+Sous PowerShell, écrire `"${PWD}:/travail"`. Sous Git Bash, préfixer la commande
+par `MSYS_NO_PATHCONV=1`, sans quoi `/travail` est converti en chemin Windows.
+
+Le registre survit à `docker compose down`. Il est effacé par
+`docker compose down -v`.
 
 ## Documentation
 
