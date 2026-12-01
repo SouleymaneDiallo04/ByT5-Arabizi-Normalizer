@@ -33,6 +33,9 @@ sortie sur les deux modèles, en fp32 :
 | 3. registre, tout en majuscules | 39 → 7 sur 440 ; 32 la quittent, 0 y arrive (p < 0,001) | oui |
 | 4. questions, réglage | 1 `؟` perdu sur 7, `achno smit lwalida dyalak` | oui |
 
+La condition 3 a été mesurée sans les règles de sortie, puis avec elles : les
+nombres sont identiques.
+
 **Le modèle est retenu. Il devient le témoin, et DODa-10K sort des entraînements
 suivants.** Elle reste dans le corpus publié en interne.
 
