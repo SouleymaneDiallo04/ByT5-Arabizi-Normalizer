@@ -11,7 +11,8 @@ variable que l'arabizi.
 |---|---|---:|---:|---|
 | baseline | règles et table, {doc}`baseline` | 0,1699 | 17,6 % | — |
 | premier entraînement | affinage complet, corpus du projet | 0,1087 | 29,4 % | `modèles_S/` |
-| **mélange 3** | affinage complet, corpus du projet et nilechat | **0,1033** | **32,2 %** | racine, **recommandé** |
+| **mélange 3** | affinage complet, corpus du projet et nilechat | **0,1033** | **32,2 %** | racine, **servi** |
+| candidat, sans DODa-10K | reprise du mélange 3, avec `moul_sout` et sans DODa-10K | 0,0923 | 34,1 % | pas encore publié |
 
 Le service sert le mélange 3 quantifié en entier 8 bits : CER 0,1047 et 31,3 %
 d'exactitude à travers l'API, pour une latence réduite de 42 % (journal du
@@ -19,7 +20,8 @@ d'exactitude à travers l'API, pour une latence réduite de 42 % (journal du
 
 {doc}`L'article <../article>` donne le WER, les intervalles de confiance et
 les écarts entre ces modèles. Le gain du mélange 3 sur le premier
-entraînement est établi pour l'exactitude, mais pas pour le CER.
+entraînement est établi pour l'exactitude, mais pas pour le CER. Le candidat
+n'est pas encore servi.
 
 Mesures sur les 678 phrases de TerjamaBench réservées à l'évaluation ; les
 métriques et la discipline d'usage du jeu de test sont décrites dans
