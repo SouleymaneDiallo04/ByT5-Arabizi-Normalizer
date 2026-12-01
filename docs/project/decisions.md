@@ -10,6 +10,129 @@ Les plus récentes d'abord.
 
 ---
 
+## 1er décembre 2026 — Le modèle retenu efface plus souvent un « ? » tapé : cause trouvée dans DODa-audio
+
+**Constat.** Quand l'entrée contient un « ? » tapé, le modèle doit écrire un `؟`.
+Le tableau de robustesse ne pouvait pas voir cette perte : pour le bruit
+« ponctuation répétée », il compare les sorties sans ponctuation. Sur les entrées
+de ce bruit qui contiennent un « ? » (`???`, `?!`…), sans règles de sortie :
+
+| évaluation, 286 entrées | `؟` perdus par l'autre modèle | perdus sans DODa-10K | retirés / rétablis |
+|---|---:|---:|---|
+| contre `cbc759e`, son témoin | 8 | **25** | 19 / 2 (p < 0,001) |
+| contre le mélange 3, servi (int8) | 7 | **25** | 20 / 2 (p < 0,001) |
+| contre le modèle harmonisé | 12 | **25** | 16 / 3 (p = 0,004) |
+
+Les modèles sont en fp32, sauf le mélange 3 : contre lui, l'écart mêle donc aussi
+l'effet de la quantification. Le réglage va dans le même sens contre les trois :
+0 perte sur 66 contre 4, sans être significatif (4 / 0, p = 0,125). Sur les phrases
+propres de l'évaluation, 32 ont un « ? » tapé. Contre `cbc759e`, le modèle en rend
+30 comme lui, avec 1 `؟` retiré et 1 rétabli. Cette mesure a été faite après le
+verdict et **ne change pas celui-ci**. Contre `cbc759e`, son résultat résiste à une
+correction pour les 14 bruits (seuil 0,0036). **C'est un recul réel, aussi par
+rapport au modèle servi : il doit être traité avant de servir ce modèle.**
+
+**Cause probable.** Lignes de `train_v3.csv` dont l'arabizi contient un « ? » :
+
+| source | lignes avec « ? » | `؟` gardé en arabe |
+|---|---:|---:|
+| `daa-pairs` | 4 695 | 100 % |
+| `doda_synthetic` | 3 112 | 100 % |
+| **DODa-audio-V3** | 1 702 | **12,0 %** |
+| DODa-10K | 1 676 | 99,1 % |
+| `moul_sout` | 291 | 99,7 % |
+| DODa-audio | 19 | 0 % |
+
+Dans les 500 000 premières lignes de NileChat, le signe est gardé 99,99 % du temps.
+**Les deux versions de DODa-audio apprennent donc au modèle à effacer le signe
+tapé** : 1 516 des 1 533 lignes en défaut en viennent. DODa-10K a souvent le même
+arabizi, mais garde presque toujours le signe. La retirer a donc pu supprimer un
+contrepoids. **Cette explication reste à prouver : c'est ce que teste l'expérience
+proposée plus bas.**
+
+**Hypothèse précédente corrigée.** L'entrée sur le modèle sans DODa-10K supposait
+que cette source apprenait à écrire le `؟`. Pour les `؟` **absents de l'entrée**,
+les données ne vont pas dans ce sens : elle n'en ajoute que 10 sur 7 768 lignes
+sans « ? ». C'est surtout `doda_synthetic` qui apprend cet ajout, avec 3 389 lignes
+sur 56 942. La baisse des `؟` ajoutés aux questions sans « ? » n'est donc pas
+expliquée. La correction ci-dessous ne vise que les « ? » tapés.
+
+**Correction préparée.** `python -m donnees.restaurer_questions` ajoute le `؟`
+final d'une cible si l'arabizi finit par un « ? », si la cible n'a ni « ? » ni `؟`
+et si elle ne finit pas par une autre ponctuation. Un « ? » au milieu d'une phrase
+est laissé, car sa place en arabe n'est pas connue. Sur `train_sans_doda10k.csv` :
+
+- **1 510 cibles changent** (DODa-audio-V3 1 490, DODa-audio 19, `doda_synthetic` 1),
+  uniquement par l'ajout du `؟` final. Parmi les 9 816 lignes avec un « ? », 99,9 %
+  ont maintenant un `؟`, contre 84,5 % ;
+- 85 lignes d'entraînement ont été lues : 45 au hasard parmi les 1 525 qui
+  finissent par un « ? » sans avoir de `؟`, avant la correction, et 40 au hasard
+  parmi les 604 cibles corrigées sans mot interrogatif reconnu. L'ajout est fidèle
+  au signe tapé dans les 85 ;
+- les lignes, leur ordre et leur arabizi ne changent pas. Le tirage du mélange
+  dépend du nombre de lignes et de la graine : il reste donc le même. Le bruit
+  « cinq » donne les mêmes 298 786 entrées, dans le même ordre ; 1 953 cibles y
+  changent, copies comprises.
+
+Ni le dev ni les données publiées ne sont modifiés. Ce jeu de dev a aussi ce
+défaut : 13 de ses 446 lignes avec un « ? » n'ont pas de `؟`. Sa perte pénalise donc
+légèrement le modèle corrigé sur ces lignes.
+
+**Outils.** `evaluation.questions_tapees` refait la mesure ci-dessus.
+`evaluation.verdict_graine` applique la règle sur la graine. Écrit et testé avant
+de lire les prédictions de `g142`, il redonne les chiffres déjà publiés des
+modèles harmonisé et sans DODa-10K contre `cbc759e`. Le garde-fou y prime sur les
+autres issues, avec une précision : si la SA est égale ou en baisse, l'absence de
+gain sans les `؟` ne change pas l'issue « gain non reproduit ». Dans les deux cas,
+l'harmonisation n'est pas retenue.
+
+### Plan proposé pour les deux prochains entraînements
+
+**En attente de l'accord de Souleymane.** Aucun des deux n'est lancé. Une seule
+variable change à chaque étape :
+
+| modèle | base | comparé à |
+|---|---|---|
+| `questions` | `train_sans_doda10k.csv`, questions restaurées | modèle sans DODa-10K (`a1c213c`) |
+| `bruit5` | la base de `questions`, plus le bruit « cinq » | `questions` |
+
+Les deux peuvent être entraînés en même temps. Si les deux sont retenus, `bruit5`
+contient déjà les deux corrections, sans troisième entraînement. Si
+l'harmonisation est confirmée, elle devra être mesurée à part sur la nouvelle
+base, comme prévu.
+
+**Règle proposée pour `questions`**, sur l'évaluation, au pas 7 500, contre le
+modèle sans DODa-10K. Le modèle est retenu si :
+
+1. **« ? » tapés** : avec `evaluation.questions_tapees`, les `؟` rétablis dépassent
+   significativement les `؟` retirés (p < 0,05) ;
+2. **texte propre, sans compter les `؟`** (`evaluation.questions`, règles de sortie
+   sur les deux modèles) : ni les phrases ni les phrases exactes ne se dégradent
+   significativement, et aucun intervalle de CER, WER ou SA n'est entièrement du
+   mauvais côté. Les `؟` sont exclus parce que les références en omettent : en
+   écrire davantage, à juste titre, peut faire baisser le score. Les métriques
+   avec les `؟` seront aussi données ;
+3. au plus 2 sorties contiennent du latin ;
+4. **questions probables** : les `؟` retirés ne dépassent pas significativement les
+   `؟` ajoutés.
+
+Si le checkpoint gardé n'est pas celui du pas 7 500, la comparaison des modèles
+gardés sert de contrôle. Si elle mène à une autre décision, le résultat est non
+concluant et `questions` n'est pas retenu.
+
+**Pour `bruit5`**, la règle du second entraînement bruité ne change pas, sauf le
+témoin, qui devient `questions`. Une condition s'ajoute : **avec
+`evaluation.questions_tapees`, les `؟` retirés ne dépassent pas significativement
+les `؟` rétablis.** Si ce plan est refusé, elle s'ajoute quand même à la règle
+actuelle, contre le modèle sans DODa-10K. Si `questions` n'est pas retenu :
+
+- parce que seule la condition 1 manque, `bruit5` doit remplir sa règle contre
+  `questions` **et** contre le modèle sans DODa-10K ;
+- pour toute autre raison, `bruit5` n'est pas retenu et devra être refait sans la
+  correction.
+
+---
+
 ## 1er décembre 2026 — La paire `g142` est complète, contrôles fixés avant de lire ses prédictions
 
 **Constat.** `harmonise_g142` est terminé : 960 000 paires, dont 13 905 changées
@@ -115,7 +238,9 @@ Sans les `؟`, le modèle sans DODa-10K garde 75 phrases meilleures contre 51 pi
 gain de WER et le recul de l'écriture phonétique le sont.** L'entrée sur le modèle
 harmonisé disait que son gain ne se réduisait pas à la ponctuation : c'est vrai,
 mais sans les `؟`, il n'est plus établi lui non plus. DODa-10K contient beaucoup
-de `؟`, ce qui peut expliquer ce recul. **Ce n'est pas démontré.**
+de `؟`, ce qui peut expliquer ce recul. **Ce n'est pas démontré.** *Précision du
+même jour : pour les `؟` absents de l'entrée, les données ne vont pas dans ce
+sens (entrée sur les « ? » tapés).*
 
 **Contre le mélange 3, le modèle servi, les trois métriques progressent, avec et
 sans les `؟`.** Évaluation, règles de sortie sur les deux modèles :

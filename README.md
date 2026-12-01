@@ -115,6 +115,10 @@ entraîner, mesurer.
 │   ├── normalisation.py            # normalisation et clés communes, sans dépendance
 │   ├── conflict_detector.py        # export des lignes en conflit, pour relecture
 │   ├── split_file.py               # découpage de cet export en plusieurs fichiers
+│   ├── retirer_source.py           # copie d'un fichier d'entraînement sans une source
+│   ├── restaurer_questions.py      # remet le ؟ d'un « ? » tapé, dans les cibles
+│   ├── bruiter_entrainement.py     # copies bruitées ajoutées à l'entraînement
+│   ├── harmoniser.py               # deux conventions d'écriture, cibles ou sorties
 │   ├── melanger.py                 # mélange avec un corpus candidat, à budget fixe
 │   └── profil_corpus.py            # profil d'un candidat avant entraînement
 ├── modele/                         # entraîner
@@ -131,6 +135,8 @@ entraîner, mesurer.
 │   ├── comparer_modeles.py         # comparaison aux modèles publics
 │   ├── predire_test.py             # prédictions d'un checkpoint précis
 │   ├── questions.py                # un gain vient-il de ؟ justes retirés ?
+│   ├── questions_tapees.py         # un « ? » tapé devient-il un ؟ ?
+│   ├── verdict_graine.py           # applique la règle de l'expérience sur la graine
 │   ├── relecture.py                # la confiance trouve-t-elle les erreurs ?
 │   ├── textes_darija.py            # valeur de paires tirées de textes en darija
 │   ├── oracle.py                   # diagnostic du classement des hypothèses
