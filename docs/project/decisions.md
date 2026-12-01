@@ -191,10 +191,11 @@ autres issues, avec une précision : si la SA est égale ou en baisse, l'absence
 gain sans les `؟` ne change pas l'issue « gain non reproduit ». Dans les deux cas,
 l'harmonisation n'est pas retenue.
 
-### Plan proposé pour les deux prochains entraînements
+### Plan des deux prochains entraînements
 
-**En attente de l'accord de Souleymane.** Aucun des deux n'est lancé. Une seule
-variable change à chaque étape :
+**Accepté par Souleymane le 1er décembre, avant tout lancement.** Les deux
+entraînements commenceront le samedi 5 décembre, quand le quota Kaggle sera
+renouvelé. Une seule variable change à chaque étape :
 
 | modèle | base | comparé à |
 |---|---|---|
@@ -206,7 +207,7 @@ contient déjà les deux corrections, sans troisième entraînement. Si
 l'harmonisation est confirmée, elle devra être mesurée à part sur la nouvelle
 base, comme prévu.
 
-**Règle proposée pour `questions`**, sur l'évaluation, au pas 7 500, contre le
+**Règle pour `questions`**, sur l'évaluation, au pas 7 500, contre le
 modèle sans DODa-10K. Le modèle est retenu si :
 
 1. **« ? » tapés** : avec `evaluation.questions_tapees`, les `؟` rétablis dépassent
@@ -228,13 +229,23 @@ concluant et `questions` n'est pas retenu.
 **Pour `bruit5`**, la règle du second entraînement bruité ne change pas, sauf le
 témoin, qui devient `questions`. Une condition s'ajoute : **avec
 `evaluation.questions_tapees`, les `؟` retirés ne dépassent pas significativement
-les `؟` rétablis.** Si ce plan est refusé, elle s'ajoute quand même à la règle
-actuelle, contre le modèle sans DODa-10K. Si `questions` n'est pas retenu :
+les `؟` rétablis.** Si `questions` n'est pas retenu :
 
 - parce que seule la condition 1 manque, `bruit5` doit remplir sa règle contre
   `questions` **et** contre le modèle sans DODa-10K ;
 - pour toute autre raison, `bruit5` n'est pas retenu et devra être refait sans la
   correction.
+
+**Relecture prévue avant le lancement.** Les « ? » tapés effacés seront d'abord
+mesurés avec `temoin_g142`, pour connaître l'effet de la graine (entrée sur la
+graine). La règle pourra alors devenir plus stricte, mais pas plus souple. Tout
+changement sera écrit ici avant de lancer les entraînements.
+
+**Contrôles dans la cellule d'entraînement.** Elle s'arrête avant l'entraînement si
+elle ne trouve pas 229 860 lignes, 1 510 cibles corrigées, la bonne taille pour la
+base (229 860 pour `questions`, 298 786 pour `bruit5`) et 960 000 lignes dans le
+mélange. Si le modèle gardé n'est pas celui du pas 7 500, elle mesure aussi les
+prédictions et la robustesse de ce dernier.
 
 ---
 
