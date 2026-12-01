@@ -17,7 +17,9 @@ modèle affiné sans données synthétiques, seul le gain d'exactitude l'est. Le
 modèle est servi en entier 8 bits : la latence médiane baisse de 42 %, au prix de
 0,9 point d'exactitude. Un candidat plus récent, pas encore servi, atteint un CER
 de 0,0923 et une exactitude de 34,1 %. Ses écarts avec le modèle servi sont
-établis pour ces deux mesures. Chaque prédiction
+établis pour ces deux mesures, mais l'ampleur du gain d'exactitude est incertaine :
+dans nos essais, changer la seule graine suffit à déplacer l'exactitude de
+1,5 point. Chaque prédiction
 enregistrée attend une validation humaine, et les corrections peuvent servir au
 réentraînement. L'exactitude reste faible sur les phrases longues. Une part des
 erreurs vient aussi de variantes d'écriture acceptables, que notre mesure à
@@ -223,9 +225,12 @@ système $S$ sur la liste $I$. Un écart est dit **établi** si son intervalle n
 contient pas zéro. Certaines comparaisons indiquent aussi un test du signe
 bilatéral exact sur les phrases modifiées.
 
-Cette mesure suppose les phrases indépendantes. Elle ne couvre pas la variation
-d'un entraînement à l'autre, car chaque modèle n'a été entraîné qu'une fois. Elle
-ne corrige ni les comparaisons multiples, ni le réemploi des phrases d'évaluation.
+Cette mesure suppose les phrases indépendantes. Elle compare les sorties de deux
+modèles déjà entraînés et ne couvre pas la variation d'un entraînement à l'autre.
+**Un écart établi montre donc que ces deux modèles diffèrent, pas que le changement
+testé en est la cause.** Seules deux configurations ont été entraînées avec deux
+graines ([travaux en cours](#article-en-cours)). La mesure ne corrige ni les
+comparaisons multiples, ni le réemploi des phrases d'évaluation.
 
 ## Résultats
 
@@ -269,8 +274,9 @@ de 39 %.
 **Le candidat améliore les trois métriques du modèle servi, et les trois écarts
 sont établis.** Il réduit le CER de la baseline de 46 %. Par rapport au mélange 3,
 il a été entraîné plus longtemps, avec une source de plus et une source de moins :
-cette comparaison n'attribue le gain à aucun de ces changements. Le détail et le
-recul observé sur les points d'interrogation sont dans les
+cette comparaison n'attribue le gain à aucun de ces changements. La variation due à
+la graine rend aussi l'ampleur du gain de SA incertaine. Le détail et le recul
+observé sur les points d'interrogation sont dans les
 [travaux en cours](#article-en-cours).
 
 **Face au même modèle affiné sur le corpus seul, seul le gain de SA est établi.**
@@ -365,7 +371,7 @@ davantage de français en latin. Cela s'accorde avec deux hypothèses : NileChat
 rendrait l'écriture des voyelles plus régulière, et le corpus apprendrait à
 translittérer le français. Ces deux modèles diffèrent toutefois aussi par leur
 tirage et leur nombre de pas. **Cette étude ne démontre donc pas d'effet
-causal**, et aucun entraînement n'a été répété avec une autre graine.
+causal**, et aucun de ces mélanges n'a été entraîné avec une autre graine.
 
 ### Ce qui n'a pas fonctionné
 
@@ -537,8 +543,30 @@ Il est de −0,0004 [−0,0027 ; +0,0018] pour le CER et de −0,8 point [−1,6
 pour le WER. **Il n'a pourtant pas été retenu :** la règle fixée avant la mesure
 demandait aussi nettement plus de phrases améliorées que dégradées. Il y en a 61
 contre 47 (p = 0,21). Les 172 phrases de réglage ne confirment pas ce gain. Sans
-compter les `؟`, il n'est plus établi : +1,0 point [−0,1 ; +2,4]. Un entraînement
-avec une autre graine est en cours, selon une règle fixée avant ses résultats.
+compter les `؟`, il n'est plus établi : +1,0 point [−0,1 ; +2,4].
+
+**Vérification avec une autre graine.** Les deux entraînements ont été refaits avec
+la graine 143 au lieu de 43. La règle et le programme qui l'applique ont été
+publiés avant de lire les prédictions. La comparaison qui décide, au pas 7 500, ne
+retrouve pas le gain de SA : −0,6 point [−1,9 ; +0,7]. Celle de contrôle porte sur
+les modèles gardés selon leur perte de validation, au pas 5 000. Elle donne
++1,3 point [+0,0 ; +2,8], mais le modèle harmonisé y perd significativement plus de
+`؟` (11 retirés, 1 ajouté, p = 0,006). **Le résultat est non concluant, et
+l'harmonisation des cibles n'est pas retenue.** Cela ne prouve pas qu'elle n'a
+aucun effet.
+
+**Changer la seule graine déplace la SA.** Entre les deux témoins, qui ont les mêmes
+données et 7 500 pas, la SA passe de 32,7 à 34,2 % : +1,5 point [+0,1 ; +2,9]. Entre
+les deux modèles harmonisés, l'écart est de −0,6 point [−2,1 ; +0,9]. Pour les
+témoins, le CER varie de +0,0008 [−0,0016 ; +0,0033] et le WER de −0,2 point
+[−1,1 ; +0,7] ; pour les modèles harmonisés, de +0,0021 [−0,0007 ; +0,0049] et
++0,7 point [−0,1 ; +1,6]. Les mêmes règles de sortie sont appliquées à tous les
+modèles. Sans compter les `؟`, les écarts de SA sont de +0,4 point [−0,7 ; +1,8] pour
+les témoins et de −0,7 point [−2,1 ; +0,6] pour les modèles harmonisés : **la
+présence des `؟` explique une grande partie de l'écart entre les témoins**. Deux
+paires ne suffisent pas pour bien estimer cette variation, mais **un
+écart de SA de 1 à 2 points entre deux entraînements uniques ne suffit pas à
+attribuer un gain au changement testé**.
 
 **Robustesse.** Entraîner `cbc759e` avec trois types de fautes améliore ses
 résultats sur ces fautes. Aucun gain significatif n'apparaît sur les trois autres
@@ -554,8 +582,8 @@ possible.
 
 **Deuxième étape, retirer DODa-10K : le candidat.** Le même entraînement que
 `cbc759e`, sans cette source, remplit les quatre conditions fixées avant la mesure.
-Les règles de sortie sont appliquées aux deux modèles, et chacun n'a été entraîné
-qu'une fois. Un détecteur automatique signale les sorties écrites en phonétique.
+Les règles de sortie sont appliquées aux deux modèles. À ce moment, chacun n'avait
+été entraîné qu'une fois. Un détecteur automatique signale les sorties écrites en phonétique.
 Quand l'entrée commence par une majuscule, il en signale 8 sur 394, contre 42 pour
 `cbc759e`. Le WER baisse de 1,3 point [−2,4 ; −0,3]. Le CER ne change pas
 significativement. Les 172 phrases de réglage ne confirment pas les gains, sans les
@@ -570,12 +598,29 @@ n'est plus établi : +1,0 point [−0,4 ; +2,5]. Celui de WER le reste : −1,1 
 [−2,2 ; −0,2]. Ce contrôle, ajouté après avoir vu ces résultats, ne change pas le
 verdict.
 
+**Ce qui se retrouve face au second témoin.** Le candidat a ensuite été comparé au
+témoin entraîné avec la graine 143. Cette comparaison, exploratoire, ne change pas
+le verdict. Sur les phrases propres, les sorties en écriture phonétique passent de
+20 à 7 face au premier témoin et de 21 à 7 face au second, sur 440 (p < 0,001 pour
+les deux). Entre les deux témoins, l'écart est négligeable (p = 1). Le WER sans les
+`؟` baisse aussi face aux deux : −1,1 point [−2,2 ; −0,2], puis −1,3 point
+[−2,4 ; −0,1]. En revanche, **deux écarts ne sont pas confirmés** :
+
+- le gain de SA n'est plus que de +0,4 point [−1,2 ; +2,1] ;
+- la baisse des `؟` sur les questions probables disparaît : le second témoin et le
+  candidat en écrivent chacun 44 sur 113, contre 53 pour le premier témoin.
+
+Ces deux écarts ne peuvent donc pas être attribués au retrait de DODa-10K. Le
+candidat n'a été entraîné qu'une fois.
+
 Face au mélange 3, aujourd'hui servi, les trois gains restent établis même sans les
 `؟`, règles de sortie appliquées aux deux modèles : CER −0,0100 [−0,0159 ; −0,0041],
 WER −4,1 points [−5,6 ; −2,6] et SA +2,1 points [+0,4 ; +3,8]. Le candidat retire
 5 `؟` au mélange 3 et en ajoute 1 (p = 0,22). Cette comparaison n'était pas prévue
-par la règle. Avant d'être servi, le candidat doit être calibré, et sa
-quantification vérifiée.
+par la règle. Les gains de CER et de WER face au mélange 3 sont aussi établis pour
+les deux témoins et pour le modèle harmonisé de la seconde graine. Le gain de SA
+est positif pour ces trois modèles, mais il n'est établi que pour le second témoin.
+Avant d'être servi, le candidat doit être calibré, et sa quantification vérifiée.
 
 **Le candidat efface plus souvent un « ? » tapé.** Le tableau de robustesse ignorait
 cette perte : pour le bruit « ponctuation répétée », il compare les sorties sans
@@ -588,7 +633,8 @@ second écart. Sur les phrases propres, le candidat et `cbc759e` en rendent chac
 30 sur 32. La cause probable est dans les données. Sur les 1 721 lignes des deux
 versions de DODa-audio dont l'arabizi contient un « ? », seules 205 ont un `؟` en
 arabe. Dans DODa-10K, retirée pour entraîner le candidat, 99,1 % le gardent. Cette
-explication n'est pas démontrée. Une correction de ces cibles est prête, mais
+explication n'est pas démontrée. Cette perte n'a pas encore été mesurée avec le
+second témoin : elle pourrait aussi venir de la graine. Une correction de ces cibles est prête, mais
 l'entraînement qui la testera n'est pas lancé. Ce recul devra être traité avant de
 servir le candidat.
 
@@ -609,8 +655,10 @@ donc revues.
   emoji. Certaines variétés régionales ont peu de phrases.
 - **Données surtout synthétiques.** Leurs régularités et leurs erreurs peuvent
   passer dans le modèle.
-- **Un seul entraînement par configuration.** La variation due à la graine est
-  inconnue.
+- **Peu d'entraînements répétés.** Seules deux configurations ont été entraînées
+  avec deux graines. Pour l'une d'elles, la SA a varié de 1,5 point. Les intervalles
+  ne tiennent pas compte de cette variation : les petits écarts de SA entre modèles
+  sont donc à lire avec prudence.
 - **Phrases longues.** Le modèle en rend très peu exactement comme la référence.
 - **Licences.** NileChat est sous CC-BY-NC et CC-BY-ND, et certaines sources n'ont
   pas de licence affichée. Les données appariées et les poids restent privés tant
@@ -621,8 +669,9 @@ donc revues.
 Sur ce jeu de test, un modèle au niveau des octets fait nettement mieux qu'une
 baseline à dictionnaire et règles, et il peut être servi sur processeur avec une
 validation humaine. Un candidat, pas encore servi, l'améliore sur les trois
-métriques, mais il écrit moins de points d'interrogation que son témoin et efface
-plus souvent un « ? » tapé que le modèle servi. La cohérence des cibles et la robustesse aux fautes non apprises sont les
+métriques, mais l'ampleur de son gain de SA est incertaine. Il efface aussi plus
+souvent un « ? » tapé que le modèle servi. L'effet du retrait de DODa-10K le mieux
+confirmé est le recul de l'écriture phonétique. La cohérence des cibles et la robustesse aux fautes non apprises sont les
 pistes à l'étude. Plusieurs références humaines par phrase permettraient aussi de
 mieux distinguer les erreurs des variantes acceptables.
 

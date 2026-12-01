@@ -209,8 +209,9 @@ décrit les mesures, et la branche `robustesse` réexamine ce choix.
    différente. La conversion automatique décrite par Shang et al. (2025) {footcite:p}`shang2025` est une
    **explication probable**. Elle ne prouve pas que cette source dégrade notre
    modèle. **Un entraînement sans elle a depuis rempli la règle fixée avant la
-   mesure** ({doc}`article <../article>`) : il réduit fortement l'écriture
-   phonétique et le WER, mais écrit moins de points d'interrogation.
+   mesure** ({doc}`article <../article>`). L'écriture phonétique recule nettement
+   face à deux témoins de graines différentes. Son gain d'exactitude, lui, n'est
+   pas confirmé face au second témoin.
 2. **Un bruit fabriqué ne suffit pas à prouver la robustesse.** Une amélioration
    se mesure aussi sur des fautes absentes de l'entraînement, puis, quand elles
    existeront, sur de vraies fautes. Le registre de validation peut en fournir.

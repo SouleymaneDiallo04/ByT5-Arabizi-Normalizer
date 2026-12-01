@@ -16,8 +16,10 @@ aujourd'hui servi réduit de 39 % le taux d'erreur de caractères (CER) de la
 baseline. Il rend 32,2 % des phrases exactement comme la référence, contre 17,6 %.
 **Un candidat, pas encore en service, fait mieux :** il réduit le CER de la baseline
 de 46 % et rend 34,1 % des phrases exactes. Ses écarts avec le modèle servi sont
-établis pour les trois métriques. Les autres phrases ne sont pas toutes fausses : une écriture correcte, mais différente de la référence, compte
-aussi comme une erreur. {doc}`L'article <article>` donne les intervalles de
+établis pour les trois métriques sur ces phrases. L'ampleur du gain d'exactitude
+reste incertaine, car changer la seule graine d'un entraînement peut déplacer
+l'exactitude de 1,5 point. Les autres phrases ne sont pas toutes fausses : une
+écriture correcte, mais différente de la référence, compte aussi comme une erreur. {doc}`L'article <article>` donne les intervalles de
 confiance, les expériences qui n'ont pas fonctionné et les limites.
 
 | Sur les 678 phrases d'évaluation | CER ↓ | WER ↓ | Exactitude ↑ |
@@ -29,9 +31,8 @@ confiance, les expériences qui n'ont pas fonctionné et les limites.
 Les modèles sont mesurés en pleine précision. Le service utilise une version en
 entier 8 bits du mélange 3 (CER de 0,1047 et exactitude de 31,3 %). Avant d'être
 servi, le candidat doit être calibré, et sa version 8 bits vérifiée. Il faudra
-aussi corriger un recul : il écrit moins de points d'interrogation que son témoin et
-efface plus souvent un « ? » tapé que le modèle servi. {doc}`L'article <article>`
-détaille ce défaut et sa cause probable.
+aussi corriger un recul : il efface plus souvent un « ? » tapé que le modèle servi.
+{doc}`L'article <article>` détaille ce défaut et sa cause probable.
 
 ## Par où commencer
 
