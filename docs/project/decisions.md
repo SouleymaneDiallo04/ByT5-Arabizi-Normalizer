@@ -157,6 +157,14 @@ deux entraînements. Le garde-fou sur les `؟`, créé après avoir vu ce résul
 première condition n'est pas remplie. Ce recul devra donc être pris en compte
 avant de choisir le modèle à servir.
 
+**Copie des poids.** Branche `sans-doda10k` du dépôt privé, révision
+`a1c213cc437d185fa8ca6d0b46256419cd44a984`, copiée depuis la version Kaggle
+376392903. Configuration et tokenizer sont identiques à ceux de `cbc759e`. Les
+poids ont la même taille, mais leur empreinte diffère de celle des autres modèles
+du dépôt. Leurs sorties n'ont pas encore été comparées à `byt5_sans_doda10k.csv` :
+c'est à faire avant de les utiliser. `README.md` et `calibration.json`, sur cette
+branche, sont encore ceux du mélange 3.
+
 ### Règles suivantes, durcies avant de voir leurs résultats
 
 Aucune prédiction de `temoin_g142` ou de `harmonise_g142` n'avait été lue à ce
