@@ -10,6 +10,46 @@ Les plus récentes d'abord.
 
 ---
 
+## 1er décembre 2026 — La paire `g142` est complète, contrôles fixés avant de lire ses prédictions
+
+**Constat.** `harmonise_g142` est terminé : 960 000 paires, dont 13 905 changées
+pour « ف ال » et 3 327 pour la virgule, graine 143, perte de départ 0,1155,
+7 500 pas. Ce sont les valeurs attendues. **Comme son témoin, il a gardé le
+checkpoint du pas 5 000 :**
+
+| entraînement | pertes aux pas 2 500, 5 000 et 7 500 | checkpoint gardé |
+|---|---|---|
+| `temoin_g142` | 0,1174 ; 0,1148 ; 0,1150 | 5 000 |
+| `harmonise_g142` | 0,1184 ; 0,1162 ; 0,1163 | 5 000 |
+
+Les deux comparaisons de la règle se font donc chacune à nombre de pas égal :
+7 500 contre 7 500 pour celle qui décide, 5 000 contre 5 000 pour le contrôle.
+La règle et le garde-fou sur les `؟` ne changent pas.
+
+**Choix déjà déterminé, si le gain est confirmé.** Au pas 7 500, la perte est de
+0,1163 pour `harmonise_g142` et de 0,1168 pour le modèle harmonisé de la première
+paire. La règle retient donc `harmonise_g142`, au pas 7 500.
+
+**Contrôles avant toute mesure.** Aucune prédiction de la nouvelle paire n'a été
+lue au moment d'écrire ceci. Pour chacun des deux modèles :
+
+1. les poids du modèle gardé doivent être ceux de `checkpoint-5000`, comparés par
+   leur empreinte SHA-256. En rechargeant le meilleur checkpoint, `transformers` a
+   signalé deux matrices de plongements absentes. C'est attendu si elles sont
+   partagées avec une autre ; l'empreinte vérifie que les poids enregistrés n'ont
+   pas été mélangés à ceux du pas 7 500. Jusqu'ici, le checkpoint gardé était
+   toujours le dernier : ce cas ne s'était pas présenté ;
+2. relire le modèle gardé avec `evaluation.predire_test` doit redonner les 850
+   prédictions écrites par l'entraînement, à l'identique.
+
+Si l'un de ces contrôles échoue, **aucune comparaison n'est faite tant que la
+cause n'est pas trouvée**, et elle est notée ici avant de lire les métriques. La
+même relecture vérifie la copie du modèle harmonisé de la première paire
+(`49e6f29`) avec `byt5_harmonise.csv`, et celle du modèle sans DODa-10K avec son
+fichier.
+
+---
+
 ## 1er décembre 2026 — Sans DODa-10K : le modèle est retenu, mais une partie du gain de SA vient des `؟`
 
 **Question.** DODa-10K apprend au modèle une seconde façon d'écrire (journal du
