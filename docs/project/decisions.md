@@ -171,6 +171,29 @@ même relecture vérifie la copie du modèle harmonisé de la première paire
 (`49e6f29`) avec `byt5_harmonise.csv`, et celle du modèle sans DODa-10K avec son
 fichier.
 
+**Contrôles réussis**, sur Kaggle, avec des GPU T4. Aucune prédiction de `g142`
+n'avait été lue à ce moment, et `evaluation.verdict_graine` était déjà publié
+(`9460db8`).
+
+| contrôle | `temoin_g142` | `harmonise_g142` |
+|---|---|---|
+| poids gardés identiques à `checkpoint-5000` | oui | oui |
+| poids gardés identiques à `checkpoint-7500` | non, comme attendu | non, comme attendu |
+| relecture du modèle gardé | 0 différence sur 850 | 0 différence sur 850 |
+| checkpoint relu pour la comparaison qui décide | pas 7 500 vérifié | pas 7 500 vérifié |
+
+`evaluation.predire_test` redonne donc exactement le décodage de l'entraînement, et
+le rechargement n'a pas mélangé les poids des deux checkpoints. Avec la copie du
+modèle sans DODa-10K (`a1c213c`), les métriques propres affichées par le test de
+robustesse sont celles déjà publiées : CER 0,0923, WER 34,6 % et SA 34,1 % sur
+l'évaluation. La comparaison phrase par phrase des deux copies reste à faire.
+
+**Témoin du second entraînement bruité.** Les fautes de `neufs` et de `neufs2` ont
+aussi été mesurées avec cette copie. Les quatre fautes de `neufs2` la dégradent
+toutes significativement, sur le réglage comme sur l'évaluation (p < 0,001) :
+elles restent donc utiles pour juger `bruit5`. Si le plan proposé est accepté,
+`questions` devra être mesuré de la même façon.
+
 ---
 
 ## 1er décembre 2026 — Sans DODa-10K : le modèle est retenu, mais une partie du gain de SA vient des `؟`
