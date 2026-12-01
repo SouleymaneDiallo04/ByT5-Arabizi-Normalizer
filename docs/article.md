@@ -577,6 +577,21 @@ WER −4,1 points [−5,6 ; −2,6] et SA +2,1 points [+0,4 ; +3,8]. Le candidat
 par la règle. Avant d'être servi, le candidat doit être calibré, et sa
 quantification vérifiée.
 
+**Le candidat efface plus souvent un « ? » tapé.** Le tableau de robustesse ignorait
+cette perte : pour le bruit « ponctuation répétée », il compare les sorties sans
+ponctuation. Parmi les phrases d'évaluation avec ce bruit, 286 contiennent un
+« ? », sous des formes comme `???` ou `?!`. Le candidat en perd le `؟` dans 25 cas,
+contre 8 pour `cbc759e` (19 `؟` retirés, 2 rétablis, p < 0,001). Il fait aussi
+moins bien que la version servie du mélange 3, en entier 8 bits, qui le perd dans
+7 cas (20 retirés, 2 rétablis, p < 0,001). La quantification peut contribuer à ce
+second écart. Sur les phrases propres, le candidat et `cbc759e` en rendent chacun
+30 sur 32. La cause probable est dans les données. Sur les 1 721 lignes des deux
+versions de DODa-audio dont l'arabizi contient un « ? », seules 205 ont un `؟` en
+arabe. Dans DODa-10K, retirée pour entraîner le candidat, 99,1 % le gardent. Cette
+explication n'est pas démontrée. Une correction de ces cibles est prête, mais
+l'entraînement qui la testera n'est pas lancé. Ce recul devra être traité avant de
+servir le candidat.
+
 **Quantification.** Le service décodera chaque phrase seule en int8, pour que la
 sortie ne dépende plus du lot. Les couches à quantifier et la calibration seront
 donc revues.
@@ -606,7 +621,8 @@ donc revues.
 Sur ce jeu de test, un modèle au niveau des octets fait nettement mieux qu'une
 baseline à dictionnaire et règles, et il peut être servi sur processeur avec une
 validation humaine. Un candidat, pas encore servi, l'améliore sur les trois
-métriques, mais il écrit moins de points d'interrogation que le modèle précédent. La cohérence des cibles et la robustesse aux fautes non apprises sont les
+métriques, mais il écrit moins de points d'interrogation que son témoin et efface
+plus souvent un « ? » tapé que le modèle servi. La cohérence des cibles et la robustesse aux fautes non apprises sont les
 pistes à l'étude. Plusieurs références humaines par phrase permettraient aussi de
 mieux distinguer les erreurs des variantes acceptables.
 

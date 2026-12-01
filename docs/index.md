@@ -28,9 +28,10 @@ confiance, les expériences qui n'ont pas fonctionné et les limites.
 
 Les modèles sont mesurés en pleine précision. Le service utilise une version en
 entier 8 bits du mélange 3 (CER de 0,1047 et exactitude de 31,3 %). Avant d'être
-servi, le candidat doit être calibré, et sa version 8 bits vérifiée. Il écrit
-toutefois moins de points d'interrogation que le modèle précédent :
-{doc}`l'article <article>` détaille ce recul.
+servi, le candidat doit être calibré, et sa version 8 bits vérifiée. Il faudra
+aussi corriger un recul : il écrit moins de points d'interrogation que son témoin et
+efface plus souvent un « ? » tapé que le modèle servi. {doc}`L'article <article>`
+détaille ce défaut et sa cause probable.
 
 ## Par où commencer
 
