@@ -10,6 +10,108 @@ Les plus récentes d'abord.
 
 ---
 
+## 1er décembre 2026 — Harmonisation non concluante, et une graine suffit à déplacer la SA de 1,5 point
+
+**Verdict de la règle : non concluant. L'harmonisation n'est pas retenue.**
+`evaluation.verdict_graine` a été lancé une seule fois, sans modification, après
+réception des quatre fichiers de prédictions (version `80ca0a3`). Évaluation, 678
+phrases, règles de sortie sur les deux modèles, `harmonise_g142` contre
+`temoin_g142` :
+
+| | pas 7 500, décide | modèles gardés (pas 5 000), contrôle |
+|---|---:|---:|
+| CER | 0,0946 → 0,0955 : +0,0009 [−0,0021 ; +0,0038] | 0,0946 → 0,0953 : +0,0007 [−0,0026 ; +0,0040] |
+| WER | 35,4 → 35,5 % : +0,1 [−0,8 ; +1,0] | 35,2 → 35,1 % : −0,1 [−1,2 ; +1,2] |
+| **SA** | **34,2 → 33,6 % : −0,6 [−1,9 ; +0,7]** | **33,3 → 34,7 % : +1,3 [+0,0 ; +2,8]** |
+| SA sans les `؟` | −0,1 [−1,5 ; +1,0] | +1,0 [−0,1 ; +2,4] |
+| sorties en latin | 0 → 1 | 0 → 1 |
+| `؟`, questions probables | 2 retirés, 4 ajoutés (p = 0,69) | 11 retirés, 1 ajouté (p = 0,006) |
+| issue | gain non reproduit | non retenu : perte de `؟` ; issue du tableau : non concluant |
+
+Les deux issues diffèrent : la règle impose donc « non concluant ». **Quelle que
+soit la comparaison, l'harmonisation n'est pas confirmée**, et elle n'est pas
+ajoutée aux entraînements suivants. Aucune troisième graine ne sera lancée. Les
+règles de sortie ne sont pas concernées. Ce résultat ne prouve pas que
+l'harmonisation n'a aucun effet.
+
+**Écarts entre graines**, donnés sans servir à décider. Pas 7 500, graine 143
+contre graine 43, règles de sortie sur les deux modèles :
+
+| | témoins, mêmes données | modèles harmonisés, mêmes données |
+|---|---:|---:|
+| CER | 0,0938 → 0,0946 : +0,0008 [−0,0016 ; +0,0033] | 0,0934 → 0,0955 : +0,0021 [−0,0007 ; +0,0049] |
+| WER | 35,6 → 35,4 % : −0,2 [−1,1 ; +0,7] | 34,8 → 35,5 % : +0,7 [−0,1 ; +1,6] |
+| **SA** | **32,7 → 34,2 % : +1,5 [+0,1 ; +2,9]** | 34,2 → 33,6 % : −0,6 [−2,1 ; +0,9] |
+| `؟`, questions probables | **11 retirés, 2 ajoutés (p = 0,022)** | 4 retirés, 1 ajouté (p = 0,38) |
+
+**Changer la seule graine suffit pour que la SA des témoins varie de 1,5 point, avec
+un intervalle qui ne contient pas 0**, autant que le gain de la première paire
+harmonisée. L'intervalle et le test du signe comparent les sorties de deux modèles
+donnés sur un échantillon de phrases. **Ils n'incluent pas la variation d'un
+entraînement à l'autre** : un écart « établi » montre que ces deux modèles
+diffèrent, pas que le changement testé en est la cause. Deux paires ne suffisent
+pas pour bien estimer cette variation.
+
+### Ce que cela change pour le modèle sans DODa-10K
+
+Son verdict suit la règle fixée avant la mesure et ne change pas, mais **la cause de
+ses effets doit être réexaminée**. Les comparaisons suivantes sont exploratoires.
+Elles ajoutent le second témoin, `temoin_g142` au pas 7 500, qui n'existait pas au
+moment du verdict.
+
+| effet du modèle sans DODa-10K | contre `cbc759e` (graine 43) | contre `temoin_g142` (graine 143) | conclusion |
+|---|---|---|---|
+| écriture phonétique, sorties propres sur 440 | 20 → 7 (p < 0,001) | 21 → 7 (p < 0,001) | **tient contre les deux témoins** |
+| WER | −1,3 [−2,4 ; −0,3] | −1,2 [−2,4 ; +0,0] | même sens, établi contre un seul |
+| WER sans les `؟` | −1,1 [−2,2 ; −0,2] | −1,3 [−2,4 ; −0,1] | établi contre les deux |
+| SA | +1,9 [+0,3 ; +3,5] | +0,4 [−1,2 ; +2,1] | **non confirmé** |
+| CER | −0,0019 [−0,0059 ; +0,0029] | −0,0027 [−0,0069 ; +0,0022] | non établi |
+| `؟`, questions probables (113) | 10 retirés, 1 ajouté (p = 0,012) | 4 retirés, 4 ajoutés (p = 1) | **non confirmé** |
+
+- **L'écriture phonétique recule nettement.** Entre les deux témoins, l'écart est
+  négligeable : 20 puis 21 sorties, 1 la quitte et 2 y arrivent (p = 1). Entre
+  chaque témoin et le modèle sans DODa-10K, 13 ou 14 la quittent et aucune n'y
+  arrive. C'est l'effet recherché, et le mieux soutenu. Le modèle sans DODa-10K n'a
+  toutefois été entraîné qu'une fois.
+- **Le gain de SA contre `cbc759e` ne peut pas être attribué au retrait de
+  DODa-10K.** Le second témoin obtient presque la même SA.
+- **La baisse des `؟` absents de l'entrée non plus.** Avec les mêmes données que
+  `cbc759e`, `temoin_g142` termine lui aussi 44 des 113 questions probables par un
+  `؟`, comme le modèle sans DODa-10K, contre 53 pour `cbc759e`.
+- **Les « ? » tapés effacés restent à vérifier.** La perte, 19 retirés contre 2
+  rétablis, est aussi mesurée contre le seul `cbc759e`. Il faut faire la même mesure
+  avec `temoin_g142` pour savoir si elle vient du retrait de DODa-10K ou de la
+  graine. Cela ne change pas le défaut trouvé dans DODa-audio.
+
+**Contre le mélange 3, le modèle servi**, règles de sortie sur les deux modèles :
+
+| modèle | CER | WER | SA |
+|---|---:|---:|---:|
+| `cbc759e` | −0,0081 [−0,0130 ; −0,0037] | −2,7 [−4,1 ; −1,4] | +0,3 [−1,5 ; +2,1] |
+| `temoin_g142` | −0,0073 [−0,0124 ; −0,0029] | −2,8 [−4,2 ; −1,6] | +1,8 [+0,1 ; +3,5] |
+| `harmonise_g142` | −0,0064 [−0,0116 ; −0,0017] | −2,7 [−4,1 ; −1,4] | +1,2 [−0,4 ; +2,9] |
+| **sans DODa-10K** | **−0,0100 [−0,0159 ; −0,0041]** | **−4,0 [−5,5 ; −2,6]** | +2,2 [+0,4 ; +4,0] |
+
+**Les gains de CER et de WER contre le modèle servi sont établis pour les quatre
+modèles.** Celui de SA est toujours positif, mais son intervalle exclut 0 pour deux
+modèles seulement. Avec un seul entraînement, l'ampleur du gain de SA du modèle
+sans DODa-10K est incertaine.
+
+### Conséquences pour la suite
+
+- Un écart de SA de 1 à 2 points entre deux entraînements uniques ne suffit pas à
+  attribuer un gain. Les prochains verdicts devront surtout reposer sur **l'effet
+  visé et mesuré directement** : écriture phonétique, fautes de frappe, « ? » tapés.
+- Le garde-fou sur les `؟` ne distingue pas un vrai recul de l'effet de la graine :
+  il refuserait `temoin_g142` contre `cbc759e` (p = 0,022). **Il n'est pas assoupli
+  après coup.** Il protège contre un recul du modèle, mais n'en donne pas la cause.
+
+**Copies des poids vérifiées.** Relues sur Kaggle, les copies Hugging Face du
+modèle harmonisé (`49e6f29`) et du modèle sans DODa-10K (`a1c213c`) redonnent leurs
+fichiers de prédictions : **0 différence sur 850 pour chacune**.
+
+---
+
 ## 1er décembre 2026 — Le modèle retenu efface plus souvent un « ? » tapé : cause trouvée dans DODa-audio
 
 **Constat.** Quand l'entrée contient un « ? » tapé, le modèle doit écrire un `؟`.
