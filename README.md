@@ -130,6 +130,7 @@ entraîner, mesurer.
 │   ├── quantification.py           # choix des couches à quantifier
 │   ├── comparer_modeles.py         # comparaison aux modèles publics
 │   ├── predire_test.py             # prédictions d'un checkpoint précis
+│   ├── questions.py                # un gain vient-il de ؟ justes retirés ?
 │   ├── relecture.py                # la confiance trouve-t-elle les erreurs ?
 │   ├── textes_darija.py            # valeur de paires tirées de textes en darija
 │   ├── oracle.py                   # diagnostic du classement des hypothèses

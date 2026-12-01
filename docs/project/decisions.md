@@ -10,6 +10,141 @@ Les plus récentes d'abord.
 
 ---
 
+## 1er décembre 2026 — Sans DODa-10K : le modèle est retenu, mais une partie du gain de SA vient des `؟`
+
+**Question.** DODa-10K apprend au modèle une seconde façon d'écrire (journal du
+30 novembre). La retirer de l'entraînement corrige-t-il ce défaut sans en créer
+d'autres ?
+
+**Entraînement.** Même protocole que le témoin `cbc759e`, sans les 9 444 lignes de
+DODa-10K : il en reste 229 860. Les lignes retirées changent aussi le tirage des
+autres sources du mélange, dont la taille reste de 960 000. Perte de départ 0,1155,
+puis 0,1180, 0,1159 et 0,1144 : le dernier checkpoint est gardé, au pas 7 500,
+comme pour le témoin. Graine 43, celle du témoin.
+
+**Verdict selon la règle fixée avant la mesure**, contre `cbc759e`, règles de
+sortie sur les deux modèles, en fp32 :
+
+| condition | résultat | remplie |
+|---|---|---|
+| 1. texte propre, évaluation | phrases meilleures / pires 83 / 52 (p = 0,010), exactes gagnées / perdues 22 / 9 (p = 0,029) ; aucun intervalle du mauvais côté | oui |
+| 2. au plus 2 phrases en latin | 0 | oui |
+| 3. registre, majuscule initiale | sorties phonétiques 42 → 8 sur 394 ; 34 la quittent, 0 y arrive (p < 0,001) | oui |
+| 3. registre, tout en majuscules | 39 → 7 sur 440 ; 32 la quittent, 0 y arrive (p < 0,001) | oui |
+| 4. questions, réglage | 1 `؟` perdu sur 7, `achno smit lwalida dyalak` | oui |
+
+**Le modèle est retenu. Il devient le témoin, et DODa-10K sort des entraînements
+suivants.** Elle reste dans le corpus publié en interne.
+
+| contre `cbc759e`, règles des deux côtés | `cbc759e` | sans DODa-10K | écart, intervalle à 95 % |
+|---|---:|---:|---:|
+| évaluation : CER | 0,0938 | 0,0919 | −0,0019 [−0,0059 ; +0,0029] |
+| évaluation : WER | 35,6 % | 34,2 % | **−1,3 point [−2,4 ; −0,3]** |
+| évaluation : SA | 32,7 % | 34,7 % | +1,9 point [+0,3 ; +3,5] |
+| réglage : CER | 0,0945 | 0,0955 | +0,0010 [−0,0086 ; +0,0091] |
+| réglage : WER | 32,4 % | 32,7 % | +0,3 point [−2,5 ; +2,6] |
+| réglage : SA | 32,0 % | 31,4 % | −0,6 point [−4,1 ; +2,9] |
+
+Le réglage, 172 phrases, ne confirme pas ces gains, sans les contredire non plus.
+
+**Le gain de SA est en partie un effet des `؟`.** Vérification ajoutée après ce
+verdict. Parmi les 22 phrases exactes gagnées, 5 ne différaient que par la
+ponctuation. Sur l'évaluation, parmi les questions probables d'après leur
+traduction anglaise, le modèle retire 10 `؟` et en ajoute 1 (p = 0,012). Sur les
+10 retirés, 9 manquaient dans la référence. Ces suppressions peuvent donc
+améliorer le score tout en dégradant la sortie. Avec ce modèle, 44 des 113
+questions probables finissent par `؟`, contre 53 avec `cbc759e` et 28 dans la
+référence. La condition 4, sur 7 phrases du réglage, ne pouvait pas détecter ce
+recul.
+
+`python -m evaluation.questions` refait la mesure sans aucun `؟` :
+
+| évaluation, sans les `؟`, contre `cbc759e` | écart, intervalle à 95 % | établi |
+|---|---:|---|
+| sans DODa-10K : CER | −0,0014 [−0,0053 ; +0,0034] | non |
+| sans DODa-10K : WER | **−1,1 point [−2,2 ; −0,2]** | **oui** |
+| sans DODa-10K : SA | +1,0 point [−0,4 ; +2,5] | **non** |
+| harmonisé : SA | +1,0 point [−0,1 ; +2,4] | **non** |
+
+Sans les `؟`, le modèle sans DODa-10K garde 75 phrases meilleures contre 51 pires
+(p = 0,040), et 17 phrases exactes gagnées contre 10 perdues (p = 0,25). **Contre
+`cbc759e`, le gain de SA n'est donc pas établi une fois les `؟` mis de côté. Le
+gain de WER et le recul de l'écriture phonétique le sont.** L'entrée sur le modèle
+harmonisé disait que son gain ne se réduisait pas à la ponctuation : c'est vrai,
+mais sans les `؟`, il n'est plus établi lui non plus. DODa-10K contient beaucoup
+de `؟`, ce qui peut expliquer ce recul. **Ce n'est pas démontré.**
+
+**Contre le mélange 3, le modèle servi, les trois métriques progressent, avec et
+sans les `؟`.** Évaluation, règles de sortie sur les deux modèles :
+
+| | mélange 3 | sans DODa-10K | écart | écart sans les `؟` |
+|---|---:|---:|---:|---:|
+| CER | 0,1019 | 0,0919 | −0,0100 [−0,0159 ; −0,0041] | −0,0100 [−0,0159 ; −0,0041] |
+| WER | 38,2 % | 34,2 % | −4,0 points [−5,5 ; −2,6] | −4,1 points [−5,6 ; −2,6] |
+| SA | 32,4 % | 34,7 % | +2,2 points [+0,4 ; +4,0] | +2,1 points [+0,4 ; +3,8] |
+
+**C'est la première fois depuis le mélange 3 que les trois écarts avec le modèle
+servi sont établis, y compris sans les `؟`.** Parmi les questions probables, il
+retire 5 `؟` au mélange 3 et en ajoute 1 (p = 0,22) : pas de perte significative,
+mais un si petit nombre de cas ne prouve pas l'égalité. Sans règles de sortie, le
+CER passe de 0,1033 à 0,0923, le WER de 38,9 à 34,6 % et la SA de 32,2 à 34,1 %.
+Cette comparaison réunit plusieurs changements : `moul_sout`, 7 500 pas de plus et
+le retrait de DODa-10K. Elle n'attribue donc le gain à aucun d'eux en particulier.
+Elle n'était pas prévue par la règle.
+
+**Entrées bruitées**, évaluation, sans règles de sortie, de `cbc759e` au modèle
+sans DODa-10K. Aucun des 14 bruits ne se dégrade significativement. Trois
+progressent avec p < 0,05 : les lettres allongées (114 phrases meilleures contre
+76, p = 0,007), `kh` écrit `5` (23 contre 7, p = 0,005) et la ponctuation répétée
+(100 contre 72, p = 0,039). Aucun ne résiste à une correction pour les 14 bruits
+(seuil 0,0036). Avec les lettres allongées, les sorties plus de trois fois trop
+longues passent de 10 à 6 : le défaut reste.
+
+**Écriture phonétique.** Sur les phrases propres aussi, les sorties signalées
+passent de 20 à 7 sur 440 : 13 quittent cette écriture, aucune n'y arrive
+(p < 0,001). Il en reste 7 ou 8 selon l'entrée, contre 35 à 42 avec `cbc759e` sur
+les quatre entrées modifiées. Le détecteur donne aussi de fausses alertes : ces
+restes n'ont pas été examinés un par un.
+
+**Limites.** Ce modèle n'a été entraîné qu'une fois. L'évaluation a déjà servi à
+plusieurs comparaisons, et les valeurs de p ne corrigent pas ce réemploi. Le
+résultat avec l'autre graine donnera une première idée de la variation entre
+deux entraînements. Le garde-fou sur les `؟`, créé après avoir vu ce résultat,
+**ne change pas le verdict de la règle fixée avant**. Contre `cbc759e`, sa
+première condition n'est pas remplie. Ce recul devra donc être pris en compte
+avant de choisir le modèle à servir.
+
+### Règles suivantes, durcies avant de voir leurs résultats
+
+Aucune prédiction de `temoin_g142` ou de `harmonise_g142` n'avait été lue à ce
+moment. Le second entraînement bruité n'était pas lancé.
+
+**Garde-fou sur les `؟`.** Il s'ajoute à la règle sur la graine et à celle du
+second entraînement bruité, sans assouplir leurs conditions. Sur l'évaluation,
+avec `python -m evaluation.questions` et les règles de sortie sur les deux
+modèles :
+
+- parmi les questions probables, les `؟` retirés ne dépassent pas
+  significativement les `؟` ajoutés (p < 0,05) ;
+- pour l'expérience sur la graine, dont la décision porte sur la SA, l'écart de
+  SA sans les `؟` doit aussi être positif. Un gain de SA qui disparaît sans les
+  `؟` ne sera pas présenté comme un gain établi.
+
+Si l'une des conditions du garde-fou n'est pas remplie, l'issue est « non retenu »,
+avec la raison. Pour la graine, le garde-fou s'applique à la comparaison au pas
+7 500 et à la comparaison de contrôle, celle des modèles gardés automatiquement.
+
+**Second entraînement bruité.** Son témoin est désormais le modèle sans DODa-10K,
+et sa base `train_sans_doda10k.csv`. Le jeu « cinq » y ajoute 68 926 copies
+(23,1 % du résultat) : 13 981 pour la consonne oubliée, 13 781 pour la lettre
+voisine, 13 755 pour l'échange de lettres, 13 707 pour les voyelles omises et
+13 702 pour les mots collés. Trois copies tombant sur le test sont écartées. Le
+fichier compte 298 786 lignes. Les autres conditions ne changent pas. Les quatre
+fautes de `neufs2` restent celles choisies avec `cbc759e`, avant tout résultat
+d'un modèle bruité.
+
+---
+
 ## 1er décembre 2026 — Les modèles se comparent à nombre de pas égal, précision écrite avant de voir les prédictions
 
 **Constat.** Le témoin de la nouvelle paire, `temoin_g142`, est terminé. Ses pertes
@@ -187,6 +322,9 @@ p = 0,041. Trois raisons empêchent d'en faire une preuve :
 Ce gain ne se réduit pas à la ponctuation. Parmi les 15 phrases gagnées,
 `cbc759e` n'avait qu'un écart de ponctuation dans 2 cas et d'espaces dans 2
 autres. Sans ponctuation, la SA passe de 35,1 à 36,1 %.
+
+*Précision du 1er décembre : sans les `؟`, cet écart de SA est de +1,0 point
+[−0,1 ; +2,4]. Il n'est donc pas établi. Voir l'entrée de cette date.*
 
 **Entrées bruitées**, évaluation, mêmes entrées, sans règles de sortie, de
 `cbc759e` au modèle harmonisé. La première ligne donne l'écart propre sous les
