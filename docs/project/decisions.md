@@ -42,11 +42,14 @@ contre graine 43, règles de sortie sur les deux modèles :
 | CER | 0,0938 → 0,0946 : +0,0008 [−0,0016 ; +0,0033] | 0,0934 → 0,0955 : +0,0021 [−0,0007 ; +0,0049] |
 | WER | 35,6 → 35,4 % : −0,2 [−1,1 ; +0,7] | 34,8 → 35,5 % : +0,7 [−0,1 ; +1,6] |
 | **SA** | **32,7 → 34,2 % : +1,5 [+0,1 ; +2,9]** | 34,2 → 33,6 % : −0,6 [−2,1 ; +0,9] |
+| SA sans les `؟` | +0,4 [−0,7 ; +1,8] | −0,7 [−2,1 ; +0,6] |
 | `؟`, questions probables | **11 retirés, 2 ajoutés (p = 0,022)** | 4 retirés, 1 ajouté (p = 0,38) |
 
 **Changer la seule graine suffit pour que la SA des témoins varie de 1,5 point, avec
 un intervalle qui ne contient pas 0**, autant que le gain de la première paire
-harmonisée. L'intervalle et le test du signe comparent les sorties de deux modèles
+harmonisée. Sans les `؟`, cet écart n'est plus que de 0,4 point et n'est plus
+établi : **une grande partie vient des `؟`**, que les références omettent souvent.
+La SA sans les `؟` sera donc toujours donnée à côté de la SA. L'intervalle et le test du signe comparent les sorties de deux modèles
 donnés sur un échantillon de phrases. **Ils n'incluent pas la variation d'un
 entraînement à l'autre** : un écart « établi » montre que ces deux modèles
 diffèrent, pas que le changement testé en est la cause. Deux paires ne suffisent
