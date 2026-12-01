@@ -12,19 +12,25 @@ si `3` est une lettre ou un nombre.
 ```
 
 Sur 678 phrases écrites par des humains et absentes de l'entraînement, le modèle
-réduit de 39 % le taux d'erreur de caractères (CER) de la baseline. Il rend 32,2 %
-des phrases exactement comme la référence, contre 17,6 %. Les autres ne sont pas
-toutes fausses : une écriture correcte, mais différente de la référence, compte
+aujourd'hui servi réduit de 39 % le taux d'erreur de caractères (CER) de la
+baseline. Il rend 32,2 % des phrases exactement comme la référence, contre 17,6 %.
+**Un candidat, pas encore en service, fait mieux :** il réduit le CER de la baseline
+de 46 % et rend 34,1 % des phrases exactes. Ses écarts avec le modèle servi sont
+établis pour les trois métriques. Les autres phrases ne sont pas toutes fausses : une écriture correcte, mais différente de la référence, compte
 aussi comme une erreur. {doc}`L'article <article>` donne les intervalles de
 confiance, les expériences qui n'ont pas fonctionné et les limites.
 
 | Sur les 678 phrases d'évaluation | CER ↓ | WER ↓ | Exactitude ↑ |
 |---|---:|---:|---:|
 | Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
-| **ByT5, mélange 3**, pleine précision | **0,1033** | **38,9 %** | **32,2 %** |
+| ByT5, mélange 3, **servi** | 0,1033 | 38,9 % | 32,2 % |
+| **ByT5, sans DODa-10K, candidat pas encore servi** | **0,0923** | **34,6 %** | **34,1 %** |
 
-Le service utilise une version en entier 8 bits de ce modèle (CER de 0,1047 et
-exactitude de 31,3 %).
+Les modèles sont mesurés en pleine précision. Le service utilise une version en
+entier 8 bits du mélange 3 (CER de 0,1047 et exactitude de 31,3 %). Avant d'être
+servi, le candidat doit être calibré, et sa version 8 bits vérifiée. Il écrit
+toutefois moins de points d'interrogation que le modèle précédent :
+{doc}`l'article <article>` détaille ce recul.
 
 ## Par où commencer
 

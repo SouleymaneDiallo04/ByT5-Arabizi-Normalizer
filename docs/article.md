@@ -2,7 +2,7 @@
 
 {.auteurs}
 **Souleymane Diallo** et **Hinimdou Morsia Guitdam**. Version de travail du
-30 novembre 2026, non relue par des pairs.
+1er décembre 2026, non relue par des pairs.
 
 ::::{div} resume
 **Résumé.** L'arabizi marocain écrit la darija avec des lettres latines et des
@@ -15,7 +15,9 @@ dictionnaire et règles de 0,1699 à 0,1033, et porte l'exactitude de phrase de
 17,6 à 32,2 %. Les deux écarts sont établis à 95 % sur ces phrases. Face au même
 modèle affiné sans données synthétiques, seul le gain d'exactitude l'est. Le
 modèle est servi en entier 8 bits : la latence médiane baisse de 42 %, au prix de
-0,9 point d'exactitude. Chaque prédiction
+0,9 point d'exactitude. Un candidat plus récent, pas encore servi, atteint un CER
+de 0,0923 et une exactitude de 34,1 %. Ses écarts avec le modèle servi sont
+établis pour ces deux mesures. Chaque prédiction
 enregistrée attend une validation humaine, et les corrections peuvent servir au
 réentraînement. L'exactitude reste faible sur les phrases longues. Une part des
 erreurs vient aussi de variantes d'écriture acceptables, que notre mesure à
@@ -239,6 +241,7 @@ ne corrige ni les comparaisons multiples, ni le réemploi des phrases d'évaluat
 | ByT5, mélange 1 | 0,1016 [0,0943 ; 0,1094] | 38,1 % [35,9 % ; 40,4 %] | 29,6 % [26,3 % ; 33,2 %] |
 | ByT5, mélange 2 | 0,1089 [0,1011 ; 0,1174] | 40,0 % [37,7 % ; 42,4 %] | 31,4 % [27,9 % ; 35,0 %] |
 | **ByT5, mélange 3 (servi)** | 0,1033 [0,0958 ; 0,1113] | 38,9 % [36,6 % ; 41,3 %] | 32,2 % [28,6 % ; 35,7 %] |
+| ByT5, sans DODa-10K (candidat) | 0,0923 [0,0845 ; 0,1007] | 34,6 % [32,4 % ; 36,9 %] | 34,1 % [30,4 % ; 37,8 %] |
 ```
 
 ```{graphique} /figures/fragments/systemes.html
@@ -250,17 +253,25 @@ suffisent donc pas à conclure, et les écarts appariés sont dans le
 {numref}`tab-ecarts`. Les valeurs, WER compris, s'affichent sous la figure.
 ```
 
-```{table} Écarts appariés du mélange 3, avec leur intervalle à 95 %. WER et SA sont en points de pourcentage.
+```{table} Écarts appariés entre systèmes, sans règles de sortie, avec leur intervalle à 95 %. WER et SA sont en points de pourcentage.
 :name: tab-ecarts
 
-| Comparé à | CER | WER | SA |
+| Écart | CER | WER | SA |
 |---|---:|---:|---:|
-| la baseline | −0,0666 [−0,0757 ; −0,0577] | −11,5 [−13,9 ; −9,1] | +14,6 [+11,2 ; +18,1] |
-| ByT5, corpus seul | −0,0054 [−0,0114 ; +0,0007] | −1,4 [−3,0 ; +0,1] | +2,8 [+0,7 ; +4,9] |
+| Mélange 3 − baseline | −0,0666 [−0,0757 ; −0,0577] | −11,5 [−13,9 ; −9,1] | +14,6 [+11,2 ; +18,1] |
+| Mélange 3 − corpus seul | −0,0054 [−0,0114 ; +0,0007] | −1,4 [−3,0 ; +0,1] | +2,8 [+0,7 ; +4,9] |
+| Candidat − mélange 3 | −0,0110 [−0,0171 ; −0,0050] | −4,3 [−5,9 ; −2,8] | +1,9 [+0,1 ; +3,7] |
 ```
 
 **Face à la baseline, les trois écarts sont établis.** Le mélange 3 réduit le CER
 de 39 %.
+
+**Le candidat améliore les trois métriques du modèle servi, et les trois écarts
+sont établis.** Il réduit le CER de la baseline de 46 %. Par rapport au mélange 3,
+il a été entraîné plus longtemps, avec une source de plus et une source de moins :
+cette comparaison n'attribue le gain à aucun de ces changements. Le détail et le
+recul observé sur les points d'interrogation sont dans les
+[travaux en cours](#article-en-cours).
 
 **Face au même modèle affiné sur le corpus seul, seul le gain de SA est établi.**
 Les baisses du CER et du WER sont compatibles avec un écart nul. De plus, les deux
@@ -503,16 +514,15 @@ export pour le réentraînement retire les phrases du jeu de test
 Les travaux ci-dessous sont sur la branche `robustesse`. **Ils ne concernent pas
 le modèle servi.**
 
-**Un candidat.** Partir des poids du mélange 3 et ajouter des paires de
-`moul_sout`, sans les lignes dont la cible contient du latin, donne le candidat
-`cbc759e`. En pleine précision, son CER est de 0,0946, son WER de 36,0 % et sa
+**Première étape, ajouter une source.** Partir des poids du mélange 3 et ajouter
+des paires de `moul_sout`, sans les lignes dont la cible contient du latin, donne
+le modèle `cbc759e`. En pleine précision, son CER est de 0,0946, son WER de 36,0 % et sa
 SA de 32,4 % sur l'évaluation. Le témoin a reçu le même nombre de pas, sans
 `moul_sout`. Par rapport à lui ({numref}`tab-candidat`), les gains de CER et
 de WER sont établis, mais pas celui de SA. Cette source est synthétique et n'a
-pas de licence affichée. Avant d'être servi, le candidat doit être calibré, puis
-sa quantification et sa robustesse mesurées.
+pas de licence affichée.
 
-```{table} Écarts appariés entre le candidat et son témoin, avec leur intervalle à 95 %. WER et SA sont en points de pourcentage.
+```{table} Écarts appariés entre le modèle cbc759e et son témoin, avec leur intervalle à 95 %. WER et SA sont en points de pourcentage.
 :name: tab-candidat
 
 | | CER | WER | SA |
@@ -520,17 +530,17 @@ sa quantification et sa robustesse mesurées.
 | `cbc759e` − témoin | −0,0058 [−0,0102 ; −0,0017] | −2,3 [−3,9 ; −0,9] | +0,9 [−0,7 ; +2,7] |
 ```
 
-**Cibles harmonisées.** Le même entraînement que le candidat, avec deux
+**Cibles harmonisées.** Le même entraînement que `cbc759e`, avec deux
 conventions d'écriture unifiées dans les cibles, gagne en SA. Avec ces conventions
 appliquées aux sorties des deux modèles, l'écart est de +1,5 point [+0,3 ; +2,8].
 Il est de −0,0004 [−0,0027 ; +0,0018] pour le CER et de −0,8 point [−1,6 ; +0,1]
 pour le WER. **Il n'a pourtant pas été retenu :** la règle fixée avant la mesure
 demandait aussi nettement plus de phrases améliorées que dégradées. Il y en a 61
-contre 47 (p = 0,21). Les 172 phrases de réglage ne confirment pas ce gain, et un
-seul entraînement ne permet pas de l'attribuer aux données. D'autres graines
-seraient nécessaires.
+contre 47 (p = 0,21). Les 172 phrases de réglage ne confirment pas ce gain. Sans
+compter les `؟`, il n'est plus établi : +1,0 point [−0,1 ; +2,4]. Un entraînement
+avec une autre graine est en cours, selon une règle fixée avant ses résultats.
 
-**Robustesse.** Entraîner le candidat avec trois types de fautes améliore ses
+**Robustesse.** Entraîner `cbc759e` avec trois types de fautes améliore ses
 résultats sur ces fautes. Aucun gain significatif n'apparaît sur les trois autres
 fautes testées (p = 0,20, 0,33 et 0,83). Des travaux en traduction automatique ont
 déjà observé que ce type de gain se généralise mal {footcite:p}`belinkov2018`.
@@ -538,10 +548,34 @@ déjà observé que ce type de gain se généralise mal {footcite:p}`belinkov201
 **Cohérence des cibles.** Dans DODa-10K, trois formes phonétiques repères
 représentent 95 à 98 % des cas où leur mot apparaît. Parmi ses lignes
 d'entraînement, 86,9 % ont le même arabizi qu'une ligne d'une autre source, mais
-une cible différente. Un entraînement sans cette source est prêt à être lancé. Il
-dira si elle nuit au modèle, ce qui n'est pas prouvé. Les auteurs d'Atlas-Chat
-décrivent l'écriture arabe de DODa comme convertie automatiquement
-{footcite:p}`shang2025`, ce qui est une explication possible.
+une cible différente. Les auteurs d'Atlas-Chat décrivent l'écriture arabe de DODa
+comme convertie automatiquement {footcite:p}`shang2025`, ce qui est une explication
+possible.
+
+**Deuxième étape, retirer DODa-10K : le candidat.** Le même entraînement que
+`cbc759e`, sans cette source, remplit les quatre conditions fixées avant la mesure.
+Les règles de sortie sont appliquées aux deux modèles, et chacun n'a été entraîné
+qu'une fois. Un détecteur automatique signale les sorties écrites en phonétique.
+Quand l'entrée commence par une majuscule, il en signale 8 sur 394, contre 42 pour
+`cbc759e`. Le WER baisse de 1,3 point [−2,4 ; −0,3]. Le CER ne change pas
+significativement. Les 172 phrases de réglage ne confirment pas les gains, sans les
+contredire non plus.
+
+**Les points d'interrogation faussent une partie du gain de SA.** Face à
+`cbc759e`, la SA gagne 1,9 point [+0,3 ; +3,5]. Mais parmi les questions probables
+d'après leur traduction anglaise, le candidat retire 10 `؟` et en ajoute 1
+(p = 0,012). Sur les 10 retirés, 9 manquaient dans la référence : le score peut donc
+monter alors que la sortie est moins bonne. Sans compter les `؟`, ce gain de SA
+n'est plus établi : +1,0 point [−0,4 ; +2,5]. Celui de WER le reste : −1,1 point
+[−2,2 ; −0,2]. Ce contrôle, ajouté après avoir vu ces résultats, ne change pas le
+verdict.
+
+Face au mélange 3, aujourd'hui servi, les trois gains restent établis même sans les
+`؟`, règles de sortie appliquées aux deux modèles : CER −0,0100 [−0,0159 ; −0,0041],
+WER −4,1 points [−5,6 ; −2,6] et SA +2,1 points [+0,4 ; +3,8]. Le candidat retire
+5 `؟` au mélange 3 et en ajoute 1 (p = 0,22). Cette comparaison n'était pas prévue
+par la règle. Avant d'être servi, le candidat doit être calibré, et sa
+quantification vérifiée.
 
 **Quantification.** Le service décodera chaque phrase seule en int8, pour que la
 sortie ne dépende plus du lot. Les couches à quantifier et la calibration seront
@@ -550,9 +584,9 @@ donc revues.
 (article-limites)=
 ## Limites
 
-- **Choix du modèle.** Les mélanges ont été comparés sur les 678 phrases
-  d'évaluation, et le mélange 3 a été choisi ainsi. Ses scores peuvent donc être
-  optimistes. Il faudrait un nouveau jeu de test pour les confirmer.
+- **Choix du modèle.** Les mélanges, puis les modèles suivants, ont été comparés
+  sur les mêmes 678 phrases d'évaluation. Le mélange 3 et le candidat ont été
+  choisis ainsi : leurs scores peuvent être optimistes. Il faudrait un nouveau jeu de test pour les confirmer.
 - **Référence unique.** Une variante correcte compte comme une erreur. Les
   validations humaines pourraient, à terme, fournir d'autres références.
 - **Représentativité.** TerjamaBench a été préparé par des annotateurs et ne
@@ -571,8 +605,8 @@ donc revues.
 
 Sur ce jeu de test, un modèle au niveau des octets fait nettement mieux qu'une
 baseline à dictionnaire et règles, et il peut être servi sur processeur avec une
-validation humaine. Les progrès suivants sont plus petits, et tous ne sont pas
-établis. La cohérence des cibles et la robustesse aux fautes non apprises sont les
+validation humaine. Un candidat, pas encore servi, l'améliore sur les trois
+métriques, mais il écrit moins de points d'interrogation que le modèle précédent. La cohérence des cibles et la robustesse aux fautes non apprises sont les
 pistes à l'étude. Plusieurs références humaines par phrase permettraient aussi de
 mieux distinguer les erreurs des variantes acceptables.
 

@@ -133,7 +133,7 @@ Ces chiffres ne disent rien de la valeur d'un modèle sur le domaine pour lequel
 il a été conçu : certains visent d'autres dialectes ou des mots isolés. La fiche
 d'**ArabiziKit** {footcite:p}`arabizikit`, un système hybride découvert pendant cette recherche, donne un
 CER de 18,0 à 23,5 % selon la configuration sur son propre jeu marocain. Il n'a
-pas encore été mesuré sur nos phrases.
+pas été mesuré sur nos phrases : son code n'a pas été exécuté.
 
 (etat-evaluation)=
 ## Évaluer une langue sans orthographe
@@ -208,13 +208,14 @@ décrit les mesures, et la branche `robustesse` réexamine ce choix.
    ses lignes ont le même arabizi qu'une ligne d'une autre source, avec une cible
    différente. La conversion automatique décrite par Shang et al. (2025) {footcite:p}`shang2025` est une
    **explication probable**. Elle ne prouve pas que cette source dégrade notre
-   modèle : seul un entraînement sans elle pourra le montrer.
+   modèle. **Un entraînement sans elle a depuis rempli la règle fixée avant la
+   mesure** ({doc}`article <../article>`) : il réduit fortement l'écriture
+   phonétique et le WER, mais écrit moins de points d'interrogation.
 2. **Un bruit fabriqué ne suffit pas à prouver la robustesse.** Une amélioration
    se mesure aussi sur des fautes absentes de l'entraînement, puis, quand elles
    existeront, sur de vraies fautes. Le registre de validation peut en fournir.
 3. **Le WER à référence unique est à lire avec prudence.** Nous donnons toujours
    le CER, le WER et l'exactitude ensemble.
-4. **ArabiziKit est à ajouter à la comparaison**, sur les mêmes phrases.
 
 ## Limites
 

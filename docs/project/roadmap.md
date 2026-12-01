@@ -36,7 +36,11 @@
 - [x] Analyse d'erreurs par catégorie et au niveau du mot
 - [x] Quantification en entier 8 bits et service REST
 - [x] Validation humaine, registre d'erreurs et export pour le réentraînement
-- [ ] Robustesse aux entrées bruitées et cohérence des données
+- [x] Cohérence des données : modèle sans DODa-10K retenu (candidat, pas encore
+      servi), CER 0,0923, WER 34,6 % et exactitude 34,1 %
+- [ ] Robustesse aux entrées bruitées
+- [ ] Mise en service du meilleur modèle validé : calibration, version 8 bits,
+      puis mise à jour des résultats
 
 ## Documentation
 

@@ -124,7 +124,7 @@ def systemes(m):
             y, v = haut + pas * (i + 0.5), s[cle]
             serie = "s-baseline" if s["cle"] == "baseline" else "s-modele"
             dessin = point(x(v["bas"]), x(v["haut"]), x(v["valeur"]), y, serie)
-            if s["cle"] in ("baseline", "melange3"):
+            if s["cle"] in ("baseline", "melange3", "candidat"):
                 dessin += texte(x(v["valeur"]), y - 11, complet(v["valeur"]), "t etiquette", "middle")
             corps.append(marque(f"{s['nom']} : {avec_intervalle(v, complet)}",
                                 (x0 - 8, y - pas / 2, large + 16, pas), dessin))
