@@ -10,6 +10,58 @@ Les plus récentes d'abord.
 
 ---
 
+## 1er décembre 2026 — Les modèles se comparent à nombre de pas égal, précision écrite avant de voir les prédictions
+
+**Constat.** Le témoin de la nouvelle paire, `temoin_g142`, est terminé. Ses pertes
+de validation sont de 0,1174, 0,1148 puis 0,1150. La plus basse est au pas 5 000 :
+**c'est ce checkpoint, et non le dernier, que l'entraînement a gardé.** C'est la
+première fois. Les deux modèles de la première paire avaient gardé le dernier :
+
+| entraînement | pertes aux pas 2 500, 5 000 et 7 500 | checkpoint gardé |
+|---|---|---|
+| `cbc759e` | 0,1186 ; 0,1159 ; 0,1148 | 7 500 |
+| harmonisé | 0,1200 ; 0,1177 ; 0,1168 | 7 500 |
+| `temoin_g142` | 0,1174 ; 0,1148 ; 0,1150 | **5 000** |
+
+Comparé à un modèle harmonisé gardé au pas 7 500, ce témoin mélangerait deux
+effets : l'harmonisation et le nombre de pas. Le dev garde aussi l'ancienne
+écriture : sa perte ne pénalise pas les deux types de cibles de la même façon.
+Elle ne doit donc pas fixer un nombre de pas différent pour chacun. Cet écart de
+0,0002 est faible à côté de ceux entre deux graines : 0,0012 au pas 2 500 et
+0,0011 au pas 5 000.
+
+**Ce qui était connu au moment d'écrire cette précision.** La sortie de
+l'entraînement de `temoin_g142`, pertes comprises. **Aucune prédiction de la
+nouvelle paire n'avait été lue ni mesurée, et la sortie de `harmonise_g142`
+n'avait pas été vue.**
+
+**Précision de la règle sur la graine** (entrée suivante). Ses trois conditions ne
+changent pas.
+
+1. **Comparaison qui décide : les deux checkpoints du pas 7 500**, comme pour la
+   première paire.
+2. **Comparaison de contrôle : les deux modèles gardés automatiquement**, au plus
+   bas de leur perte de validation. Si elle mène à une autre issue du tableau, le
+   résultat est déclaré **non concluant**, et `cbc759e` reste le témoin. Cette
+   précision ne peut donc pas rendre la règle plus facile à remplir.
+3. Si le gain est confirmé, le choix entre les deux modèles harmonisés se fait sur
+   la perte de validation du pas 7 500 des deux modèles.
+4. Les écarts entre graines sont donnés au pas 7 500.
+
+**Même principe pour les expériences suivantes, sans DODa-10K et second
+entraînement bruité** : la comparaison qui décide se fait au pas 7 500, et celle
+des modèles gardés sert de contrôle. Si le checkpoint gardé n'est pas le dernier,
+la robustesse devra aussi être mesurée avec celui du pas 7 500. Aucun résultat de
+ces deux expériences n'était connu.
+
+**Outil.** `python -m evaluation.predire_test byt5-x/checkpoint-7500 sortie.csv
+--pas 7500` relit un checkpoint et refuse un autre nombre de pas. Le décodage est
+celui de l'entraînement. Avant de l'utiliser, on vérifie qu'il redonne le fichier
+de prédictions d'un modèle gardé. L'entraînement garde au plus deux checkpoints :
+le meilleur et le dernier, qui est donc toujours disponible.
+
+---
+
 ## 30 novembre 2026 — Règle de l'expérience sur la graine, fixée avant tout entraînement
 
 **Question.** Le gain de SA du modèle harmonisé, +1,5 point [+0,3 ; +2,8], se
