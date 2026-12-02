@@ -10,6 +10,58 @@ Les plus récentes d'abord.
 
 ---
 
+## 2 décembre 2026 — Le « ? » tapé effacé et le recul phonétique ne viennent pas de la graine ; règle de `questions` resserrée
+
+**Mesure.** Le test de robustesse a été refait avec `temoin_g142` et
+`harmonise_g142`, au pas 7 500, en fp32. Sur les 286 entrées d'évaluation dont la
+ponctuation répétée contient un « ? » (`evaluation.questions_tapees`) :
+
+| modèle | DODa-10K à l'entraînement | `؟` perdus |
+|---|---|---:|
+| `cbc759e` | oui | 8 |
+| `temoin_g142` | oui | 9 |
+| harmonisé | oui | 12 |
+| `harmonise_g142` | oui | 12 |
+| **sans DODa-10K** | **non** | **25** |
+
+D'une graine à l'autre, les mêmes données font perdre 8 puis 9 `؟` aux témoins et
+12 puis 12 aux modèles harmonisés : 4 retirés et 3 rétablis entre les témoins
+(p = 1), 5 et 5 entre les modèles harmonisés (p = 1). Face au second témoin, le
+modèle sans DODa-10K retire toujours 18 `؟` et en rétablit 2 (p < 0,001). **Cette
+perte vient donc du retrait de DODa-10K, et non de la graine.** Elle concorde avec
+le défaut trouvé dans DODa-audio (entrée du 1er décembre).
+
+**L'écriture phonétique recule aussi face au second témoin**, sur les entrées
+bruitées du critère de la règle : de 37 à 8 sorties sur 394 avec la majuscule
+initiale, et de 43 à 7 sur 440 avec l'entrée en majuscules. Aucune n'y arrive
+(p < 0,001). Entre les deux témoins, les écarts ne sont pas significatifs : 42 → 37
+(9 quittent, 4 arrivent, p = 0,27) et 39 → 43 (2 quittent, 6 arrivent, p = 0,29).
+
+**Bruits, face au second témoin.** La comparaison n'avait pas été prévue. Elle
+refait les mesures de l'entrée du 1er décembre avec l'autre témoin :
+
+- **`kh` écrit `5`** : le gain se retrouve, 23 phrases meilleures contre 7 pires
+  (p = 0,005), comme contre `cbc759e` ;
+- **lettres allongées** : le sens s'inverse, 82 meilleures contre 112 pires
+  (p = 0,037), au lieu de 114 contre 76. Ce bruit varie donc avec la graine, et
+  aucun des deux résultats ne peut être attribué au retrait de DODa-10K ;
+- **majuscule initiale** (105 contre 67, p = 0,005), **tout en majuscules** (98
+  contre 68, p = 0,024) et **faute de frappe** (103 contre 75, p = 0,043) : gains
+  face au second témoin. Contre `cbc759e`, ils n'étaient pas significatifs.
+
+Aucune de ces valeurs de p n'est corrigée pour les 14 bruits.
+
+### Règle de `questions` resserrée avant le lancement
+
+Comme prévu, la règle a été relue avec cette mesure. Elle devient plus stricte. La
+condition 1 demande désormais aussi que **le modèle ne perde pas plus de 12 `؟`**
+sur ces 286 entrées. C'est le plus grand nombre observé avec les quatre modèles
+entraînés avec DODa-10K. Il ne suffit donc plus que la correction fasse mieux que
+le modèle sans DODa-10K : elle doit revenir au niveau de ces quatre modèles. Les
+autres conditions ne changent pas. Aucun des deux entraînements n'était lancé.
+
+---
+
 ## 1er décembre 2026 — Harmonisation non concluante, et une graine suffit à déplacer la SA de 1,5 point
 
 **Verdict de la règle : non concluant. L'harmonisation n'est pas retenue.**
@@ -211,7 +263,8 @@ base, comme prévu.
 modèle sans DODa-10K. Le modèle est retenu si :
 
 1. **« ? » tapés** : avec `evaluation.questions_tapees`, les `؟` rétablis dépassent
-   significativement les `؟` retirés (p < 0,05) ;
+   significativement les `؟` retirés (p < 0,05), et le modèle ne perd pas plus de
+   12 `؟` sur les 286 entrées (précision du 2 décembre) ;
 2. **texte propre, sans compter les `؟`** (`evaluation.questions`, règles de sortie
    sur les deux modèles) : ni les phrases ni les phrases exactes ne se dégradent
    significativement, et aucun intervalle de CER, WER ou SA n'est entièrement du
