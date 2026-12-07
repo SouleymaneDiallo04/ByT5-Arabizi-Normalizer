@@ -10,6 +10,37 @@ Les plus récentes d'abord.
 
 ---
 
+## 7 décembre 2026 — `questions` et `bruit5` lancés, verdicts programmés avant les résultats
+
+**Lancement.** Les deux entraînements ont été lancés le 7 décembre sur Kaggle, avec
+la version `e6e9dba` du code, quand le quota a été renouvelé. Aucun de leurs
+résultats n'était connu au moment d'écrire cette entrée.
+
+**Outil.** `python -m evaluation.verdict_entrainements` applique les deux règles
+du plan, telles qu'elles sont écrites dans les entrées du 1er et du 2 décembre,
+sans les modifier. Il calcule la comparaison qui décide et, si un checkpoint gardé
+n'est pas le dernier, celle de contrôle. Il applique aussi la dépendance entre les
+deux verdicts : si `questions` n'est pas retenu à cause de sa seule condition 1,
+`bruit5` est aussi comparé au modèle sans DODa-10K.
+
+**Trois précisions de lecture**, qui ne rendent aucune règle plus facile à remplir :
+
+- une faute « progresse » si elle compte plus de phrases meilleures que pires,
+  avec p < 0,05 ; elle « se dégrade » dans le cas inverse. Comme pour les
+  entraînements bruités précédents, les fautes se comparent sans règles de
+  sortie, sur les mêmes entrées pour les deux modèles ;
+- pour `bruit5`, la condition sur le texte propre se mesure avec les `؟` et les
+  règles de sortie, comme dans sa règle du 30 novembre ;
+- si le verdict de `questions` est « non concluant », il ne compte pas comme un
+  échec de la seule condition 1 : `bruit5` n'est alors pas retenu.
+
+**Essais avant les résultats.** Sur des comparaisons déjà publiées, l'outil
+redonne les chiffres du journal : modèle sans DODa-10K contre `cbc759e`, ou
+premier modèle bruité contre `cbc759e`. Il s'arrête si une faute de la règle
+manque dans les fichiers.
+
+---
+
 ## 2 décembre 2026 — Le « ? » tapé effacé et le recul phonétique ne viennent pas de la graine ; règle de `questions` resserrée
 
 **Mesure.** Le test de robustesse a été refait avec `temoin_g142` et

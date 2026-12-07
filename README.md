@@ -137,6 +137,7 @@ entraîner, mesurer.
 │   ├── questions.py                # un gain vient-il de ؟ justes retirés ?
 │   ├── questions_tapees.py         # un « ? » tapé devient-il un ؟ ?
 │   ├── verdict_graine.py           # applique la règle de l'expérience sur la graine
+│   ├── verdict_entrainements.py    # applique les règles de questions et de bruit5
 │   ├── relecture.py                # la confiance trouve-t-elle les erreurs ?
 │   ├── textes_darija.py            # valeur de paires tirées de textes en darija
 │   ├── oracle.py                   # diagnostic du classement des hypothèses
