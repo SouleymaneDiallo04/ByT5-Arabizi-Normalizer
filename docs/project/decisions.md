@@ -10,6 +10,39 @@ Les plus récentes d'abord.
 
 ---
 
+## 7 décembre 2026 — `questions` sera servi, sans règles de sortie
+
+**Décision de Souleymane**, prise après la comparaison ci-dessous. `questions`
+remplacera le mélange 3 dans le service, **sans les deux règles de sortie**.
+Ajouter ces règles au service resterait une décision à part.
+
+**Pourquoi pas le modèle harmonisé**, qui a la SA brute la plus haute (34,2 %).
+Comparaison exploratoire sur l'évaluation, avec les mêmes règles de sortie
+appliquées aux deux modèles, `questions` contre le modèle harmonisé :
+
+| | résultat |
+|---|---|
+| SA | 34,2 → 34,1 % : −0,1 [−1,8 ; +1,5] |
+| SA sans les `؟` | −0,4 [−2,1 ; +1,2] |
+| CER | −0,0022 [−0,0064 ; +0,0028] |
+| WER | −0,9 [−1,9 ; +0,2] |
+| phrases meilleures / pires | **80 / 53 (p = 0,024)** |
+| « ? » tapés perdus, sur 286 | **12 → 0 (p < 0,001)** |
+| sorties phonétiques, entrée en majuscules | **35 → 6 sur 440 (p < 0,001)** |
+
+L'avance de SA du modèle harmonisé vient des règles que son entraînement intègre.
+Avec ces mêmes règles, `questions` fait jeu égal. Avec une autre graine, la même
+recette donne 33,6 %, et la règle sur la graine a conclu « non concluant ». Ce
+modèle a aussi été entraîné avec DODa-10K, dont `questions` corrige les défauts.
+
+**Ce qui reste à faire avant de servir `questions`** : copier ses poids sur le
+dépôt privé et vérifier la copie ; choisir ses couches int8 et refaire la
+calibration avec un décodage phrase par phrase ; mesurer sa robustesse en int8 ;
+refaire les 20 vérifications Docker ; remplacer les chiffres du mélange 3 dans la
+documentation.
+
+---
+
 ## 7 décembre 2026 — `questions` est retenu : les « ? » tapés sont corrigés, sans recul ; `bruit5` reste candidat pour les fautes apprises
 
 `evaluation.verdict_entrainements` a été lancé une seule fois pour chaque modèle,
