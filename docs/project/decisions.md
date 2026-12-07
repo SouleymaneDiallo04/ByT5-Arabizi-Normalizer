@@ -10,6 +10,110 @@ Les plus récentes d'abord.
 
 ---
 
+## 7 décembre 2026 — `questions` est retenu : les « ? » tapés sont corrigés, sans recul ; `bruit5` reste candidat pour les fautes apprises
+
+`evaluation.verdict_entrainements` a été lancé une seule fois pour chaque modèle,
+sans modification (`f1fefb0`), dès que ses fichiers ont été reçus. Pour les deux
+entraînements, le checkpoint gardé est celui du pas 7 500 : la comparaison qui
+décide est donc la seule.
+
+### `questions` contre le modèle sans DODa-10K : **retenu**
+
+Pertes de validation : 0,1155 au départ, puis 0,1180, 0,1153 et 0,1146. Évaluation,
+678 phrases, règles de sortie sur les deux modèles :
+
+| condition | résultat | remplie |
+|---|---|---|
+| 1. « ? » tapés, 286 entrées | `؟` perdus 25 → **0** : 25 rétablis, 0 retiré (p < 0,001) | oui |
+| 2. texte propre sans les `؟` | phrases 39 meilleures / 32 pires (p = 0,48), exactes 6 / 9 (p = 0,61) ; aucun intervalle du mauvais côté | oui |
+| 3. latin | 0 sortie | oui |
+| 4. questions probables | 1 `؟` retiré, 5 ajoutés (p = 0,22) | oui |
+
+| sans les `؟` | sans DODa-10K | `questions` | écart, intervalle à 95 % |
+|---|---:|---:|---:|
+| CER | 0,0891 | 0,0884 | −0,0007 [−0,0026 ; +0,0012] |
+| WER | 32,9 % | 32,6 % | −0,3 [−0,9 ; +0,2] |
+| SA | 35,8 % | 35,4 % | −0,4 [−1,6 ; +0,6] |
+
+Avec les `؟`, les écarts sont de −0,0007 [−0,0026 ; +0,0012] pour le CER, −0,3
+[−0,9 ; +0,3] pour le WER et −0,6 [−1,8 ; +0,6] pour la SA : aucun n'est établi.
+Sans règles de sortie, le modèle obtient un CER de 0,0915, un WER de 34,3 % et une
+SA de 33,6 %.
+
+**Contrôles hors de la règle**, qui ne changent pas le verdict :
+
+- **réglage** : les 4 `؟` perdus sur 66 « ? » tapés sont tous rétablis. Le texte
+  propre ne change pas (SA 31,4 → 31,4 %) ;
+- **modèles précédents** : `questions` ne perd plus aucun `؟` tapé, contre 7 pour
+  le mélange 3 servi en int8 (p = 0,016) et 8 pour `cbc759e` (p = 0,008) ;
+- **écriture phonétique** : sur l'évaluation, elle ne revient pas. Les sorties
+  phonétiques passent de 8 à 8 sur 394 entrées avec majuscule initiale, de 7 à 6
+  sur 440 avec l'entrée en majuscules, et de 7 à 9 sur 440 phrases propres
+  (p = 0,5) ;
+- **autres bruits**, contre le modèle sans DODa-10K : aucun ne se dégrade
+  significativement. Trois progressent avec p < 0,05 : les emojis (68 phrases
+  meilleures contre 45 pires), les mots collés (71 contre 47) et le mot coupé
+  (87 contre 61). Aucun ne résiste à une correction pour les comparaisons
+  multiples ;
+- **contre le mélange 3**, règles de sortie sur les deux modèles : CER −0,0107
+  [−0,0166 ; −0,0047], WER −4,3 [−5,8 ; −2,9] et SA +1,6 [−0,3 ; +3,5].
+  **Contrairement au modèle sans DODa-10K (+2,2 [+0,4 ; +4,0]), son gain de SA
+  face au modèle servi n'est plus établi.** Une partie de cette différence peut
+  venir des `؟` justes que les références omettent. Sans les `؟`, le gain reste
+  de +1,6 [−0,1 ; +3,5] ; la variation due à la graine atteint 1,5 point.
+
+### `bruit5` contre `questions` : **candidat pour les fautes apprises**
+
+Pertes de validation : 0,1155 au départ, puis 0,1164, 0,1135 et 0,1130. Ses sorties
+se comparent à celles de `questions`, puisque ce modèle est retenu.
+
+| condition | résultat | remplie |
+|---|---|---|
+| 1. texte propre, avec les `؟` | phrases 47 meilleures / 62 pires (p = 0,18), exactes 7 / 13 (p = 0,26) ; 1 sortie en latin | oui |
+| 2. fautes apprises, au moins 4 sur 5 | 4 sur 5 | oui |
+| 3. fautes neuves, au moins 2 sur 4, aucune dégradée | 1 sur 4, aucune dégradée | **non** |
+| garde-fous | « ? » tapés 0 → 0 ; questions probables 3 retirés, 7 ajoutés (p = 0,34) | oui |
+
+| faute, évaluation | phrases | meilleures / pires | p | SA, `questions` → `bruit5` |
+|---|---:|---:|---:|---:|
+| faute de frappe (apprise) | 670 | 134 / 73 | < 0,001 | 8,8 → 12,5 % |
+| voyelles omises (apprise) | 659 | 110 / 72 | 0,006 | 16,2 → 17,8 % |
+| mots collés (appris) | 522 | 156 / 58 | < 0,001 | 12,1 → 16,5 % |
+| consonne oubliée (apprise) | 670 | 83 / 68 | 0,25 | 5,2 → 6,7 % |
+| lettre voisine (apprise) | 670 | 163 / 91 | < 0,001 | 3,7 → 11,2 % |
+| lettre ajoutée (neuve) | 670 | 152 / 81 | < 0,001 | 6,0 → 11,9 % |
+| mot coupé (neuf) | 670 | 115 / 122 | 0,70 | 6,0 → 6,7 % |
+| voyelle changée (neuve) | 670 | 71 / 65 | 0,67 | 19,6 → 20,1 % |
+| voisine QWERTY (neuve) | 655 | 90 / 83 | 0,65 | 2,9 → 4,7 % |
+
+Texte propre, avec les `؟` : CER −0,0002 [−0,0052 ; +0,0035], WER +0,6 [−0,2 ; +1,3]
+et SA −0,9 [−2,2 ; +0,4]. Aucun écart n'est établi, mais les trois vont dans le
+sens d'une petite perte sur le texte propre.
+
+**Lecture.** Comme le premier modèle bruité, `bruit5` corrige surtout les fautes
+qu'il a apprises. Sur les fautes neuves, seule la lettre ajoutée progresse, ce
+qui ressemble le plus aux fautes apprises. **Il ne peut donc pas être présenté
+comme plus robuste en général.** Hors de la règle, il fait aussi moins bien avec
+les emojis (54 phrases meilleures contre 80 pires, p = 0,030). L'écriture
+phonétique ne change pas significativement (p ≥ 0,5).
+
+### Décision
+
+**`questions` devient le modèle de référence et le candidat à servir.** Il garde
+les gains du modèle sans DODa-10K et corrige les « ? » tapés. `bruit5` n'est pas
+servi : il reste sur Kaggle et pourrait l'être plus tard, comme variante pour
+les textes avec beaucoup de fautes de frappe. Ce choix demanderait une nouvelle
+décision. Avant de servir `questions`, il reste à :
+
+1. copier ses poids sur le dépôt privé et vérifier que la copie redonne
+   `byt5_questions.csv` ;
+2. choisir ses couches int8, refaire la calibration avec un décodage phrase par
+   phrase, mesurer sa robustesse en int8, puis refaire les 20 vérifications Docker ;
+3. si le quota le permet, l'entraîner une seconde fois avec une autre graine, pour
+   estimer la variation de ses résultats.
+
+---
+
 ## 7 décembre 2026 — `questions` et `bruit5` lancés, verdicts programmés avant les résultats
 
 **Lancement.** Les deux entraînements ont été lancés le 7 décembre sur Kaggle, avec
