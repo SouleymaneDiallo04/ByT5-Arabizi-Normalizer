@@ -19,8 +19,14 @@ Deux etapes, qui ne se melangent pas :
 Processeur uniquement : c'est la que le service tourne, et la quantification
 dynamique de torch n'existe que la.
 
+Le mode --choix applique la regle du 7 decembre 2026 (evaluation/choix_int8.py) :
+fp32, 116 et 129 couches sur le reglage, phrase par phrase, avec le test du signe
+et les sorties coupees. --final accepte alors le nom de la configuration retenue.
+
 Usage, depuis la racine du depot :
     python -m evaluation.quantification
+    python -m evaluation.quantification --choix
+    python -m evaluation.quantification --final 129
     python -m evaluation.quantification --final enc_attention,dec_attention
 """
 
@@ -35,7 +41,8 @@ from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 from donnees.decouper_test import prelever
 from evaluation.evaluate import mesurer, normaliser
 from evaluation.mesures import DEPOT_DONNEES, latence, taille_mo
-from modele.inference import predire
+from evaluation.choix_int8 import CONFIGURATIONS, bilan, choisir
+from modele.inference import decoder
 from modele.quantification import GROUPES, couches, quantifier
 from service.config import MODELE, REVISION
 
@@ -60,8 +67,8 @@ def evaluer(nom, groupes, par_groupe, tok, donnees):
     debut = time.perf_counter()
     # En int8, une phrase a la fois, comme le service : decodee en lot, sa
     # sortie dependrait de ses voisines (modele/inference.py).
-    pred, _ = predire(modele, tok, donnees["transliteration"].astype(str).tolist(), "cpu",
-                      **({"taille_lot": 1} if noms else {}))
+    pred, _, completes = decoder(modele, tok, donnees["transliteration"].astype(str).tolist(),
+                                 "cpu", confiance=False, **({"taille_lot": 1} if noms else {}))
     duree = time.perf_counter() - debut
     m = mesurer(donnees["darija_norm"].map(normaliser), [normaliser(p) for p in pred])
     phrases = donnees["transliteration"].astype(str).tolist()[:PHRASES_LATENCE]
@@ -69,7 +76,7 @@ def evaluer(nom, groupes, par_groupe, tok, donnees):
     return {"configuration": nom, "couches": len(noms), "taille_mo": taille_mo(modele),
             "cer": m["cer"], "wer": m["wer"], "exactitude": m["exactitude"],
             "latence_mediane": lat["mediane"], "latence_p90": lat["p90"],
-            "duree_s": duree}
+            "duree_s": duree, "predictions": pred, "completes": completes}
 
 
 def afficher(ligne, reference):
@@ -85,8 +92,10 @@ def afficher(ligne, reference):
 def main():
     """Mesure les groupes de couches sur le reglage, ou un choix avec --final."""
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--final", help="groupes separes par des virgules, mesures une "
-                                   "fois sur les 678 phrases d'evaluation")
+    p.add_argument("--final", help="configuration (116 ou 129) ou groupes separes par des "
+                                   "virgules, mesures une fois sur les 678 phrases d'evaluation")
+    p.add_argument("--choix", action="store_true",
+                   help="regle du 7 decembre : fp32, 116 et 129 couches sur le reglage")
     a = p.parse_args()
 
     print(f"modele : {MODELE}@{REVISION[:7]} | processeur, "
@@ -103,12 +112,16 @@ def main():
     reglage, evaluation = prelever(test)
 
     if a.final:
-        groupes = a.final.split(",")
+        groupes = list(CONFIGURATIONS.get(a.final, a.final.split(",")))
         inconnus = sorted(set(groupes) - set(GROUPES))
         if inconnus:
             raise SystemExit(f"groupes inconnus : {inconnus} ; connus : {list(GROUPES)}")
-        donnees, plan = evaluation, [("fp32", []), ("+".join(groupes), groupes)]
+        donnees, plan = evaluation, [("fp32", []), (a.final, groupes)]
         print(f"\nmesure finale, {len(evaluation)} phrases d'evaluation")
+    elif a.choix:
+        donnees = reglage
+        plan = [("fp32", [])] + [(nom, list(g)) for nom, g in CONFIGURATIONS.items()]
+        print(f"\nchoix des couches, {len(reglage)} phrases du jeu de reglage")
     else:
         donnees = reglage
         plan = [("fp32", [])] + [(g, [g]) for g in GROUPES]
@@ -123,7 +136,27 @@ def main():
         lignes.append(evaluer(nom, groupes, par_groupe, tok, donnees))
         afficher(lignes[-1], lignes[0])
 
-    if not a.final:
+    if a.final or a.choix:
+        ref = donnees["darija_norm"].tolist()
+        bilans = {l["configuration"]: bilan(ref, lignes[0]["predictions"], l["predictions"],
+                                            lignes[0]["completes"], l["completes"])
+                  for l in lignes[1:]}
+        for nom, b in bilans.items():
+            print(f"{nom} contre fp32 : meilleures / pires {b['mieux']} / {b['pire']}, "
+                  f"p = {b['p_phrases']:.3f} ; exactes gagnees / perdues {b['gagnees']} / "
+                  f"{b['perdues']}, p = {b['p_exactes']:.3f} ; sorties coupees "
+                  f"{b['coupees_fp32']} -> {b['coupees']}")
+        if a.choix:
+            choix, motifs = choisir(bilans)
+            for nom, m in motifs.items():
+                print(f"  {nom} : {'admise' if not m else 'exclue, ' + ' ; '.join(m)}")
+            print(f"\n== configuration retenue : {choix}")
+        phrases = pd.DataFrame([{"configuration": l["configuration"], "id": i,
+                                 "prediction": pr, "complete": c}
+                                for l in lignes for i, pr, c in
+                                zip(donnees["id"], l["predictions"], l["completes"])])
+        phrases.to_csv("quantification_phrases.csv", index=False, encoding="utf-8-sig")
+    else:
         seuil = lignes[0]["cer"] * (1 + TOLERANCE)
         inoffensifs = [l["configuration"] for l in lignes[1:1 + len(GROUPES)]
                        if l["cer"] <= seuil]
@@ -134,8 +167,9 @@ def main():
                                   par_groupe, tok, donnees))
             afficher(lignes[-1], lignes[0])
 
-    sortie = "quantification_final.csv" if a.final else "quantification_reglage.csv"
-    pd.DataFrame(lignes).to_csv(sortie, index=False)
+    sortie = ("quantification_final.csv" if a.final else
+              "quantification_choix.csv" if a.choix else "quantification_reglage.csv")
+    pd.DataFrame(lignes).drop(columns=["predictions", "completes"]).to_csv(sortie, index=False)
     print(f"\nresultats dans {sortie}")
 
 

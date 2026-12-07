@@ -10,6 +10,49 @@ Les plus récentes d'abord.
 
 ---
 
+## 7 décembre 2026 — Règle du choix des couches int8 de `questions`, fixée avant toute mesure
+
+**Copie des poids.** Branche `questions` du dépôt privé, révision
+`2db23bae3449c6d55d086d8a2206f2c536ca2cd0`, copiée depuis la version Kaggle
+379181363. Branche `bruit5`, révision `792972759da220536c809e6398a8bd73647f4f6a`,
+copiée depuis la version 379181715. Pour chacune, la copie est complète, la
+configuration et le tokenizer sont ceux du modèle sans DODa-10K, et l'empreinte
+des poids diffère de celles de tous les autres modèles du dépôt. Les sorties de
+la copie de `questions` restent à comparer à `byt5_questions.csv`.
+
+**Question.** L'entrée du 30 novembre laissait ouvert le choix entre 116 et 129
+couches quantifiées. Elle demandait de le faire sur le modèle à servir, avec les
+trois métriques, le test du signe et le nombre de phrases coupées. Aucune mesure
+int8 de `questions` n'existait au moment d'écrire cette règle.
+
+**Mesure.** `python -m evaluation.quantification --choix`, sur les 172 phrases du
+réglage, sur processeur, avec torch 2.12.1, la version du service. Le fp32, puis
+les 116 et les 129 couches en int8, décodées une phrase à la fois comme dans le
+service. Chaque phrase est comparée au fp32 du même modèle.
+
+**Règle**, appliquée par `evaluation/choix_int8.py`. Une configuration est
+**exclue** si, face au fp32 :
+
+1. ses phrases sont significativement pires (plus de pires que de meilleures,
+   test du signe, p < 0,05) ;
+2. elle perd significativement des phrases exactes ;
+3. elle coupe plus de sorties que le fp32 : une sortie est coupée quand le
+   modèle atteint la longueur maximale sans terminer la séquence.
+
+Parmi les configurations admises, **129 est préférée** : le cahier des charges
+demande un modèle quantifié et rapide, et elle quantifie le plus. Si les deux
+sont exclues, aucune n'est servie sans nouvelle décision. Le CER, le WER, la SA
+et la latence sont donnés, sans servir à choisir : sur 172 phrases, quelques
+sorties coupées suffisent à les déplacer (entrée du 30 novembre).
+
+**Mesure finale.** La configuration retenue est mesurée **une seule fois** sur les
+678 phrases d'évaluation, avec le fp32, de la même façon. Si elle y dégrade
+significativement les phrases, ce résultat est signalé, et aucune autre
+configuration n'est choisie sur l'évaluation. La décision de servir revient
+alors à Souleymane.
+
+---
+
 ## 7 décembre 2026 — `questions` sera servi, sans règles de sortie
 
 **Décision de Souleymane**, prise après la comparaison ci-dessous. `questions`

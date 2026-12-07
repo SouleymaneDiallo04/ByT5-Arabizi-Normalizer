@@ -132,6 +132,7 @@ entraîner, mesurer.
 │   ├── erreurs.py                  # ventilation des erreurs par catégorie
 │   ├── mesures.py                  # décodage, confiance, quantification, latence
 │   ├── quantification.py           # choix des couches à quantifier
+│   ├── choix_int8.py               # règle du choix entre 116 et 129 couches int8
 │   ├── comparer_modeles.py         # comparaison aux modèles publics
 │   ├── predire_test.py             # prédictions d'un checkpoint précis
 │   ├── questions.py                # un gain vient-il de ؟ justes retirés ?
