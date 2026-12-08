@@ -46,9 +46,12 @@ Le projet change l'alphabet ; il ne traduit pas le darija et n'identifie pas le 
 | Système | CER ↓ | WER ↓ | Exactitude de phrase ↑ |
 |---|---:|---:|---:|
 | Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
-| **ByT5, mélange 3** (pleine précision) | **0,1033** | **38,9 %** | **32,2 %** |
+| ByT5, mélange 3, **servi** | 0,1033 | 38,9 % | 32,2 % |
+| **ByT5, sans DODa-10K, candidat pas encore servi** | **0,0923** | **34,6 %** | **34,1 %** |
 
-Le service sert ce modèle **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
+Les modèles sont mesurés en pleine précision. Les écarts entre le candidat et le mélange 3 sont établis pour les trois métriques sur ces phrases. L'ampleur du gain d'exactitude reste incertaine : changer la seule graine d'un entraînement peut la déplacer de 1,5 point. Le candidat doit encore être calibré et sa version 8 bits vérifiée. Il faudra aussi corriger un recul : il efface plus souvent un « ? » tapé que le modèle servi (voir l'[article](docs/article.md)).
+
+Le service sert le mélange 3 **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
 
 ## Architecture
 

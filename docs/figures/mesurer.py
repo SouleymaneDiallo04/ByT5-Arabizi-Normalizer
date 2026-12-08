@@ -31,6 +31,9 @@ SYSTEMES = [
     ("melange1", "ByT5, mélange 1", "byt5_melange.csv"),
     ("melange2", "ByT5, mélange 2", "byt5_melange2.csv"),
     ("melange3", "ByT5, mélange 3 (servi)", "byt5_melange3.csv"),
+    # Retenu le 1er decembre 2026, pas encore servi (journal de la branche robustesse).
+    ("candidat", "ByT5, sans DODa-10K (candidat)",
+     "mesures_locales/byt5_sans_doda10k.csv"),
 ]
 LONGUEURS = [("1 mot", 1, 1), ("2 ou 3", 2, 3), ("4 ou 5", 4, 5), ("6 à 8", 6, 8),
              ("9 et plus", 9, 10**6)]
@@ -104,6 +107,7 @@ def main():
         "ecarts": {
             "melange3 - baseline": ecart(c["baseline"], c["melange3"]),
             "melange3 - reference": ecart(c["reference"], c["melange3"]),
+            "candidat - melange3": ecart(c["melange3"], c["candidat"]),
         },
         "longueurs": [{"nom": nom, "phrases": int(m.sum()),
                        **{k: mesurer(c[k][m])["sa"] for k in ("baseline", "melange3")}}

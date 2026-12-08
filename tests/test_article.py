@@ -59,8 +59,9 @@ def test_le_tableau_des_resultats_reprend_les_mesures(systeme):
     assert f"| {nom} | {ligne} |".replace(INSECABLE, " ") in lire("article.md")
 
 
-@pytest.mark.parametrize("cle, nom", [("melange3 - baseline", "la baseline"),
-                                      ("melange3 - reference", "ByT5, corpus seul")])
+@pytest.mark.parametrize("cle, nom", [("melange3 - baseline", "Mélange 3 − baseline"),
+                                      ("melange3 - reference", "Mélange 3 − corpus seul"),
+                                      ("candidat - melange3", "Candidat − mélange 3")])
 def test_le_tableau_des_ecarts_reprend_les_mesures(cle, nom):
     e = MESURES["ecarts"][cle]
     ligne = f"| {nom} | {ecart_cer(e['cer'])} | {points(e['wer'])} | {points(e['sa'])} |"
@@ -76,7 +77,10 @@ def test_les_conclusions_de_l_article_suivent_les_intervalles():
                       for c in ("melange3 - baseline", "melange3 - reference"))
     assert [etabli(baseline[m]) for m in ("cer", "wer", "sa")] == [True] * 3
     assert [etabli(seul[m]) for m in ("cer", "wer", "sa")] == [False, False, True]
+    candidat = MESURES["ecarts"]["candidat - melange3"]
+    assert [etabli(candidat[m]) for m in ("cer", "wer", "sa")] == [True] * 3
     article = lire("article.md")
+    assert "trois écarts\nsont établis.** Il réduit" in article
     assert "Face à la baseline, les trois écarts sont établis." in article
     assert "seul le gain de SA est établi." in article
 
@@ -85,8 +89,10 @@ def test_les_chiffres_repetes_dans_le_texte_suivent_les_mesures():
     article = lire("article.md")
     s = {x["cle"]: x for x in MESURES["systemes"]}
     baisse = 1 - s["melange3"]["cer"]["valeur"] / s["baseline"]["cer"]["valeur"]
+    gain = 1 - s["candidat"]["cer"]["valeur"] / s["baseline"]["cer"]["valeur"]
     attendus = {
         f"réduit le CER\nde {100 * baisse:.0f} %",
+        f"réduit le CER de la baseline de {100 * gain:.0f} %",
         tracer.pourcent(MESURES["mots isoles"]["sa"]["valeur"]),
         tracer.pourcent(MESURES["phrases entieres"]["sa"]["valeur"]),
         tracer.pourcent(MESURES["longueurs"][0]["melange3"]["valeur"]),
@@ -97,12 +103,15 @@ def test_les_chiffres_repetes_dans_le_texte_suivent_les_mesures():
     absents = {a for a in attendus
                if " ".join(a.replace(INSECABLE, " ").split()) not in " ".join(article.split())}
     assert absents == set()
-    for page in ("article.md", "index.md"):
+    for page in ("article.md", "index.md", "../README.md"):
         texte = lire(page)
-        for m in (tracer.cer(s["melange3"]["cer"]["valeur"]),
-                  tracer.pourcent(s["melange3"]["wer"]["valeur"]).replace(INSECABLE, " "),
-                  tracer.pourcent(s["melange3"]["sa"]["valeur"]).replace(INSECABLE, " ")):
-            assert m in texte, (page, m)
+        for cle in ("melange3", "candidat"):
+            for m in (tracer.cer(s[cle]["cer"]["valeur"]),
+                      tracer.pourcent(s[cle]["wer"]["valeur"]).replace(INSECABLE, " "),
+                      tracer.pourcent(s[cle]["sa"]["valeur"]).replace(INSECABLE, " ")):
+                assert m in texte, (page, cle, m)
+        # Le candidat n'est pas servi : chaque page doit le dire.
+        assert "pas encore servi" in texte, page
 
 
 def test_chaque_citation_a_sa_reference_et_inversement():
