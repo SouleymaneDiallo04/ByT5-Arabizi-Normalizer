@@ -84,6 +84,7 @@ getting-started/quickstart
 project/overview
 project/architecture
 service/api
+service/client
 project/validation-humaine
 ```
 
