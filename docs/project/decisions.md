@@ -10,6 +10,54 @@ Les plus récentes d'abord.
 
 ---
 
+## 13 décembre 2026 — Mesure finale de `questions` en int8 (129 couches), calibration et robustesse
+
+**Mesure faite une seule fois**, comme le prévoyait la règle. Version `0b89415`,
+sur Kaggle, sans GPU, avec 2 fils de calcul, torch 2.12.1+cpu et transformers
+5.20.2. En int8, les phrases sont décodées une à une, comme dans le service. Le
+fp32 de cette mesure redonne à l'identique les 678 phrases de `byt5_questions.csv`.
+
+| évaluation, 678 phrases | fp32 | int8, 129 couches |
+|---|---:|---:|
+| CER | 0,0915 | 0,0935 |
+| WER | 34,3 % | 34,9 % |
+| SA | 33,6 % | 34,2 % |
+| taille | 1 199 Mo | 302 Mo |
+| latence médiane, 2 fils | 0,989 s | 0,521 s |
+| latence, 90ᵉ percentile | 1,759 s | 1,012 s |
+| sorties coupées | 0 | 0 |
+
+| int8 − fp32, bootstrap apparié | avec les `؟` | sans les `؟` |
+|---|---:|---:|
+| CER | +0,0020 [−0,0007 ; +0,0048] | **+0,0031 [+0,0004 ; +0,0057]** |
+| WER | +0,6 [−0,4 ; +1,6] | +0,9 [+0,0 ; +1,9] |
+| SA | +0,6 [−1,0 ; +2,2] | +0,4 [−1,2 ; +2,1] |
+
+Phrases meilleures / pires que le fp32 : 83 / 84 (p = 1). Phrases exactes gagnées
+/ perdues : 17 / 13 (p = 0,59).
+
+**Verdict de la règle.** L'int8 ne dégrade pas significativement les phrases.
+**La configuration à 129 couches est servie.** Sans les `؟`, son CER est toutefois
+un peu plus haut, et l'écart est établi : environ 3 %, soit 0,003. Les autres
+écarts ne sont pas établis. Le prix de la quantification est donc faible, mais
+il n'est pas nul.
+
+**Calibration.** `service/calibration.json` est remplacée par celle de
+`questions` en int8 (`2db23ba:int8`). Elle porte sur 2 000 phrases du jeu de
+développement (données `0d174f5`), avec un décodage phrase par phrase. Les
+confiances vont de 0,8597 à 0,9979, sans aucune sortie incomplète. Corrélation
+de Spearman entre confiance et justesse : +0,289. Le décile le moins sûr donne
+un CER de 0,098 et 24,5 % de phrases exactes ; le plus sûr, 0,015 et 73,5 %.
+**La confiance ordonne bien la relecture, mais ne garantit pas une sortie
+juste.**
+
+**Robustesse en int8.** Les bruits les plus nocifs sont les mêmes qu'en fp32 :
+fautes de frappe, lettres allongées, voyelles omises et mots collés. Sur les
+286 entrées d'évaluation avec un « ? » tapé, **aucun `؟` n'est perdu**, en int8
+comme en fp32. Le mélange 3, servi jusqu'ici en int8, en perdait 7 (p = 0,016).
+
+---
+
 ## 13 décembre 2026 — `questions` sera servi avec ses 129 couches en int8
 
 **Mesure.** `python -m evaluation.quantification --choix`, version `a9b0ced`, sur
