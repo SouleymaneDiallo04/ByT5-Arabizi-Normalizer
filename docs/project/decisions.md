@@ -29,6 +29,12 @@ servi à choisir, et il n'est pas significatif. Les latences ont été mesurées
 la même machine, à la suite : elles se comparent entre elles, pas à celles d'une
 autre machine.
 
+**Copie des poids vérifiée.** Relue sur processeur par `evaluation.predire_test`,
+la copie Hugging Face de `questions` (`2db23ba`) redonne ses 850 prédictions avec
+**0 différence** par rapport à `byt5_questions.csv`, écrit sur GPU à la fin de
+l'entraînement. Le fp32 de cette mesure redonne aussi, à l'identique, les
+172 phrases du réglage.
+
 **Ce qui change.** `GROUPES_SERVIS` passe aux 129 couches, et `service/config.py`
 pointe vers la révision de `questions`. Le fichier de calibration est encore
 celui du mélange 3 : **le service refuse de démarrer jusqu'à la nouvelle
