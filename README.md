@@ -244,10 +244,11 @@ Toutes ont une valeur par défaut, sauf `HF_TOKEN` et `DATABASE_URL`. `docker co
 | `REGISTRE_MOT_DE_PASSE` | `registre` | mot de passe de PostgreSQL, lu par `compose.yaml` à la création de la base. À changer avant le premier démarrage, hors simple essai local, et sans caractère spécial : il est placé dans une adresse |
 | `DATABASE_URL` | aucune | adresse du registre. Obligatoire pour l'interface et l'export. **Sans elle, le service répond mais n'enregistre rien : les prédictions échappent à la validation humaine** |
 | `MODELE` | `sawti-nlp/byt5-arabizi-normalizer` | dépôt Hugging Face ou dossier du modèle |
-| `MODELE_REVISION` | révision du mélange 3 | révision exacte du modèle. La changer demande une nouvelle calibration et, avec Docker, une image qui contient cette révision |
+| `MODELE_REVISION` | révision de `questions` | révision exacte du modèle. La changer demande une nouvelle calibration et, avec Docker, une image qui contient cette révision |
 | `QUANTIFIE` | `1` | `0` sert la pleine précision ; demande aussi une nouvelle calibration |
 | `CALIBRATION` | `service/calibration.json` | fichier de calibration. Le service refuse de démarrer s'il ne correspond pas au modèle |
 | `MAX_LOT` | `64` | nombre maximal de phrases par lot |
+| `API_URL` | `http://127.0.0.1:8000` | adresse du service, pour l'application web. `docker compose` la fixe à `http://api:8000` |
 
 **Données et entraînement**
 
@@ -425,7 +426,8 @@ python -m pytest
 Toute prédiction passe par une validation humaine, qui alimente un registre
 d'erreurs réutilisable pour le réentraînement. La conception est décrite dans
 `docs/project/validation-humaine.md`. Trois conteneurs : le service, une base
-Postgres et l'interface de validation.
+Postgres et l'application web, qui sert à essayer le modèle et à valider ses
+prédictions.
 
 ```bash
 export HF_TOKEN=hf_...                     # pour construire l'image du service
@@ -435,8 +437,14 @@ docker compose up --build -d
 | Adresse | Rôle |
 |---|---|
 | <http://localhost:8000/docs> | le service ; chaque réponse porte l'`id` de la prédiction enregistrée |
-| <http://localhost:8001> | les prédictions à valider, les moins sûres d'abord |
+| <http://localhost:8001> | **l'application** : essayer une phrase ; sa transcription, sa confiance et un lien pour la valider |
+| <http://localhost:8001/a-valider> | les prédictions à valider, les moins sûres d'abord |
 | <http://localhost:8001/historique> | les décisions prises, chacune réouvrable |
+| <http://localhost:8001/tableau-de-bord> | le registre en chiffres et le modèle servi |
+
+L'application n'embarque pas le modèle : elle envoie chaque phrase au service,
+qui l'enregistre dans le registre avant de répondre. Ses polices sont servies
+localement, et elle fonctionne sans Internet.
 
 Exporter les corrections pour l'entraînement (`--avec-confirmations` ajoute les
 sorties confirmées). Les phrases du jeu de test sont retirées de l'export :

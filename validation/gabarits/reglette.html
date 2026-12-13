@@ -1,0 +1,12 @@
+{# Réglette de confiance. La confiance est un rang : la part des phrases du jeu
+   de développement dont la sortie était moins sûre. Attend la variable c. #}
+{% set pct = (c * 100)|round|int %}
+<div class="reglette">
+  <div class="reglette-piste" role="img" aria-label="Confiance : plus sûre que {{ pct }} % des phrases de référence">
+    <span class="reglette-repere" style="left: {{ pct }}%"></span>
+  </div>
+  <div class="reglette-texte">
+    <span>Plus sûre que <strong>{{ pct }} %</strong> des phrases du jeu de développement</span>
+    {% if c < 0.2 %}<span class="priorite">À relire en priorité</span>{% endif %}
+  </div>
+</div>

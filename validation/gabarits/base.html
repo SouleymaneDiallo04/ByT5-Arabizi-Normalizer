@@ -3,30 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titre %}Validation{% endblock %} · ByT5 Arabizi</title>
-<style>
-  :root { --encre: #1d2330; --doux: #5d6675; --trait: #d9dde3;
-          --fond: #f7f8fa; --carte: #ffffff; --accent: #1f5fbf; --alerte: #b3261e; }
-  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--encre);
-         background: var(--fond); }
-  header, main { max-width: 960px; margin: 0 auto; padding: 16px; }
-  nav a { margin-right: 16px; color: var(--accent); }
-  table { width: 100%; border-collapse: collapse; background: var(--carte); }
-  th, td { padding: 8px; border-bottom: 1px solid var(--trait); text-align: left;
-           vertical-align: top; }
-  .ar { direction: rtl; text-align: right; font-size: 1.15em; }
-  textarea.ar { width: 100%; min-height: 5em; box-sizing: border-box;
-                font: inherit; font-size: 1.3em; }
-  .erreur { color: var(--alerte); border: 1px solid var(--alerte); padding: 8px;
-            background: var(--carte); }
-  .actions button, .lettres button { margin: 4px 8px 4px 0; padding: 8px 14px; }
-  .doux { color: var(--doux); }
-</style>
+<title>{% block titre %}Normaliseur{% endblock %} · Normaliseur d'arabizi</title>
+<link rel="stylesheet" href="/statique/app.css">
 </head>
 <body>
-<header><nav>
-  <a href="/">À valider</a><a href="/suivante">Valider la suivante</a><a href="/historique">Historique</a>
-</nav></header>
+<header class="barre">
+  <div class="barre-interieur">
+    <a class="marque" href="/">
+      <span class="marque-tuile" aria-hidden="true">ع</span>
+      <span class="marque-nom">Normaliseur d'arabizi<small>ByT5 · darija</small></span>
+    </a>
+    <nav class="onglets" aria-label="Navigation principale">
+      <a href="/" {% if actif == "essayer" %}aria-current="page"{% endif %}>Essayer</a>
+      <a href="/a-valider" {% if actif == "valider" %}aria-current="page"{% endif %}>À valider <span class="compteur">{{ en_attente }}</span></a>
+      <a href="/historique" {% if actif == "historique" %}aria-current="page"{% endif %}>Historique</a>
+      <a href="/tableau-de-bord" {% if actif == "tableau" %}aria-current="page"{% endif %}>Tableau de bord</a>
+    </nav>
+    {% if service %}
+    <div class="etat" title="Modèle {{ service.modele }}, révision {{ service.revision }}">
+      <span class="point" aria-hidden="true"></span>
+      Modèle <span class="mono">{{ service.revision[:7] }} · {{ service.variante }}</span>
+    </div>
+    {% else %}
+    <div class="etat hs" role="status"><span class="point" aria-hidden="true"></span>Service du modèle injoignable</div>
+    {% endif %}
+  </div>
+</header>
 <main>{% block contenu %}{% endblock %}</main>
+{% block script %}{% endblock %}
 </body>
 </html>

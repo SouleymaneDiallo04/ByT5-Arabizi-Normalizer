@@ -1,25 +1,32 @@
 {% extends "base.html" %}
 {% block titre %}À valider{% endblock %}
 {% block contenu %}
-<h1>{{ total }} prédiction{{ "s" if total > 1 }} à valider</h1>
-<p class="doux">Les moins sûres d'abord. La confiance est un rang : à 0,10, neuf
-phrases sur dix du jeu de développement étaient plus sûres.</p>
+<div class="titre">
+  <div>
+    <h1>{{ total }} prédiction{{ "s" if total > 1 }} à valider</h1>
+    <p class="chapeau">Les moins sûres d'abord. La confiance est un rang : à 0,10, neuf
+    phrases sur dix du jeu de développement étaient plus sûres.</p>
+  </div>
+  {% if lignes %}<a class="bouton principal" href="/suivante">Valider la suivante</a>{% endif %}
+</div>
 {% if lignes %}
-<table>
-<thead><tr><th>Confiance</th><th>Arabizi</th><th>Sortie du modèle</th><th></th></tr></thead>
+<div class="carte enveloppe">
+<table class="tableau">
+<thead><tr><th>Confiance</th><th>Arabizi</th><th style="text-align:right">Sortie du modèle</th><th></th></tr></thead>
 <tbody>
 {% for l in lignes %}
 <tr class="prediction">
-  <td>{{ "%.2f"|format(l.confiance) }}</td>
+  <td><span class="mini{{ ' bas' if l.confiance < 0.2 }}"><span class="mini-piste"><span style="width: {{ (l.confiance * 100)|round|int }}%"></span></span>{{ "%.2f"|format(l.confiance) }}</span></td>
   <td>{{ l.entree }}</td>
   <td class="ar" dir="rtl" lang="ar">{{ l.sortie }}</td>
-  <td><a href="/prediction/{{ l.id }}">Ouvrir</a></td>
+  <td style="text-align:right"><a class="bouton second" href="/prediction/{{ l.id }}">Valider</a></td>
 </tr>
 {% endfor %}
 </tbody>
 </table>
+</div>
 {% include "pages.html" %}
 {% else %}
-<p>Rien à valider.</p>
+<div class="carte vide"><div><span class="ar" lang="ar">✓</span>Rien à valider : toutes les prédictions ont été revues.</div></div>
 {% endif %}
 {% endblock %}

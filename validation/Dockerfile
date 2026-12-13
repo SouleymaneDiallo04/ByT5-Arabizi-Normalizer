@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# Image de l'interface de validation : ni torch ni modele. Construite par
+# Image de l'application web : essayer et valider. Ni torch ni modele : elle
+# appelle le service. Construite par
 # docker compose, depuis la racine du depot (compose.yaml).
 
 FROM python:3.13-slim
@@ -17,8 +18,9 @@ RUN useradd --create-home validation
 
 COPY donnees/__init__.py donnees/normalisation.py donnees/
 COPY registre/ registre/
-COPY validation/__init__.py validation/app.py validation/
+COPY validation/__init__.py validation/app.py validation/modele.py validation/
 COPY validation/gabarits/ validation/gabarits/
+COPY validation/statique/ validation/statique/
 
 USER validation
 EXPOSE 8001

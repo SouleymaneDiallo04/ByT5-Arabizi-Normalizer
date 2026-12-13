@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titre %}Essayer{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <div>
+    <h1>Essayer le normaliseur</h1>
+    <p class="chapeau">Écrivez une phrase de darija en arabizi : le modèle la transcrit en
+    écriture arabe. Chaque essai est enregistré et attend une validation humaine.</p>
+  </div>
+</div>
+{% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+<div class="grille">
+  <form class="carte" method="post" action="/essayer">
+    <p class="etiquette lu">Arabizi</p>
+    <div class="champ">
+      <label for="texte" class="sr">Phrase en arabizi</label>
+      <textarea id="texte" name="texte" class="saisie" lang="fr" spellcheck="false" autocomplete="off" required>{{ texte }}</textarea>
+      <div class="aide"><span>Une phrase de 191 octets au plus</span><span id="octets" class="mono"></span></div>
+    </div>
+    <div class="rangee">
+      <button class="bouton principal" type="submit">Transcrire</button>
+      <span class="doux" style="font-size:13px">ou Ctrl + Entrée</span>
+    </div>
+    <p class="etiquette lu" style="margin-top:24px">Exemples</p>
+    <div class="exemples">
+      {% for e in exemples %}<button type="button" class="exemple" data-texte="{{ e }}">{{ e }}</button>{% endfor %}
+    </div>
+  </form>
+
+  <section class="carte" aria-live="polite">
+    <p class="etiquette ecrit">Écriture arabe</p>
+    {% if resultat %}
+      <p class="lu-arabizi">{{ resultat.entree|chiffres }}</p>
+      <p class="sortie ar" lang="ar" dir="rtl" id="sortie">{{ resultat.sortie }}</p>
+      {% set c = resultat.confiance %}{% include "reglette.html" %}
+      <div class="meta">
+        {% if resultat.statut %}<span class="pastille {{ resultat.statut }}">{{ LIBELLES[resultat.statut] }}</span>{% endif %}
+        {% if not resultat.complete %}<span class="pastille tronquee">sortie tronquée</span>{% endif %}
+        {% if resultat.id %}<span class="doux">Prédiction <span class="mono">n° {{ resultat.id }}</span></span>{% endif %}
+      </div>
+      <div class="rangee">
+        {% if resultat.id %}<a class="bouton second" href="/prediction/{{ resultat.id }}">Valider cette prédiction</a>{% endif %}
+        <button type="button" class="bouton discret" id="copier">Copier la transcription</button>
+      </div>
+      {% if not resultat.id %}<p class="note" style="margin-top:16px">Service sans registre : cette prédiction n'est pas soumise à la validation humaine.</p>{% endif %}
+      {% if resultat.entree is avec_chiffres %}
+      <p class="doux" style="font-size:13px;margin:20px 0 0"><mark class="chiffre" aria-hidden="true">3</mark> Chiffre qui peut noter une lettre : le modèle choisit sa lecture d'après le contexte.</p>
+      {% endif %}
+    {% else %}
+      <div class="vide"><div><span class="ar" lang="ar">ع</span>La transcription s'affichera ici.</div></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+  const zone = document.getElementById("texte");
+  const octets = document.getElementById("octets");
+  const compter = () => {
+    const n = new TextEncoder().encode(zone.value.trim()).length;
+    octets.textContent = n ? n + " / 191 octets" : "";
+    octets.style.color = n > 191 ? "var(--alerte)" : "";
+  };
+  zone.addEventListener("input", compter); compter();
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) zone.form.requestSubmit(); });
+  document.querySelectorAll(".exemple").forEach(b => b.addEventListener("click", () => {
+    zone.value = b.dataset.texte; compter(); zone.focus();
+  }));
+  const copier = document.getElementById("copier");
+  if (copier) copier.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.getElementById("sortie").textContent);
+    copier.textContent = "Transcription copiée";
+  });
+  if (!zone.value) zone.focus();
+</script>
+{% endblock %}

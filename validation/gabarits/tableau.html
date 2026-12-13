@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="titre">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="chapeau">Le registre de validation en chiffres, et le modèle que sert le
+    service. Les phrases corrigées alimentent le réentraînement.</p>
+  </div>
+</div>
+<div class="mesures">
+  {% for cle, nom in [("total", "prédictions enregistrées"), ("a_valider", "à valider"),
+                      ("confirmee", "confirmées"), ("corrigee", "corrigées"), ("ecartee", "écartées")] %}
+  <div class="carte mesure"><div class="valeur" data-mesure="{{ cle }}">{{ bilan[cle] }}</div><div class="nom">{{ nom }}</div></div>
+  {% endfor %}
+</div>
+<div class="grille">
+  <section class="carte">
+    <p class="etiquette lu">Avancement de la validation</p>
+    {% set t = bilan.total or 1 %}
+    <div class="barre-avancement" role="img" aria-label="Répartition des prédictions par statut">
+      <span style="width: {{ 100 * bilan.confirmee / t }}%; background: var(--ecrit)"></span>
+      <span style="width: {{ 100 * bilan.corrigee / t }}%; background: var(--cle)"></span>
+      <span style="width: {{ 100 * bilan.ecartee / t }}%; background: var(--alerte)"></span>
+    </div>
+    <div class="legende">
+      <span><i style="background: var(--ecrit)"></i>confirmées</span>
+      <span><i style="background: var(--cle)"></i>corrigées</span>
+      <span><i style="background: var(--alerte)"></i>écartées</span>
+      <span><i style="background: var(--trait)"></i>à valider</span>
+    </div>
+    {% set revues = bilan.confirmee + bilan.corrigee %}
+    <p style="margin:20px 0 0">{% if revues %}Parmi les phrases revues et gardées,
+      <strong>{{ (100 * bilan.corrigee / revues)|round|int }} %</strong> ont dû être corrigées.
+      {% else %}Aucune phrase n'a encore été revue.{% endif %}
+      <span class="doux">{{ bilan.decisions }} décision{{ "s" if bilan.decisions > 1 }} au total.</span></p>
+    <p class="etiquette lu" style="margin-top:24px">Exporter pour le réentraînement</p>
+    <p class="doux" style="margin:0">Les phrases du jeu de test sont retirées de l'export.</p>
+    <pre class="commande">python -m registre.exporter registre.csv --test test_real.csv</pre>
+  </section>
+  <section class="carte">
+    <p class="etiquette ecrit">Modèle servi</p>
+    {% if service %}
+    <dl class="fiche">
+      <dt>Modèle</dt><dd class="mono">{{ service.modele }}</dd>
+      <dt>Révision</dt><dd class="mono">{{ service.revision }}</dd>
+      <dt>Variante</dt><dd>{{ service.variante }} sur {{ service.appareil }}</dd>
+      <dt>Calibration</dt><dd>{{ service.phrases_calibration }} phrases du jeu de développement</dd>
+      <dt>Registre</dt><dd>{{ "actif : chaque prédiction attend une validation" if service.registre else "inactif" }}</dd>
+    </dl>
+    {% else %}
+    <p class="erreur" role="alert">{{ service_erreur }}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
