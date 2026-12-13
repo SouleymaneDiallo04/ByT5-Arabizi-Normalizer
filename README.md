@@ -149,7 +149,6 @@ entraîner, mesurer.
 │   ├── normaliseur.py              # le modèle, chargé une fois
 │   ├── calibration.py              # rang calibré de la confiance (PO-05)
 │   ├── calibrer.py                 # calcule service/calibration.json
-│   ├── client.py                   # client de l'API, pour la chaîne d'ingestion de Sawti
 │   └── config.py                   # modèle, révision, limites
 ├── registre/                       # base des prédictions et des décisions
 │   ├── schema.py                   # tables et vue registre_erreurs
@@ -471,7 +470,7 @@ python -m sphinx -b html docs docs/_build/html
 - **Un jeu de test limité.** Le CER, le WER et l'exactitude viennent de 678 phrases d'un seul jeu public, dont 40 mêlent darija et français.
 - **Lots et int8.** En int8, la sortie d'une phrase peut dépendre des autres phrases de son lot : pour une même phrase, `/normaliser` et `/normaliser/lot` peuvent répondre différemment.
 - **Modèle privé.** Les licences de certaines données d'entraînement, dont NileChat, ne permettent pas encore de décider s'il peut être publié.
-- **Usage local.** L'interface de validation n'a pas d'authentification. Le client d'intégration à Sawti (`service/client.py`) est testé avec l'API, mais il n'a pas été essayé dans Sawti, dont le code n'était pas disponible ([intégration](docs/service/integration-sawti.md)).
+- **Usage local.** L'interface de validation n'a pas d'authentification, et l'intégration à la plateforme Sawti reste à faire.
 
 ## Feuille de route
 
@@ -488,8 +487,7 @@ python -m sphinx -b html docs docs/_build/html
 
 - [ ] Améliorer le modèle : robustesse, cohérence des données et des écritures
 - [ ] Rendre les sorties int8 indépendantes du lot, puis recalibrer la confiance
-- [x] Client d'intégration, testé avec l'API et le registre
-- [ ] Essai de bout en bout dans Sawti, avec son équipe
+- [ ] Intégrer le service à la plateforme Sawti
 
 **Pistes non réalisées**
 
