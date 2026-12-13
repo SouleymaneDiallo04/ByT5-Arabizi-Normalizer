@@ -84,6 +84,7 @@ getting-started/quickstart
 project/overview
 project/architecture
 service/api
+service/integration-sawti
 project/validation-humaine
 ```
 
