@@ -10,6 +10,40 @@ Les plus récentes d'abord.
 
 ---
 
+## 13 décembre 2026 — Second entraînement de `questions`, avec une autre graine : règle fixée avant le lancement
+
+**But.** Un entraînement unique peut déplacer la SA de 1,5 point (entrée du
+1er décembre). Ce second entraînement de `questions` estime cette variation pour
+le modèle qui sera servi, et vérifie que la correction des « ? » tapés se
+reproduit. Souleymane l'a demandé le 13 décembre.
+
+**Entraînement.** Même cellule et même code (`e6e9dba`) que `questions`, avec
+`GRAINE=142` : le script affiche la graine 143. Les données, le départ depuis le
+mélange 3 et les 7 500 pas ne changent pas. Nom : `questions_g142`. Aucun de ses
+résultats n'était connu au moment d'écrire cette entrée.
+
+**Ce qu'il décide**, sur l'évaluation, avec `evaluation.verdict_entrainements
+questions`, contre le modèle sans DODa-10K. Les deux modèles n'ont pas la même
+graine.
+
+- Si les quatre conditions sont remplies, **la correction est reproduite** avec
+  une autre graine.
+- Si la condition 1 échoue (« ? » tapés), la correction n'est pas reproduite.
+  Ce résultat est signalé, et la décision de servir `questions` revient à
+  Souleymane.
+- Si une autre condition échoue, le résultat est signalé avec sa raison.
+
+**Ce qu'il ne décide pas.** Le modèle servi reste `questions`, avec la graine 43.
+Choisir entre deux graines d'après l'évaluation reviendrait à sélectionner sur le
+test : ce choix n'est pas prévu. Les écarts entre `questions_g142` et `questions`
+sont donnés, avec et sans les `؟`, comme mesure de la variation.
+
+Si le checkpoint gardé n'est pas celui du pas 7 500, la comparaison qui décide se
+fait au pas 7 500, et celle des modèles gardés sert de contrôle, comme pour les
+entraînements précédents.
+
+---
+
 ## 7 décembre 2026 — Règle du choix des couches int8 de `questions`, fixée avant toute mesure
 
 **Copie des poids.** Branche `questions` du dépôt privé, révision
