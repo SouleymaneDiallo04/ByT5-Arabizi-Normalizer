@@ -24,11 +24,11 @@ GROUPES = {
     "tete": r"^lm_head$",
 }
 
-# Le choix servi : tout sauf la tete, qui double le CER a elle seule, et la
-# sortie des feed-forward de l'encodeur, defaut connu de la famille T5. Soit
-# 116 couches sur 129, pour un CER de 0,1042 contre 0,1033 en fp32.
-GROUPES_SERVIS = ("enc_attention", "enc_ffn_entree", "dec_attention",
-                  "dec_ffn_entree", "dec_ffn_sortie")
+# Le choix servi : les 129 couches lineaires, decodees une phrase a la fois.
+# Regle du 7 decembre 2026 (evaluation/choix_int8.py), appliquee a questions sur
+# le reglage : ni les 116 ni les 129 couches ne degradent significativement le
+# fp32, et 129 est preferee. Elle pese 302 Mo contre 493 Mo pour 116 couches.
+GROUPES_SERVIS = tuple(GROUPES)
 
 
 def couches(modele):

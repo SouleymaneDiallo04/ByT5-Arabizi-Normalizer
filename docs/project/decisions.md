@@ -10,6 +10,36 @@ Les plus récentes d'abord.
 
 ---
 
+## 13 décembre 2026 — `questions` sera servi avec ses 129 couches en int8
+
+**Mesure.** `python -m evaluation.quantification --choix`, version `a9b0ced`, sur
+Kaggle, sans GPU, avec 2 fils de calcul, torch 2.12.1+cpu et transformers 5.20.2.
+Ce sont les versions du service. Sur les 172 phrases du réglage, `questions`
+(`2db23ba`) donne :
+
+| configuration | couches | taille | CER | WER | SA | latence médiane | face au fp32 : meilleures / pires | exactes gagnées / perdues | sorties coupées |
+|---|---:|---:|---:|---:|---:|---:|---|---|---:|
+| fp32 | 0 | 1 199 Mo | 0,0945 | 32,5 % | 30,8 % | 0,951 s | | | 0 |
+| int8 | 116 | 493 Mo | 0,0947 | 32,7 % | 30,2 % | 0,543 s | 4 / 6 (p = 0,75) | 0 / 1 (p = 1) | 0 |
+| int8 | 129 | 302 Mo | 0,0912 | 32,2 % | 32,0 % | 0,525 s | 27 / 20 (p = 0,38) | 5 / 3 (p = 0,73) | 0 |
+
+**Verdict de la règle.** Les deux configurations sont admises, et **129 est
+retenue**, comme la règle le prévoyait. Son CER plus bas sur le réglage n'a pas
+servi à choisir, et il n'est pas significatif. Les latences ont été mesurées sur
+la même machine, à la suite : elles se comparent entre elles, pas à celles d'une
+autre machine.
+
+**Ce qui change.** `GROUPES_SERVIS` passe aux 129 couches, et `service/config.py`
+pointe vers la révision de `questions`. Le fichier de calibration est encore
+celui du mélange 3 : **le service refuse de démarrer jusqu'à la nouvelle
+calibration**, et c'est voulu.
+
+**Prochaine mesure, une seule fois** : les 129 couches contre le fp32 sur les 678
+phrases d'évaluation, la calibration avec un décodage phrase par phrase, et la
+robustesse en int8.
+
+---
+
 ## 13 décembre 2026 — Second entraînement de `questions`, avec une autre graine : règle fixée avant le lancement
 
 **But.** Un entraînement unique peut déplacer la SA de 1,5 point (entrée du
