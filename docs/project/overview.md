@@ -21,19 +21,19 @@ prédiction doit être validée par une personne.
 | Élément | État |
 |---|---|
 | Corpus | 186 861 paires d'entraînement issues de cinq jeux de données, et un jeu de développement séparé |
-| Modèle servi | ByT5-small, mélange 3, quantifié en entier 8 bits |
+| Modèle servi | ByT5-small, `questions`, quantifié en entier 8 bits (129 couches) |
 | Évaluation | baseline et cinq modèles publics, mesurés sur les mêmes 678 phrases |
 | Service | API REST documentée et conteneurisée, avec une confiance de 0 à 1 |
-| Validation humaine | base dédiée, interface, registre d'erreurs et export pour le réentraînement |
+| Validation humaine | base dédiée, application web, registre d'erreurs et export pour le réentraînement |
 
 {doc}`L'article <../article>` présente la méthode et les résultats, et
 {doc}`l'architecture <architecture>` la construction du système.
 
 ## Ce qui est en cours
 
-Le travail porte surtout sur la fiabilité du modèle : entrées bruitées, sources
-aux écritures contradictoires et choix du prochain modèle à servir. La
-{doc}`feuille de route <roadmap>` suit ces tâches.
+Le travail porte surtout sur la fiabilité du modèle : fautes de frappe jamais
+vues à l'entraînement, phrases longues et variation d'un entraînement à l'autre.
+La {doc}`feuille de route <roadmap>` suit ces tâches.
 
 ## Hors du projet
 

@@ -1,38 +1,61 @@
 {% extends "base.html" %}
 {% block titre %}Prédiction {{ p.id }}{% endblock %}
 {% block contenu %}
-<h1>Prédiction {{ p.id }}</h1>
-<p class="doux">Confiance {{ "%.2f"|format(p.confiance) }} · statut : {{ p.statut }}
-{%- if not p.complete %} · <strong>sortie tronquée</strong>{% endif %}</p>
-{% if p.derniere %}
-<p class="doux">Dernière décision : {{ p.derniere.decision }} par {{ p.derniere.validateur }}
-{%- if p.derniere.motif %} ({{ motifs[p.derniere.motif] }}){% endif %}.</p>
-{% endif %}
+<div class="titre">
+  <div>
+    <h1>Prédiction n°&nbsp;{{ p.id }}</h1>
+    <p class="chapeau">Confirmer si la transcription est juste, la corriger sinon, ou
+    écarter la phrase si elle est inutilisable.</p>
+  </div>
+  <a class="bouton discret" href="{{ '/historique' if depuis == 'historique' else '/a-valider' }}">← Retour</a>
+</div>
 {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
-<p><strong>Arabizi</strong> : {{ p.entree }}</p>
-<p><strong>Sortie du modèle</strong> :
-  <span id="sortie" class="ar" dir="rtl" lang="ar">{{ p.sortie }}</span></p>
-<form method="post">
-  <input type="hidden" name="depuis" value="{{ depuis }}">
-  <p><label>Votre nom <input name="validateur" value="{{ validateur }}" required></label></p>
-  <p><label for="texte">Texte retenu</label></p>
-  <textarea id="texte" name="texte" class="ar" dir="rtl" lang="ar">{{ texte }}</textarea>
-  <p class="lettres">
-    {% for lettre in ["ڭ", "ڤ", "؟", "،"] %}<button type="button" class="lettre" data-lettre="{{ lettre }}">{{ lettre }}</button>{% endfor %}
-    <button type="button" id="retablir">Rétablir la sortie du modèle</button>
-  </p>
-  <p><label>Motif, pour écarter
-    <select name="motif">
-      <option value="">—</option>
-      {% for code, libelle in motifs.items() %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
-    </select></label></p>
-  <p><label>Remarque <input name="remarque"></label></p>
-  <p class="actions">
-    <button name="decision" value="confirmee">Confirmer</button>
-    <button name="decision" value="corrigee">Corriger</button>
-    <button name="decision" value="ecartee">Écarter</button>
-  </p>
-</form>
+<div class="grille">
+  <section class="carte">
+    <p class="etiquette lu">Arabizi reçu</p>
+    <p class="lu-arabizi">{{ p.entree|chiffres }}</p>
+    <p class="etiquette ecrit">Sortie du modèle</p>
+    <p class="sortie ar" id="sortie" dir="rtl" lang="ar">{{ p.sortie }}</p>
+    {% set c = p.confiance %}{% include "reglette.html" %}
+    <div class="meta">
+      <span class="pastille {{ p.statut }}">{{ LIBELLES[p.statut] }}</span>
+      {% if not p.complete %}<span class="pastille tronquee">sortie tronquée</span>{% endif %}
+      <span class="doux mono" title="Révision du modèle">{{ p.revision[:7] }}</span>
+    </div>
+    {% if p.derniere %}
+    <p class="note">Dernière décision : {{ LIBELLES[p.derniere.decision] }} par {{ p.derniere.validateur }}
+    {%- if p.derniere.motif %} ({{ motifs[p.derniere.motif] }}){% endif %}.</p>
+    {% endif %}
+  </section>
+
+  <form class="carte" method="post">
+    <input type="hidden" name="depuis" value="{{ depuis }}">
+    <div class="champ"><label for="validateur">Votre nom</label>
+      <input id="validateur" name="validateur" value="{{ validateur }}" required autocomplete="name"></div>
+    <div class="champ"><label for="texte">Texte retenu</label>
+      <textarea id="texte" name="texte" class="ar" dir="rtl" lang="ar">{{ texte }}</textarea>
+      <div class="lettres">
+        {% for lettre in ["ڭ", "ڤ", "؟", "،"] %}<button type="button" class="lettre" data-lettre="{{ lettre }}" title="Insérer {{ lettre }}">{{ lettre }}</button>{% endfor %}
+        <button type="button" class="bouton discret" id="retablir">Rétablir la sortie du modèle</button>
+      </div>
+    </div>
+    <div class="rangee" style="margin-bottom:24px">
+      <button class="bouton principal" name="decision" value="confirmee">Confirmer</button>
+      <button class="bouton second" name="decision" value="corrigee">Corriger</button>
+    </div>
+    <p class="etiquette lu">Phrase inutilisable</p>
+    <div class="champ"><label for="motif">Motif</label>
+      <select id="motif" name="motif">
+        <option value="">—</option>
+        {% for code, libelle in motifs.items() %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
+      </select></div>
+    <div class="champ"><label for="remarque">Remarque <span class="doux" style="font-weight:400">(facultative)</span></label>
+      <input id="remarque" name="remarque"></div>
+    <button class="bouton danger" name="decision" value="ecartee">Écarter</button>
+  </form>
+</div>
+{% endblock %}
+{% block script %}
 <script>
   const zone = document.getElementById("texte");
   document.querySelectorAll(".lettre").forEach(b => b.addEventListener("click", () => {

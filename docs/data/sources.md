@@ -100,6 +100,55 @@ hf download sawti-nlp/nilechat-arabizi-pairs nilechat_translit.csv --repo-type d
 python -m donnees.melanger nilechat_translit.csv
 ```
 
+## moul_sout, translittération générée par Gemini
+
+Hors du corpus fusionné, comme NileChat : la fiche n'affiche aucune licence.
+Ses paires s'ajoutent au train par `donnees/ajouter_source.py`, dans un fichier
+`train_v2.csv` qui reste local et sert de base à `donnees/melanger.py`
+(`BASE_CSV`).
+
+| | |
+|---|---|
+| Fichier | `moul_sout_translit.csv`, 53 809 lignes sans latin côté arabe, 71 021 avec |
+| Produit par | `python -m donnees.extraction.extract_moul_sout [--avec-latin]` |
+| Source | [`atlasia/moul_sout_transliteration_71k`](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_71k), accès validé à la main par AtlasIA |
+| Origine | **synthétique** : translittération produite par un modèle Gemini, selon [Haitam03, membre d'AtlasIA](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_36k/discussions/2), le 30 novembre 2026 |
+| Licence | **aucune sur la fiche**. La même réponse autorise à publier un **modèle** entraîné avec ces données. Elle invite à citer AtlasIA, à signaler les données générées par Gemini et à tenir compte des conditions applicables. Elle ne dit rien de la publication des données |
+
+Le texte arabe ressemble à de la parole retranscrite : de longues phrases,
+beaucoup d'arabe standard et de français. La réponse ne dit pas quel côté Gemini
+a produit. Ses 71 021 lignes ne portent que 35 545 phrases arabes : presque
+chacune figure deux fois, avec deux arabizi écrits différemment. 24 % des lignes
+gardent du latin côté arabe, souvent des phrases entières, et 5 860 dépassent
+les longueurs du modèle.
+
+Les deux avaient d'abord été conservés, faute de preuve qu'ils nuisent. Pour le
+latin, la preuve est venue : entraîné avec ces lignes, le modèle recopie le
+français en latin, et 25 phrases d'évaluation sortent en latin au lieu d'une
+(journal du 26 novembre). L'extracteur les écarte donc par défaut, 17 212 lignes ;
+`--avec-latin` les garde, pour rejouer cette expérience. Les lignes longues ne
+montrent rien de nuisible et restent : l'entraînement les coupe.
+
+`ajouter_source.py` retient 52 086 paires sans latin (68 152 avec), plus les 357
+paires de DODa-audio encore absentes du corpus :
+
+```bash
+python -m donnees.extraction.extract_moul_sout
+python -m donnees.extraction.extract_doda_audio
+python -c "import pandas as pd; pd.concat([pd.read_csv('moul_sout_translit.csv'), pd.read_csv('doda_audio_translit.csv')[['id','darija','transliteration','source']]]).to_csv('candidats.csv', index=False, encoding='utf-8-sig')"
+python -m donnees.ajouter_source candidats.csv train_v3.csv
+```
+
+Le jeu voisin [`atlasia/moul_sout_transliteration_36k`](https://huggingface.co/datasets/atlasia/moul_sout_transliteration_36k)
+n'est pas extrait : ses 35 923 lignes non vides sont toutes dans celui de 71k,
+avec le même arabizi et la même phrase arabe, ponctuation, casse et variantes de
+lettres mises à part (journal du 30 novembre).
+
+```{danger}
+L'autorisation reçue porte sur un modèle, pas sur les données : ni `moul_sout_translit.csv` ni `train_v2.csv` ou `train_v3.csv` ne doivent
+être publiés, ni versés dans le corpus du projet. Seul le script l'est.
+```
+
 ```{warning}
 Aucune licence n'est affichée sur la page de `doda_synthetic`, et nous n'avons
 pas vérifié celle de `darija-youtube-dataset`. À vérifier avant toute

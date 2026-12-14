@@ -81,7 +81,7 @@
   },
   {
    "cle": "melange3",
-   "nom": "ByT5, mélange 3 (servi)",
+   "nom": "ByT5, mélange 3",
    "cer": {
     "valeur": 0.103302,
     "bas": 0.095794,
@@ -100,7 +100,7 @@
   },
   {
    "cle": "candidat",
-   "nom": "ByT5, sans DODa-10K (candidat)",
+   "nom": "ByT5, sans DODa-10K",
    "cer": {
     "valeur": 0.092274,
     "bas": 0.084493,
@@ -115,6 +115,25 @@
     "valeur": 0.340708,
     "bas": 0.303835,
     "haut": 0.377581
+   }
+  },
+  {
+   "cle": "questions",
+   "nom": "ByT5, questions (servi)",
+   "cer": {
+    "valeur": 0.091526,
+    "bas": 0.083704,
+    "haut": 0.1001
+   },
+   "wer": {
+    "valeur": 0.343444,
+    "bas": 0.321331,
+    "haut": 0.366524
+   },
+   "sa": {
+    "valeur": 0.336283,
+    "bas": 0.29941,
+    "haut": 0.373156
    }
   }
  ],
@@ -168,6 +187,40 @@
     "valeur": 0.019174,
     "bas": 0.001475,
     "haut": 0.036873
+   }
+  },
+  "questions - baseline": {
+   "cer": {
+    "valeur": -0.07838,
+    "bas": -0.08727,
+    "haut": -0.069614
+   },
+   "wer": {
+    "valeur": -0.160796,
+    "bas": -0.184125,
+    "haut": -0.136671
+   },
+   "sa": {
+    "valeur": 0.160767,
+    "bas": 0.125369,
+    "haut": 0.196165
+   }
+  },
+  "questions - melange3": {
+   "cer": {
+    "valeur": -0.011776,
+    "bas": -0.017894,
+    "haut": -0.005658
+   },
+   "wer": {
+    "valeur": -0.045662,
+    "bas": -0.061161,
+    "haut": -0.030388
+   },
+   "sa": {
+    "valeur": 0.014749,
+    "bas": -0.004425,
+    "haut": 0.033923
    }
   }
  },

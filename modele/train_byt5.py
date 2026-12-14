@@ -104,7 +104,11 @@ SEUIL_DEPART = 1.0
 MAX_SOURCE = 192
 MAX_CIBLE = 288
 
-GRAINE = 42
+# 42 par defaut, la graine de tous les entrainements jusqu'au 30 novembre 2026.
+# La changer mesure la variation d'un entrainement a l'autre : elle change
+# l'ordre des exemples, et donc, quand MAX_PAS ne couvre qu'une partie du
+# fichier, lesquels sont vus. Le contenu du fichier ne change pas.
+GRAINE = int(os.environ.get("GRAINE", 42))
 EPOQUES = 3
 # Le lot par carte et l'accumulation sont reglables, le produit des deux fois
 # le nombre de cartes devant rester constant pour que le protocole tienne : un
@@ -291,6 +295,7 @@ if __name__ == "__main__":
     if MAX_PAS:
         print(f"soit {MAX_PAS * effectif} passages pour {MAX_PAS} pas")
     print(f"lots groupes par longueur : {'oui' if GROUPER_LONGUEUR else 'non'}")
+    print(f"graine : {GRAINE + 1 if CONTINUER else GRAINE}")
 
     RYTHME = "steps" if MAX_PAS else "epoch"
     if ESSAI_VITESSE:

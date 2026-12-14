@@ -6,7 +6,8 @@ sa page Swagger, sur <http://localhost:8000/docs>, permet d'essayer chaque route
 
 ## Lancer le service
 
-Cette commande lance le service, sa base de données et l'interface de validation.
+Cette commande lance le service, sa base de données et l'application web, qui sert
+à essayer le modèle et à valider ses prédictions sur <http://localhost:8001>.
 Elle demande Docker et un jeton Hugging Face qui a accès au modèle privé. Le README
 détaille les prérequis et les variables d'environnement. Changez le mot de passe de
 la base (`REGISTRE_MOT_DE_PASSE`) avant le premier lancement, sauf pour un simple
@@ -134,10 +135,13 @@ la validation. Une erreur `503` peut prendre plusieurs secondes.
   ou d'une autre variante.
 - **Enregistrement.** Avec un registre, le service enregistre chaque prédiction
   avant de la renvoyer ({doc}`validation humaine <../project/validation-humaine>`).
-- **Lots en int8.** Dans cette version, la composition d'un lot peut modifier
-  certaines sorties. La correction est sur la branche `robustesse`.
+- **Lots en int8.** Le service décode chaque phrase seule : la sortie d'une phrase
+  ne dépend pas des autres phrases du lot.
 - **Sécurité.** L'API n'a pas d'authentification : ne l'exposez pas directement
   sur Internet.
-- **Latence.** Lors de la mesure du 26 novembre, la médiane était de 1,22 s par
-  phrase sur processeur. Elle dépend de la machine et de la longueur de la phrase.
-  La première requête peut être plus lente.
+- **Latence.** Lors de l'essai du 14 décembre, à travers l'API, la médiane était de
+  1,07 s par phrase sur un PC portable, et le 90ᵉ percentile de 1,58 s. Elle dépend
+  de la machine et de la longueur de la phrase. La première requête peut être plus
+  lente.
+- **Vérification.** `python -m service.verifier_chaine --projet byt5-essai`
+  contrôle la chaîne complète en 21 points, sur une pile d'essai.

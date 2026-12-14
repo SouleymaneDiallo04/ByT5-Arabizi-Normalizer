@@ -40,30 +40,36 @@ def faux_byt5(blocs_encodeur=12, blocs_decodeur=4, tete=True):
 
 
 def test_groupes_servis_ceux_du_journal():
-    """Journal du 20 novembre : tout sauf la tete et la sortie des
-    feed-forward de l'encodeur."""
-    assert set(GROUPES) - set(GROUPES_SERVIS) == {"tete", "enc_ffn_sortie"}
+    """Journal du 7 decembre : les 129 couches, decodees une phrase a la fois."""
+    assert set(GROUPES_SERVIS) == set(GROUPES)
 
 
-def test_116_couches_sur_129():
+def test_129_couches_sur_129():
     modele = faux_byt5()
     par_groupe, hors_groupe = couches(modele)
     assert sum(map(len, par_groupe.values())) == 129 and hors_groupe == []
     _, n = quantifier_modele(modele)
-    assert n == 116
+    assert n == 129
 
 
-def test_la_tete_et_la_sortie_des_ffn_de_l_encodeur_restent_en_fp32():
+def test_toutes_les_couches_lineaires_passent_en_int8():
     q, _ = quantifier_modele(faux_byt5(blocs_encodeur=2, blocs_decodeur=1))
     types = {nom: type(m) for nom, m in q.named_modules()}
-    assert types["lm_head"] is nn.Linear
-    assert types["encoder.block.1.layer.1.DenseReluDense.wo"] is nn.Linear
-    for nom in ("encoder.block.0.layer.0.SelfAttention.q",
+    for nom in ("lm_head", "encoder.block.1.layer.1.DenseReluDense.wo",
+                "encoder.block.0.layer.0.SelfAttention.q",
                 "encoder.block.1.layer.1.DenseReluDense.wi_0",
                 "decoder.block.0.layer.1.EncDecAttention.o",
                 "decoder.block.0.layer.2.DenseReluDense.wo"):
         assert types[nom] is not nn.Linear, nom
         assert "quantized" in types[nom].__module__, nom
+
+
+def test_un_sous_ensemble_reste_possible():
+    q, n = quantifier_modele(faux_byt5(blocs_encodeur=2, blocs_decodeur=1),
+                             groupes=("enc_attention",))
+    types = {nom: type(m) for nom, m in q.named_modules()}
+    assert types["lm_head"] is nn.Linear
+    assert "quantized" in types["encoder.block.0.layer.0.SelfAttention.q"].__module__
 
 
 def test_un_groupe_introuvable_arrete():

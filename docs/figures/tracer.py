@@ -110,7 +110,7 @@ def systemes(m):
     for i, s in enumerate(m["systemes"]):
         y = haut + pas * (i + 0.5)
         corps.append(texte(gauche - 18, y + 4.5, s["nom"],
-                           "t fort" if s["cle"] == "melange3" else "t", "end"))
+                           "t fort" if s["cle"] == "questions" else "t", "end"))
     for cle, titre, x0, large, (a, b), reperes, ecrire, complet in panneaux:
         def x(v, x0=x0, large=large, a=a, b=b):
             """Abscisse d'une valeur dans ce panneau."""
@@ -124,7 +124,7 @@ def systemes(m):
             y, v = haut + pas * (i + 0.5), s[cle]
             serie = "s-baseline" if s["cle"] == "baseline" else "s-modele"
             dessin = point(x(v["bas"]), x(v["haut"]), x(v["valeur"]), y, serie)
-            if s["cle"] in ("baseline", "melange3", "candidat"):
+            if s["cle"] in ("baseline", "melange3", "questions"):
                 dessin += texte(x(v["valeur"]), y - 11, complet(v["valeur"]), "t etiquette", "middle")
             corps.append(marque(f"{s['nom']} : {avec_intervalle(v, complet)}",
                                 (x0 - 8, y - pas / 2, large + 16, pas), dessin))

@@ -6,6 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from registre.depot import Registre
+from validation import app as application
+from validation import modele
 from validation.app import creer_app
 
 SORTIE = "شريت 3 طوموبيلات"
@@ -15,6 +17,15 @@ def ligne(entree, sortie, confiance):
     return {"entree": entree, "entree_propre": entree, "sortie": sortie,
             "confiance": confiance, "confiance_brute": 0.95, "complete": True,
             "revision": "rev-test"}
+
+
+@pytest.fixture(autouse=True)
+def sans_service(monkeypatch):
+    """Aucun appel reseau : le service du modele est repute absent."""
+    def absent(url, delai=modele.DELAI_SANTE):
+        raise modele.ErreurService("injoignable", 502)
+    monkeypatch.setattr(modele, "sante", absent)
+    application.ETAT_SERVICE.vider()
 
 
 @pytest.fixture
@@ -49,7 +60,7 @@ def erreur(page):
 
 
 def test_liste_triee_par_confiance_croissante(client, ids):
-    page = client.get("/").text
+    page = client.get("/a-valider").text
     positions = [page.index(x) for x in
                  ("kanbghik bzaf", "wach nta mzyan", "chrit 3 tomobilat")]
     assert positions == sorted(positions)
@@ -58,8 +69,8 @@ def test_liste_triee_par_confiance_croissante(client, ids):
 
 def test_liste_par_pages_de_vingt(client, registre):
     registre.enregistrer([ligne(f"jomla {i}", "جملة", i / 100) for i in range(25)])
-    assert client.get("/").text.count('class="prediction"') == 20
-    assert client.get("/?page=2").text.count('class="prediction"') == 5
+    assert client.get("/a-valider").text.count('class="prediction"') == 20
+    assert client.get("/a-valider?page=2").text.count('class="prediction"') == 5
 
 
 def test_suivante_ouvre_la_moins_sure(client, ids):
@@ -68,7 +79,7 @@ def test_suivante_ouvre_la_moins_sure(client, ids):
 
 
 def test_suivante_sans_rien_a_valider(client):
-    assert client.get("/suivante", follow_redirects=False).headers["location"] == "/"
+    assert client.get("/suivante", follow_redirects=False).headers["location"] == "/a-valider"
 
 
 def test_page_pre_remplie_de_droite_a_gauche(client, ids):

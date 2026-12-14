@@ -39,8 +39,8 @@ flowchart LR
     classDef externe fill:#6b6b6b,stroke:#4a4a4a,color:#ffffff
 ```
 
-L'intégration à Sawti reste à faire. Le service s'appelle par de simples requêtes
-HTTP, sans code propre à un client : voir « Le contrat de l'API », plus bas.
+Le service s'appelle par de simples requêtes HTTP, sans code propre à un client :
+voir « Le contrat de l'API », plus bas, et le {doc}`client Python <../service/client>`.
 
 ## Niveau 2 : conteneurs
 
@@ -56,7 +56,7 @@ flowchart TB
 
     subgraph compose["docker compose"]
         api["<b>api</b> : service de normalisation<br/>FastAPI, PyTorch sur processeur<br/>127.0.0.1:8000"]:::conteneur
-        validation["<b>validation</b> : interface web<br/>FastAPI, pages HTML, sans le modèle<br/>127.0.0.1:8001"]:::conteneur
+        validation["<b>validation</b> : application web<br/>essayer, valider, tableau de bord<br/>FastAPI, sans le modèle<br/>127.0.0.1:8001"]:::conteneur
         base[("<b>base</b> : registre de validation<br/>PostgreSQL 17<br/>port non publié")]:::base
         volume[/"volume <b>registre</b>"/]:::base
     end
@@ -65,6 +65,7 @@ flowchart TB
     validateur -->|"pages HTML et formulaires"| validation
     api -->|"enregistre chaque prédiction<br/>avant de répondre (SQL)"| base
     validation -->|"lit les prédictions,<br/>enregistre les décisions (SQL)"| base
+    validation -->|"phrase essayée :<br/>POST /normaliser"| api
     base --- volume
     hf -->|"construction de l'image, jeton passé<br/>en secret et absent de l'image"| api
 

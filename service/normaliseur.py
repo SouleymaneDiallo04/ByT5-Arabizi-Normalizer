@@ -71,8 +71,16 @@ class Normaliseur:
         self._verrou = threading.Lock()
 
     def normaliser(self, textes):
-        """Pour chaque texte, dans l'ordre : (sortie, confiance brute, complete)."""
+        """Pour chaque texte, dans l'ordre : (sortie, confiance brute, complete).
+
+        En int8, les phrases passent une a une. La quantification dynamique
+        calcule l'echelle des activations sur tout le lot, remplissage compris :
+        decodee avec d'autres, une phrase change de sortie dans 11 cas sur 64
+        (journal du 26 novembre). La meme entree doit rendre la meme sortie,
+        seule ou en lot. Le fp32 n'a pas ce defaut et garde ses lots.
+        """
         with self._verrou:
             sorties, confiances, completes = decoder(
-                self.modele, self.tok, textes, self.appareil)
+                self.modele, self.tok, textes, self.appareil,
+                **({"taille_lot": 1} if self.variante == "int8" else {}))
         return list(zip(sorties, confiances, completes))

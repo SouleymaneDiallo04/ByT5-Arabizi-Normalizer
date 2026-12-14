@@ -3,7 +3,7 @@ decisions. SQLAlchemy Core, sans ORM : deux tables n'en demandent pas plus."""
 
 from sqlalchemy import create_engine, func, insert, select, update
 
-from registre.schema import (DECISIONS, MOTIFS, creer_tables, predictions,
+from registre.schema import (DECISIONS, MOTIFS, STATUTS, creer_tables, predictions,
                              validations)
 
 CHAMPS = ("entree", "entree_propre", "sortie", "confiance", "confiance_brute",
@@ -55,6 +55,15 @@ class Registre:
                 .order_by(predictions.c.confiance, predictions.c.id)
                 .limit(par_page).offset((page - 1) * par_page)).mappings().all()
         return [dict(x) for x in lignes], total
+
+    def bilan(self):
+        """Nombre de predictions par statut, leur total et le nombre de decisions."""
+        with self.moteur.connect() as conn:
+            par_statut = dict(conn.execute(
+                select(predictions.c.statut, func.count()).group_by(predictions.c.statut)).all())
+            decisions = conn.execute(select(func.count()).select_from(validations)).scalar_one()
+        compte = {s: int(par_statut.get(s, 0)) for s in STATUTS}
+        return {"total": sum(compte.values()), **compte, "decisions": int(decisions)}
 
     def premiere_a_valider(self):
         """Identifiant de la prediction en attente la moins sure, ou None."""

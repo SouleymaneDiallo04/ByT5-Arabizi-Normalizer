@@ -46,16 +46,16 @@ Le projet change l'alphabet ; il ne traduit pas le darija et n'identifie pas le 
 | Système | CER ↓ | WER ↓ | Exactitude de phrase ↑ |
 |---|---:|---:|---:|
 | Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
-| ByT5, mélange 3, **servi** | 0,1033 | 38,9 % | 32,2 % |
-| **ByT5, sans DODa-10K, candidat pas encore servi** | **0,0923** | **34,6 %** | **34,1 %** |
+| ByT5, mélange 3, servi jusqu'au 14 décembre | 0,1033 | 38,9 % | 32,2 % |
+| **ByT5, `questions`, servi** | **0,0915** | **34,3 %** | **33,6 %** |
 
-Les modèles sont mesurés en pleine précision. Les écarts entre le candidat et le mélange 3 sont établis pour les trois métriques sur ces phrases. L'ampleur du gain d'exactitude reste incertaine : changer la seule graine d'un entraînement peut la déplacer de 1,5 point. Le candidat doit encore être calibré et sa version 8 bits vérifiée. Il faudra aussi corriger un recul : il efface plus souvent un « ? » tapé que le modèle servi (voir l'[article](docs/article.md)).
+Les modèles sont mesurés en pleine précision. Face au mélange 3, `questions` réduit le CER et le WER, et ces deux écarts sont établis. Son gain d'exactitude ne l'est pas : changer la seule graine d'un entraînement peut la déplacer de 1,5 point. `questions` a été entraîné sans DODa-10K, dont les cibles sont écrites autrement, et avec les « ? » rétablis dans DODa-audio : il ne perd aucun « ? » tapé (voir l'[article](docs/article.md)).
 
-Le service sert le mélange 3 **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
+Le service sert `questions` **quantifié en entier 8 bits** : son CER est de 0,0935 et son exactitude de phrase de 34,2 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
 
 ## Architecture
 
-Trois conteneurs isolés : le service, une base de données dédiée et l'interface de validation.
+Trois conteneurs isolés : le service, une base de données dédiée et l'application web, pour essayer le modèle et valider ses prédictions.
 
 ```mermaid
 flowchart LR
@@ -118,6 +118,10 @@ entraîner, mesurer.
 │   ├── normalisation.py            # normalisation et clés communes, sans dépendance
 │   ├── conflict_detector.py        # export des lignes en conflit, pour relecture
 │   ├── split_file.py               # découpage de cet export en plusieurs fichiers
+│   ├── retirer_source.py           # copie d'un fichier d'entraînement sans une source
+│   ├── restaurer_questions.py      # remet le ؟ d'un « ? » tapé, dans les cibles
+│   ├── bruiter_entrainement.py     # copies bruitées ajoutées à l'entraînement
+│   ├── harmoniser.py               # deux conventions d'écriture, cibles ou sorties
 │   ├── melanger.py                 # mélange avec un corpus candidat, à budget fixe
 │   └── profil_corpus.py            # profil d'un candidat avant entraînement
 ├── modele/                         # entraîner
@@ -131,7 +135,13 @@ entraîner, mesurer.
 │   ├── erreurs.py                  # ventilation des erreurs par catégorie
 │   ├── mesures.py                  # décodage, confiance, quantification, latence
 │   ├── quantification.py           # choix des couches à quantifier
+│   ├── choix_int8.py               # règle du choix entre 116 et 129 couches int8
 │   ├── comparer_modeles.py         # comparaison aux modèles publics
+│   ├── predire_test.py             # prédictions d'un checkpoint précis
+│   ├── questions.py                # un gain vient-il de ؟ justes retirés ?
+│   ├── questions_tapees.py         # un « ? » tapé devient-il un ؟ ?
+│   ├── verdict_graine.py           # applique la règle de l'expérience sur la graine
+│   ├── verdict_entrainements.py    # applique les règles de questions et de bruit5
 │   ├── relecture.py                # la confiance trouve-t-elle les erreurs ?
 │   ├── textes_darija.py            # valeur de paires tirées de textes en darija
 │   ├── oracle.py                   # diagnostic du classement des hypothèses
@@ -142,6 +152,8 @@ entraîner, mesurer.
 │   ├── normaliseur.py              # le modèle, chargé une fois
 │   ├── calibration.py              # rang calibré de la confiance (PO-05)
 │   ├── calibrer.py                 # calcule service/calibration.json
+│   ├── verifier_chaine.py          # 21 contrôles de la pile docker compose
+│   ├── client.py                   # client Python de l'API, pour des textes entiers
 │   └── config.py                   # modèle, révision, limites
 ├── registre/                       # base des prédictions et des décisions
 │   ├── schema.py                   # tables et vue registre_erreurs
@@ -236,10 +248,11 @@ Toutes ont une valeur par défaut, sauf `HF_TOKEN` et `DATABASE_URL`. `docker co
 | `REGISTRE_MOT_DE_PASSE` | `registre` | mot de passe de PostgreSQL, lu par `compose.yaml` à la création de la base. À changer avant le premier démarrage, hors simple essai local, et sans caractère spécial : il est placé dans une adresse |
 | `DATABASE_URL` | aucune | adresse du registre. Obligatoire pour l'interface et l'export. **Sans elle, le service répond mais n'enregistre rien : les prédictions échappent à la validation humaine** |
 | `MODELE` | `sawti-nlp/byt5-arabizi-normalizer` | dépôt Hugging Face ou dossier du modèle |
-| `MODELE_REVISION` | révision du mélange 3 | révision exacte du modèle. La changer demande une nouvelle calibration et, avec Docker, une image qui contient cette révision |
+| `MODELE_REVISION` | révision de `questions` | révision exacte du modèle. La changer demande une nouvelle calibration et, avec Docker, une image qui contient cette révision |
 | `QUANTIFIE` | `1` | `0` sert la pleine précision ; demande aussi une nouvelle calibration |
 | `CALIBRATION` | `service/calibration.json` | fichier de calibration. Le service refuse de démarrer s'il ne correspond pas au modèle |
 | `MAX_LOT` | `64` | nombre maximal de phrases par lot |
+| `API_URL` | `http://127.0.0.1:8000` | adresse du service, pour l'application web. `docker compose` la fixe à `http://api:8000` |
 
 **Données et entraînement**
 
@@ -252,6 +265,7 @@ Toutes ont une valeur par défaut, sauf `HF_TOKEN` et `DATABASE_URL`. `docker co
 | `GROUPER_LONGUEUR` | `0` | `1` regroupe les phrases de longueur proche, pour réduire le remplissage |
 | `CONTINUER` | aucun | dossier de poids déjà affinés, à prolonger avec un optimiseur neuf |
 | `TAUX` | `1e-4` | taux d'apprentissage, utilisé seulement avec `CONTINUER` |
+| `GRAINE` | `42` | graine de l'entraînement ; avec `CONTINUER`, la valeur plus 1 est utilisée |
 | `ESSAI_VITESSE` | `0` | nombre de pas d'un simple essai de vitesse, sans évaluation ni sauvegarde |
 | `SORTIE_MODELE` | `byt5-arabizi` | dossier du modèle entraîné |
 | `SORTIE_PREDICTIONS` | `byt5_predictions.csv` | prédictions sur le jeu de test |
@@ -310,13 +324,14 @@ résultats, par thème et par variété régionale, est dans la
 ## Service
 
 Le modèle est servi par une API REST documentée au format OpenAPI (EF-04).
-Il est **quantifié en entier 8 bits**, 116 couches linéaires sur 129 : la tête
-de sortie et la sortie des feed-forward de l'encodeur restent en pleine
-précision, parce qu'elles portent toute la dégradation. À travers l'API, il
-répond 42 % plus vite en médiane, pour un CER de 0,1047 contre 0,1033, et
-occupe 19 % de mémoire en moins en régime établi ; son pic au démarrage
-atteint toutefois 3 Go (journal du 26 novembre). `QUANTIFIE=0` sert la pleine
-précision.
+Il est **quantifié en entier 8 bits**, ses 129 couches linéaires, et décode une
+phrase à la fois : en lot, la sortie d'une phrase dépendrait de ses voisines. Sur
+les 678 phrases d'évaluation, son CER est de 0,0935 contre 0,0915 en pleine
+précision, pour un modèle de 302 Mo au lieu de 1 199 et une latence médiane deux
+fois plus courte. Sans les « ? », ce petit écart de CER est établi (journal du
+13 décembre). À travers l'API, sur le PC de démonstration, la latence médiane est
+de 1,07 s par phrase, et le service occupe 1,1 Go de mémoire. `QUANTIFIE=0` sert
+la pleine précision.
 
 | Route | Rôle |
 |---|---|
@@ -393,6 +408,17 @@ docker compose run --rm --no-deps -u root -e HF_HUB_OFFLINE=0 \
 docker compose build api                  # l'image embarque la nouvelle calibration
 ```
 
+La robustesse du modèle servi à un arabizi bruité (majuscules, lettres
+allongées, fautes, conventions d'un autre scripteur) se mesure de la même façon,
+en une heure environ ; `--relire` relit ensuite `robustesse.csv` sans décoder :
+
+```bash
+docker compose run --rm --no-deps -u root -e HF_HUB_OFFLINE=0 \
+    -e HF_TOKEN_PATH=/run/jeton -v ~/.cache/huggingface/token:/run/jeton:ro \
+    -v "$PWD:/app" --entrypoint sh api \
+    -c "pip install -q pandas==2.3.3 && python -m evaluation.robustesse_modele"
+```
+
 Les tests vérifient le contrat de l'API sans charger le modèle :
 
 ```bash
@@ -405,7 +431,8 @@ python -m pytest
 Toute prédiction passe par une validation humaine, qui alimente un registre
 d'erreurs réutilisable pour le réentraînement. La conception est décrite dans
 `docs/project/validation-humaine.md`. Trois conteneurs : le service, une base
-Postgres et l'interface de validation.
+Postgres et l'application web, qui sert à essayer le modèle et à valider ses
+prédictions.
 
 ```bash
 export HF_TOKEN=hf_...                     # pour construire l'image du service
@@ -415,8 +442,14 @@ docker compose up --build -d
 | Adresse | Rôle |
 |---|---|
 | <http://localhost:8000/docs> | le service ; chaque réponse porte l'`id` de la prédiction enregistrée |
-| <http://localhost:8001> | les prédictions à valider, les moins sûres d'abord |
+| <http://localhost:8001> | **l'application** : essayer une phrase ; sa transcription, sa confiance et un lien pour la valider |
+| <http://localhost:8001/a-valider> | les prédictions à valider, les moins sûres d'abord |
 | <http://localhost:8001/historique> | les décisions prises, chacune réouvrable |
+| <http://localhost:8001/tableau-de-bord> | le registre en chiffres et le modèle servi |
+
+L'application n'embarque pas le modèle : elle envoie chaque phrase au service,
+qui l'enregistre dans le registre avant de répondre. Ses polices sont servies
+localement, et elle fonctionne sans Internet.
 
 Exporter les corrections pour l'entraînement (`--avec-confirmations` ajoute les
 sorties confirmées). Les phrases du jeu de test sont retirées de l'export :
@@ -431,6 +464,15 @@ par `MSYS_NO_PATHCONV=1`, sans quoi `/travail` est converti en chemin Windows.
 
 Le registre survit à `docker compose down`. Il est effacé par
 `docker compose down -v`.
+
+Vérifier la chaîne complète, par exemple avant une démonstration : 21 contrôles
+du service, de l'application, de l'export, des images et d'une panne de la base.
+Le script écrit des prédictions de vérification : le lancer sur une pile d'essai.
+
+```bash
+docker compose -p byt5-essai up -d
+python -m service.verifier_chaine --projet byt5-essai
+```
 
 ## Documentation
 
@@ -451,7 +493,7 @@ python -m sphinx -b html docs docs/_build/html
 - **Un jeu de test limité.** Le CER, le WER et l'exactitude viennent de 678 phrases d'un seul jeu public, dont 40 mêlent darija et français.
 - **Lots et int8.** En int8, la sortie d'une phrase peut dépendre des autres phrases de son lot : pour une même phrase, `/normaliser` et `/normaliser/lot` peuvent répondre différemment.
 - **Modèle privé.** Les licences de certaines données d'entraînement, dont NileChat, ne permettent pas encore de décider s'il peut être publié.
-- **Usage local.** L'interface de validation n'a pas d'authentification, et l'intégration à la plateforme Sawti reste à faire.
+- **Usage local.** L'interface de validation n'a pas d'authentification.
 
 ## Feuille de route
 
@@ -468,7 +510,7 @@ python -m sphinx -b html docs docs/_build/html
 
 - [ ] Améliorer le modèle : robustesse, cohérence des données et des écritures
 - [ ] Rendre les sorties int8 indépendantes du lot, puis recalibrer la confiance
-- [ ] Intégrer le service à la plateforme Sawti
+- [x] Client Python de l'API, testé avec le service et le registre ([page](docs/service/client.md))
 
 **Pistes non réalisées**
 
