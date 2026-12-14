@@ -197,8 +197,10 @@ mesurons**. Il justifie surtout de vérifier la quantification couche par couche
 au lieu de la supposer sans effet.
 
 **Notre choix.** Les couches à quantifier ont été choisies par groupe, sur les
-phrases de réglage. La configuration servie en quantifie 116 sur 129. Le journal
-décrit les mesures, et la branche `robustesse` réexamine ce choix.
+phrases de réglage, décodées une à une. Pour `questions`, une règle fixée avant la
+mesure a retenu les 129 couches : face à la pleine précision, ni les phrases ni
+les phrases exactes ne se dégradent significativement. Sans les « ? », le CER
+augmente toutefois un peu, de 0,0031 [+0,0004 ; +0,0057] ({doc}`journal <decisions>`).
 
 (etat-suites)=
 ## Ce que cette étude change
@@ -211,7 +213,8 @@ décrit les mesures, et la branche `robustesse` réexamine ce choix.
    modèle. **Un entraînement sans elle a depuis rempli la règle fixée avant la
    mesure** ({doc}`article <../article>`). L'écriture phonétique recule nettement
    face à deux témoins de graines différentes. Son gain d'exactitude, lui, n'est
-   pas confirmé face au second témoin.
+   pas confirmé face au second témoin. Le modèle servi, `questions`, est entraîné
+   sans DODa-10K.
 2. **Un bruit fabriqué ne suffit pas à prouver la robustesse.** Une amélioration
    se mesure aussi sur des fautes absentes de l'entraînement, puis, quand elles
    existeront, sur de vraies fautes. Le registre de validation peut en fournir.
@@ -223,8 +226,8 @@ décrit les mesures, et la branche `robustesse` réexamine ce choix.
 - Cette étude n'est pas exhaustive. Elle détaille peu les travaux sur le tunisien
   et l'algérien, et ceux qui ne portent que sur la détection de l'arabizi.
 - Nous n'avons pas eu accès au texte complet de trois articles, signalés dans les références.
-- Les données du modèle évoluent : certaines expériences citées sont encore sur
-  la branche `robustesse`, et non dans la version servie.
+- Les données du modèle ont évolué pendant le projet : le journal des décisions
+  date chaque changement et la mesure qui l'a justifié.
 
 ## Références
 

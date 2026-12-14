@@ -10,16 +10,16 @@ chiffres, sans orthographe fixe. Nous affinons ByT5-small, qui lit et produit de
 octets, pour le convertir en écriture arabe. L'entraînement mêle 186 861 paires
 issues de cinq jeux de données publics et 399 360 paires synthétiques. Sur 678
 phrases de TerjamaBench, écrites par des humains et absentes de l'entraînement,
-le modèle ramène le taux d'erreur de caractères (CER) d'une baseline à
-dictionnaire et règles de 0,1699 à 0,1033, et porte l'exactitude de phrase de
-17,6 à 32,2 %. Les deux écarts sont établis à 95 % sur ces phrases. Face au même
-modèle affiné sans données synthétiques, seul le gain d'exactitude l'est. Le
-modèle est servi en entier 8 bits : la latence médiane baisse de 42 %, au prix de
-0,9 point d'exactitude. Un candidat plus récent, pas encore servi, atteint un CER
-de 0,0923 et une exactitude de 34,1 %. Ses écarts avec le modèle servi sont
-établis pour ces deux mesures, mais l'ampleur du gain d'exactitude est incertaine :
-dans nos essais, changer la seule graine suffit à déplacer l'exactitude de
-1,5 point. Chaque prédiction
+le modèle servi ramène le taux d'erreur de caractères (CER) d'une baseline à
+dictionnaire et règles de 0,1699 à 0,0915, et porte l'exactitude de phrase de
+17,6 à 33,6 %. Les deux écarts sont établis à 95 % sur ces phrases. Le premier
+modèle servi atteignait 0,1033 et 32,2 % : les baisses du CER et du WER sont
+établies, mais pas le gain d'exactitude, et changer la seule graine d'un
+entraînement suffit à déplacer l'exactitude de 1,5 point. Les gains viennent de
+corrections des données, chacune jugée par une règle fixée avant la mesure : une
+source écrite phonétiquement est retirée, et les « ? » effacés d'une autre sont
+rétablis. Le modèle est servi en entier 8 bits : quatre fois plus léger et deux
+fois plus rapide, pour un CER de 0,0935. Chaque prédiction
 enregistrée attend une validation humaine, et les corrections peuvent servir au
 réentraînement. L'exactitude reste faible sur les phrases longues. Une part des
 erreurs vient aussi de variantes d'écriture acceptables, que notre mesure à
@@ -44,8 +44,8 @@ synthétiques. Enfin, les messages mêlent souvent la darija et le français.
 ```{graphique} /figures/fragments/octets.html
 :name: fig-octets
 
-**Un même chiffre, deux lectures.** Deux sorties réelles du service (mélange 3 en
-int8). Chaque case montre un caractère, puis ses octets UTF-8 en hexadécimal : un
+**Un même chiffre, deux lectures.** Deux sorties réelles du premier modèle servi,
+le mélange 3 en int8. Chaque case montre un caractère, puis ses octets UTF-8 en hexadécimal : un
 octet par caractère latin de ces phrases, deux par lettre arabe. Le modèle ne voit
 que les octets et doit déduire du contexte la lecture du chiffre, en jaune. La
 sortie se lit de droite à gauche. Les deux bandes ne sont pas alignées entre elles.
@@ -57,8 +57,8 @@ Nous présentons :
    baseline et à cinq modèles publics sur les mêmes phrases ;
 2. **une étude de la composition des données**, qui porte sur la part de données
    synthétiques et sur l'exposition au corpus du projet, résultats nuls compris ;
-3. **une quantification sélective** en entier 8 bits, choisie par groupe de
-   couches ;
+3. **une quantification** en entier 8 bits, choisie par une règle fixée avant
+   la mesure ;
 4. **un service complet** : API REST, confiance calibrée, validation humaine
    obligatoire et registre d'erreurs pour le réentraînement.
 
@@ -154,8 +154,10 @@ sur le test.
 ### Modèle et entraînement
 
 Nous affinons `google/byt5-small`, qui compte environ 300 millions de paramètres,
-sur deux GPU T4. Les réglages du modèle servi, dit **mélange 3**, sont donnés dans
-le {numref}`tab-reglages`.
+sur deux GPU T4. Les réglages du **mélange 3**, premier modèle servi et point de
+départ des modèles suivants, sont donnés dans le {numref}`tab-reglages`. Le modèle
+servi aujourd'hui, `questions`, reprend ses poids pour 7 500 pas, avec les données
+corrigées ([section suivante](#article-en-cours)).
 
 ```{table} Réglages d'entraînement du mélange 3.
 :name: tab-reglages
@@ -229,7 +231,7 @@ Cette mesure suppose les phrases indépendantes. Elle compare les sorties de deu
 modèles déjà entraînés et ne couvre pas la variation d'un entraînement à l'autre.
 **Un écart établi montre donc que ces deux modèles diffèrent, pas que le changement
 testé en est la cause.** Seules deux configurations ont été entraînées avec deux
-graines ([travaux en cours](#article-en-cours)). La mesure ne corrige ni les
+graines ([section dédiée](#article-en-cours)). La mesure ne corrige ni les
 comparaisons multiples, ni le réemploi des phrases d'évaluation.
 
 ## Résultats
@@ -245,8 +247,9 @@ comparaisons multiples, ni le réemploi des phrases d'évaluation.
 | ByT5, corpus seul | 0,1087 [0,1012 ; 0,1163] | 40,3 % [38,1 % ; 42,6 %] | 29,4 % [25,8 % ; 32,9 %] |
 | ByT5, mélange 1 | 0,1016 [0,0943 ; 0,1094] | 38,1 % [35,9 % ; 40,4 %] | 29,6 % [26,3 % ; 33,2 %] |
 | ByT5, mélange 2 | 0,1089 [0,1011 ; 0,1174] | 40,0 % [37,7 % ; 42,4 %] | 31,4 % [27,9 % ; 35,0 %] |
-| **ByT5, mélange 3 (servi)** | 0,1033 [0,0958 ; 0,1113] | 38,9 % [36,6 % ; 41,3 %] | 32,2 % [28,6 % ; 35,7 %] |
-| ByT5, sans DODa-10K (candidat) | 0,0923 [0,0845 ; 0,1007] | 34,6 % [32,4 % ; 36,9 %] | 34,1 % [30,4 % ; 37,8 %] |
+| ByT5, mélange 3 | 0,1033 [0,0958 ; 0,1113] | 38,9 % [36,6 % ; 41,3 %] | 32,2 % [28,6 % ; 35,7 %] |
+| ByT5, sans DODa-10K | 0,0923 [0,0845 ; 0,1007] | 34,6 % [32,4 % ; 36,9 %] | 34,1 % [30,4 % ; 37,8 %] |
+| **ByT5, questions (servi)** | 0,0915 [0,0837 ; 0,1001] | 34,3 % [32,1 % ; 36,7 %] | 33,6 % [29,9 % ; 37,3 %] |
 ```
 
 ```{graphique} /figures/fragments/systemes.html
@@ -265,19 +268,20 @@ suffisent donc pas à conclure, et les écarts appariés sont dans le
 |---|---:|---:|---:|
 | Mélange 3 − baseline | −0,0666 [−0,0757 ; −0,0577] | −11,5 [−13,9 ; −9,1] | +14,6 [+11,2 ; +18,1] |
 | Mélange 3 − corpus seul | −0,0054 [−0,0114 ; +0,0007] | −1,4 [−3,0 ; +0,1] | +2,8 [+0,7 ; +4,9] |
-| Candidat − mélange 3 | −0,0110 [−0,0171 ; −0,0050] | −4,3 [−5,9 ; −2,8] | +1,9 [+0,1 ; +3,7] |
+| Sans DODa-10K − mélange 3 | −0,0110 [−0,0171 ; −0,0050] | −4,3 [−5,9 ; −2,8] | +1,9 [+0,1 ; +3,7] |
+| Questions − mélange 3 | −0,0118 [−0,0179 ; −0,0057] | −4,6 [−6,1 ; −3,0] | +1,5 [−0,4 ; +3,4] |
+| Questions − baseline | −0,0784 [−0,0873 ; −0,0696] | −16,1 [−18,4 ; −13,7] | +16,1 [+12,5 ; +19,6] |
 ```
 
 **Face à la baseline, les trois écarts sont établis.** Le mélange 3 réduit le CER
-de 39 %.
+de 39 %, et le modèle servi, `questions`, réduit le CER de la baseline de 46 %.
 
-**Le candidat améliore les trois métriques du modèle servi, et les trois écarts
-sont établis.** Il réduit le CER de la baseline de 46 %. Par rapport au mélange 3,
-il a été entraîné plus longtemps, avec une source de plus et une source de moins :
-cette comparaison n'attribue le gain à aucun de ces changements. La variation due à
-la graine rend aussi l'ampleur du gain de SA incertaine. Le détail et le recul
-observé sur les points d'interrogation sont dans les
-[travaux en cours](#article-en-cours).
+**Face au mélange 3, `questions` réduit le CER et le WER, et ces deux écarts sont
+établis. Son gain de SA ne l'est pas.** Il a été entraîné plus longtemps, avec une
+source de plus, une source de moins et des « ? » rétablis : cette comparaison
+n'attribue le gain à aucun de ces changements. Le modèle sans DODa-10K, qui précède
+`questions`, efface près d'un « ? » tapé sur dix. Chaque étape est décrite dans la
+[section suivante](#article-en-cours).
 
 **Face au même modèle affiné sur le corpus seul, seul le gain de SA est établi.**
 Les baisses du CER et du WER sont compatibles avec un écart nul. De plus, les deux
@@ -449,30 +453,38 @@ multiplié le CER par 3,8. Nous avons donc mesuré chaque groupe séparément, s
 | **Tête de sortie** | 1 | **2,03** |
 ```
 
-Les deux groupes en gras restent en pleine précision. Les 116 autres couches, sur
-129, sont quantifiées. Le modèle passe ainsi de 1 199 à 493 Mo. Son CER passe de
-0,1033 à 0,1042 dans une mesure par lots, hors de l'API. Le {numref}`tab-service`
-donne les mesures faites à travers l'API, sur une autre machine.
+Ces rapports ont été mesurés sur le mélange 3, en décodant les phrases par lots.
+Ils ont d'abord fait garder les deux groupes en gras en pleine précision, soit 116
+couches quantifiées sur 129. Or, en int8, la composition d'un lot change certaines
+sorties : 11 des 64 phrases testées, contre aucune en pleine précision. Le service
+décode donc chaque phrase seule. Sur 172 phrases, quelques sorties tronquées
+suffisent aussi à dominer ces rapports.
 
-```{table} Modèle servi, mesuré à travers l'API. CER et SA : 678 phrases d'évaluation. Latence : 100 phrases envoyées une à une.
+Pour le modèle servi, `questions`, une règle fixée avant la mesure a donc comparé
+chaque configuration au même modèle en pleine précision, phrase par phrase, sur le
+réglage : 116 couches, ou les 129. Aucune ne dégrade significativement les
+phrases. La règle retient alors les 129 couches, qui quantifient le plus. Cette
+configuration a été mesurée une seule fois sur l'évaluation
+({numref}`tab-service`).
+
+```{table} Le modèle servi, questions, sur les 678 phrases d'évaluation, décodé une phrase à la fois sur processeur. Latences mesurées sur la même machine, avec 2 fils de calcul.
 :name: tab-service
 
-| | Pleine précision | int8 |
+| | Pleine précision | int8, 129 couches |
 |---|---:|---:|
-| CER ↓ | 0,1033 | 0,1047 |
-| SA ↑ | 32,2 % | 31,3 % |
-| Latence médiane ↓ | 2,10 s | 1,22 s |
-| Latence, 90ᵉ percentile ↓ | 3,64 s | 2,03 s |
+| CER ↓ | 0,0915 | 0,0935 |
+| WER ↓ | 34,3 % | 34,9 % |
+| SA ↑ | 33,6 % | 34,2 % |
+| Taille | 1 199 Mo | 302 Mo |
+| Latence médiane ↓ | 0,99 s | 0,52 s |
+| Latence, 90ᵉ percentile ↓ | 1,76 s | 1,01 s |
 ```
 
-La latence médiane baisse de 42 %, pour six phrases exactes de moins sur 678. Le
-WER n'a pas été relevé pendant cette mesure. **Ces scores ont été obtenus par
-lots.** Or nous avons montré depuis qu'en int8, la composition du lot change
-certaines sorties : 11 des 64 phrases testées, contre aucune en pleine précision.
-De plus, l'analyse par phrase montre que sur 172 phrases, quelques sorties
-tronquées peuvent dominer ces rapports. Ce choix de couches est donc en cours de
-réexamen ([travaux en cours](#article-en-cours)). Le service refuse les entrées de
-plus de 191 octets au lieu de les tronquer.
+Face à la pleine précision, 83 phrases sont meilleures en int8 et 84 pires
+(p = 1). Sans compter les « ? », le CER augmente toutefois de 0,0031
+[+0,0004 ; +0,0057] : l'écart est petit, mais établi. À travers l'API, sur un PC
+portable, la latence médiane est de 1,07 s par phrase. Le service refuse les
+entrées de plus de 191 octets au lieu de les tronquer.
 {doc}`L'architecture <project/architecture>` et {doc}`l'API <service/api>` sont
 documentées à part.
 
@@ -515,10 +527,11 @@ export pour le réentraînement retire les phrases du jeu de test
 ({doc}`fonctionnement <project/validation-humaine>`).
 
 (article-en-cours)=
-## Travaux en cours
+## Du mélange 3 au modèle servi
 
-Les travaux ci-dessous sont sur la branche `robustesse`. **Ils ne concernent pas
-le modèle servi.**
+Chaque étape ci-dessous repart des poids du mélange 3, pour 7 500 pas, et a été
+jugée par une règle écrite avant de lire ses résultats ({doc}`journal des décisions
+<project/decisions>`).
 
 **Première étape, ajouter une source.** Partir des poids du mélange 3 et ajouter
 des paires de `moul_sout`, sans les lignes dont la cible contient du latin, donne
@@ -613,14 +626,13 @@ les deux). Entre les deux témoins, l'écart est négligeable (p = 1). Le WER sa
 Ces deux écarts ne peuvent donc pas être attribués au retrait de DODa-10K. Le
 candidat n'a été entraîné qu'une fois.
 
-Face au mélange 3, aujourd'hui servi, les trois gains restent établis même sans les
+Face au mélange 3, les trois gains restent établis même sans les
 `؟`, règles de sortie appliquées aux deux modèles : CER −0,0100 [−0,0159 ; −0,0041],
 WER −4,1 points [−5,6 ; −2,6] et SA +2,1 points [+0,4 ; +3,8]. Le candidat retire
 5 `؟` au mélange 3 et en ajoute 1 (p = 0,22). Cette comparaison n'était pas prévue
 par la règle. Les gains de CER et de WER face au mélange 3 sont aussi établis pour
 les deux témoins et pour le modèle harmonisé de la seconde graine. Le gain de SA
 est positif pour ces trois modèles, mais il n'est établi que pour le second témoin.
-Avant d'être servi, le candidat doit être calibré, et sa quantification vérifiée.
 
 **Le candidat efface plus souvent un « ? » tapé.** Le tableau de robustesse ignorait
 cette perte : pour le bruit « ponctuation répétée », il compare les sorties sans
@@ -633,20 +645,28 @@ second écart. Sur les phrases propres, le candidat et `cbc759e` en rendent chac
 30 sur 32. La cause probable est dans les données. Sur les 1 721 lignes des deux
 versions de DODa-audio dont l'arabizi contient un « ? », seules 205 ont un `؟` en
 arabe. Dans DODa-10K, retirée pour entraîner le candidat, 99,1 % le gardent. Cette
-explication n'est pas démontrée. Cette perte n'a pas encore été mesurée avec le
-second témoin : elle pourrait aussi venir de la graine. Une correction de ces cibles est prête, mais
-l'entraînement qui la testera n'est pas lancé. Ce recul devra être traité avant de
-servir le candidat.
+explication n'est pas démontrée. Face au second témoin aussi, le candidat retire
+18 `؟` et en rétablit 2 : cette perte ne vient donc pas de la graine.
 
-**Quantification.** Le service décodera chaque phrase seule en int8, pour que la
-sortie ne dépende plus du lot. Les couches à quantifier et la calibration seront
-donc revues.
+**Troisième étape, rétablir les « ? » : `questions`, le modèle servi.** Une règle
+ajoute le `؟` final aux 1 510 cibles dont l'arabizi finit par un « ? », sans rien
+changer d'autre. Le même entraînement que le candidat, avec ces cibles, remplit
+les quatre conditions fixées avant la mesure. Il ne perd plus aucun `؟` sur les
+286 entrées avec un « ? » tapé, contre 25 (p < 0,001). Sur le texte propre, sans
+compter les `؟`, aucune métrique ne change significativement, et l'écriture
+phonétique ne revient pas.
+
+**Quatrième étape, apprendre cinq fautes : non retenue.** Le même entraînement,
+avec 68 926 copies bruitées par cinq types de fautes, améliore quatre d'entre
+elles (p < 0,01). Une seule des quatre fautes jamais vues progresse, alors que la
+règle en demandait deux : ce modèle reste candidat pour les fautes apprises, et
+`questions` reste servi.
 
 (article-limites)=
 ## Limites
 
 - **Choix du modèle.** Les mélanges, puis les modèles suivants, ont été comparés
-  sur les mêmes 678 phrases d'évaluation. Le mélange 3 et le candidat ont été
+  sur les mêmes 678 phrases d'évaluation. Le mélange 3, puis `questions`, ont été
   choisis ainsi : leurs scores peuvent être optimistes. Il faudrait un nouveau jeu de test pour les confirmer.
 - **Référence unique.** Une variante correcte compte comme une erreur. Les
   validations humaines pourraient, à terme, fournir d'autres références.
@@ -668,11 +688,12 @@ donc revues.
 
 Sur ce jeu de test, un modèle au niveau des octets fait nettement mieux qu'une
 baseline à dictionnaire et règles, et il peut être servi sur processeur avec une
-validation humaine. Un candidat, pas encore servi, l'améliore sur les trois
-métriques, mais l'ampleur de son gain de SA est incertaine. Il efface aussi plus
-souvent un « ? » tapé que le modèle servi. L'effet du retrait de DODa-10K le mieux
-confirmé est le recul de l'écriture phonétique. La cohérence des cibles et la robustesse aux fautes non apprises sont les
-pistes à l'étude. Plusieurs références humaines par phrase permettraient aussi de
+validation humaine. Le modèle servi, `questions`, réduit le CER de la baseline de
+46 %. Face au premier modèle servi, ses gains de CER et de WER sont établis, mais
+pas celui de SA. Les corrections de données qui ont le plus aidé visaient un défaut
+précis, mesuré directement : une écriture phonétique, des « ? » effacés. La
+robustesse aux fautes non apprises et les phrases longues restent les principales
+faiblesses. Plusieurs références humaines par phrase permettraient aussi de
 mieux distinguer les erreurs des variantes acceptables.
 
 ## Reproductibilité
@@ -681,8 +702,10 @@ mieux distinguer les erreurs des variantes acceptables.
   Les versions de Transformers et des dépendances du service sont fixées, et les
   principaux tirages utilisent des graines définies. L'entraînement peut toutefois
   varier selon le matériel.
-- **Modèle :** dépôt privé `sawti-nlp/byt5-arabizi-normalizer`, révision
-  `96a58601466f5aa0e72ba84ab418d8e4c0394e27`.
+- **Modèle :** dépôt privé `sawti-nlp/byt5-arabizi-normalizer`. Le modèle servi,
+  `questions`, est sur la branche `questions`, révision
+  `2db23bae3449c6d55d086d8a2206f2c536ca2cd0`. Le mélange 3, point de départ des
+  autres modèles, est à la révision `96a58601466f5aa0e72ba84ab418d8e4c0394e27`.
 - **Données :** les scripts de construction sont publics. Certaines sources
   exigent une autorisation, et les fichiers appariés ne sont pas tous publiables
   ({doc}`reproduction <data/reproduction>`).

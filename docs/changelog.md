@@ -2,6 +2,18 @@
 
 ## Non publié
 
+- Modèle servi : `questions` (révision `2db23ba`), entraîné sans DODa-10K et avec
+  les « ? » rétablis dans DODa-audio. CER 0,0915, WER 34,3 % et exactitude 33,6 %
+  en pleine précision ; 0,0935, 34,9 % et 34,2 % en int8, avec 129 couches
+  quantifiées et une nouvelle calibration
+- Service : décodage phrase par phrase en int8, pour que la sortie d'une phrase ne
+  dépende plus de son lot
+- Application web : essayer une phrase, valider, historique et tableau de bord ;
+  polices embarquées, sans ressource externe
+- Client Python de l'API et vérification de la chaîne complète en 21 contrôles
+  (`service.verifier_chaine`)
+- Règles de décision écrites avant les mesures, et outils qui les appliquent :
+  graine, `questions`, second entraînement bruité, couches int8
 - Extraction de cinq sources de données : darija-youtube-dataset, DODa-10K,
   daa-pairs, doda_synthetic, DODa-audio-dataset-V3
 - `merge_all.py` : fusion des cinq fichiers en `darija_all.csv` (196 770 lignes),

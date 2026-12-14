@@ -46,16 +46,16 @@ Le projet change l'alphabet ; il ne traduit pas le darija et n'identifie pas le 
 | Système | CER ↓ | WER ↓ | Exactitude de phrase ↑ |
 |---|---:|---:|---:|
 | Baseline, dictionnaire et règles | 0,1699 | 50,4 % | 17,6 % |
-| ByT5, mélange 3, **servi** | 0,1033 | 38,9 % | 32,2 % |
-| **ByT5, sans DODa-10K, candidat pas encore servi** | **0,0923** | **34,6 %** | **34,1 %** |
+| ByT5, mélange 3, servi jusqu'au 14 décembre | 0,1033 | 38,9 % | 32,2 % |
+| **ByT5, `questions`, servi** | **0,0915** | **34,3 %** | **33,6 %** |
 
-Les modèles sont mesurés en pleine précision. Les écarts entre le candidat et le mélange 3 sont établis pour les trois métriques sur ces phrases. L'ampleur du gain d'exactitude reste incertaine : changer la seule graine d'un entraînement peut la déplacer de 1,5 point. Le candidat doit encore être calibré et sa version 8 bits vérifiée. Il faudra aussi corriger un recul : il efface plus souvent un « ? » tapé que le modèle servi (voir l'[article](docs/article.md)).
+Les modèles sont mesurés en pleine précision. Face au mélange 3, `questions` réduit le CER et le WER, et ces deux écarts sont établis. Son gain d'exactitude ne l'est pas : changer la seule graine d'un entraînement peut la déplacer de 1,5 point. `questions` a été entraîné sans DODa-10K, dont les cibles sont écrites autrement, et avec les « ? » rétablis dans DODa-audio : il ne perd aucun « ? » tapé (voir l'[article](docs/article.md)).
 
-Le service sert le mélange 3 **quantifié en entier 8 bits** : son CER est de 0,1047 et son exactitude de phrase de 31,3 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
+Le service sert `questions` **quantifié en entier 8 bits** : son CER est de 0,0935 et son exactitude de phrase de 34,2 %. L'évaluation compare chaque sortie à une seule référence. Une autre écriture correcte compte donc comme une erreur : la darija n'a pas d'orthographe officielle. **L'[article](docs/article.md)** donne la méthode, les intervalles de confiance, les expériences qui n'ont pas fonctionné et les limites. L'[état de l'art](docs/project/etat-de-lart.md) situe ces résultats et compare le modèle à cinq modèles publics sur les mêmes phrases. Les modèles et les expériences, y compris les échecs, sont décrits dans la [documentation](https://byt5-arabizi-normalizer.readthedocs.io/) et son journal des décisions.
 
 ## Architecture
 
-Trois conteneurs isolés : le service, une base de données dédiée et l'interface de validation.
+Trois conteneurs isolés : le service, une base de données dédiée et l'application web, pour essayer le modèle et valider ses prédictions.
 
 ```mermaid
 flowchart LR
@@ -324,13 +324,14 @@ résultats, par thème et par variété régionale, est dans la
 ## Service
 
 Le modèle est servi par une API REST documentée au format OpenAPI (EF-04).
-Il est **quantifié en entier 8 bits**, 116 couches linéaires sur 129 : la tête
-de sortie et la sortie des feed-forward de l'encodeur restent en pleine
-précision, parce qu'elles portent toute la dégradation. À travers l'API, il
-répond 42 % plus vite en médiane, pour un CER de 0,1047 contre 0,1033, et
-occupe 19 % de mémoire en moins en régime établi ; son pic au démarrage
-atteint toutefois 3 Go (journal du 26 novembre). `QUANTIFIE=0` sert la pleine
-précision.
+Il est **quantifié en entier 8 bits**, ses 129 couches linéaires, et décode une
+phrase à la fois : en lot, la sortie d'une phrase dépendrait de ses voisines. Sur
+les 678 phrases d'évaluation, son CER est de 0,0935 contre 0,0915 en pleine
+précision, pour un modèle de 302 Mo au lieu de 1 199 et une latence médiane deux
+fois plus courte. Sans les « ? », ce petit écart de CER est établi (journal du
+13 décembre). À travers l'API, sur le PC de démonstration, la latence médiane est
+de 1,07 s par phrase, et le service occupe 1,1 Go de mémoire. `QUANTIFIE=0` sert
+la pleine précision.
 
 | Route | Rôle |
 |---|---|

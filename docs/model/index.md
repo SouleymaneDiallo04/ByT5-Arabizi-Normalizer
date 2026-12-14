@@ -11,17 +11,19 @@ variable que l'arabizi.
 |---|---|---:|---:|---|
 | baseline | règles et table, {doc}`baseline` | 0,1699 | 17,6 % | — |
 | premier entraînement | affinage complet, corpus du projet | 0,1087 | 29,4 % | `modèles_S/` |
-| **mélange 3** | affinage complet, corpus du projet et nilechat | **0,1033** | **32,2 %** | racine, **servi** |
-| candidat, sans DODa-10K | reprise du mélange 3, avec `moul_sout` et sans DODa-10K | 0,0923 | 34,1 % | pas encore publié |
+| mélange 3 | affinage complet, corpus du projet et nilechat | 0,1033 | 32,2 % | racine, servi jusqu'au 14 décembre |
+| sans DODa-10K | reprise du mélange 3, avec `moul_sout` et sans DODa-10K | 0,0923 | 34,1 % | branche `sans-doda10k` |
+| **`questions`** | même reprise, avec les « ? » rétablis dans DODa-audio | **0,0915** | **33,6 %** | branche `questions`, **servi** |
 
-Le service sert le mélange 3 quantifié en entier 8 bits : CER 0,1047 et 31,3 %
-d'exactitude à travers l'API, pour une latence réduite de 42 % (journal du
-26 novembre).
+Le service sert `questions` quantifié en entier 8 bits, ses 129 couches
+linéaires : CER 0,0935 et 34,2 % d'exactitude sur l'évaluation, pour un modèle de
+302 Mo (journal du 13 décembre).
 
 {doc}`L'article <../article>` donne le WER, les intervalles de confiance et
 les écarts entre ces modèles. Le gain du mélange 3 sur le premier
-entraînement est établi pour l'exactitude, mais pas pour le CER. Le candidat
-n'est pas encore servi.
+entraînement est établi pour l'exactitude, mais pas pour le CER. Celui de
+`questions` sur le mélange 3 est établi pour le CER et le WER, mais pas pour
+l'exactitude.
 
 Mesures sur les 678 phrases de TerjamaBench réservées à l'évaluation ; les
 métriques et la discipline d'usage du jeu de test sont décrites dans

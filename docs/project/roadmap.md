@@ -36,11 +36,12 @@
 - [x] Analyse d'erreurs par catégorie et au niveau du mot
 - [x] Quantification en entier 8 bits et service REST
 - [x] Validation humaine, registre d'erreurs et export pour le réentraînement
-- [x] Cohérence des données : modèle sans DODa-10K retenu (candidat, pas encore
-      servi), CER 0,0923, WER 34,6 % et exactitude 34,1 %
-- [ ] Robustesse aux entrées bruitées
-- [ ] Mise en service du meilleur modèle validé : calibration, version 8 bits,
-      puis mise à jour des résultats
+- [x] Cohérence des données : DODa-10K retirée, « ? » rétablis dans DODa-audio
+- [x] Mise en service de `questions` : 129 couches en int8, calibration, 21
+      contrôles de la chaîne complète
+- [x] Application web : essayer une phrase, valider, historique, tableau de bord
+- [ ] Robustesse aux fautes neuves : l'entraînement bruité ne généralise qu'à une
+      faute sur quatre
 
 ## Documentation
 
