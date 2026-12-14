@@ -10,6 +10,41 @@ Les plus récentes d'abord.
 
 ---
 
+## 14 décembre 2026 — La chaîne complète servant `questions` passe ses 21 contrôles
+
+**Essai.** Images reconstruites depuis `8c19275`, avec `questions` en int8 et sa
+calibration, plus l'application web. Pile lancée dans un projet d'essai séparé,
+`docker compose -p byt5-essai`, sur le PC de Souleymane : Docker Desktop, machine
+virtuelle de 4 Go et 8 processeurs. Le registre réel n'a pas été touché.
+
+**Contrôles**, avec `python -m service.verifier_chaine --projet byt5-essai`,
+désormais dans le dépôt : **21 réussis sur 21**, sur une pile vierge puis une
+seconde fois sur la même pile. Ils couvrent :
+
+- **le service** : révision `2db23ba`, int8, registre actif, sortie arabe avec
+  confiance et identifiant, déterminisme, sortie d'une phrase identique seule ou
+  dans un lot, `?` tapé rendu par `؟`, refus d'une phrase vide, trop longue ou
+  d'un lot trop grand, documentation OpenAPI ;
+- **l'application** : essai, validation en attente, confirmation, correction
+  comptée au tableau de bord, polices locales ;
+- **l'export** : la correction est exportée, et aucune phrase du test ;
+- **la sécurité** : aucun jeton dans l'image, aucun conteneur lancé en
+  administrateur ;
+- **la panne** : base arrêtée, le service répond 503, puis il reprend.
+
+**Latence** à travers l'API, sur 20 phrases envoyées une à une : médiane de 1,07 s,
+90ᵉ percentile de 1,58 s et maximum de 1,73 s. Le service occupe 1,1 Go de mémoire.
+
+**Défauts trouvés dans le script, pas dans la chaîne.** Le premier passage a
+échoué sur l'export : la correction d'essai, « السلام عليكم ورحمة الله », est une
+référence de TerjamaBench, et l'export l'a retirée à juste titre. Le deuxième
+passage a montré deux autres défauts du script. Il cherchait la phrase sur la
+seule première page de la file. Il proposait aussi une « correction » identique à
+la sortie du modèle, que l'application refuse à juste titre. Le script a été
+corrigé : il utilise une phrase absente du test et ajoute un mot à la sortie.
+
+---
+
 ## 13 décembre 2026 — Mesure finale de `questions` en int8 (129 couches), calibration et robustesse
 
 **Mesure faite une seule fois**, comme le prévoyait la règle. Version `0b89415`,

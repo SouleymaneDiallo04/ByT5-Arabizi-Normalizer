@@ -149,6 +149,7 @@ entraîner, mesurer.
 │   ├── normaliseur.py              # le modèle, chargé une fois
 │   ├── calibration.py              # rang calibré de la confiance (PO-05)
 │   ├── calibrer.py                 # calcule service/calibration.json
+│   ├── verifier_chaine.py          # 21 contrôles de la pile docker compose
 │   ├── client.py                   # client Python de l'API, pour des textes entiers
 │   └── config.py                   # modèle, révision, limites
 ├── registre/                       # base des prédictions et des décisions
@@ -459,6 +460,15 @@ par `MSYS_NO_PATHCONV=1`, sans quoi `/travail` est converti en chemin Windows.
 
 Le registre survit à `docker compose down`. Il est effacé par
 `docker compose down -v`.
+
+Vérifier la chaîne complète, par exemple avant une démonstration : 21 contrôles
+du service, de l'application, de l'export, des images et d'une panne de la base.
+Le script écrit des prédictions de vérification : le lancer sur une pile d'essai.
+
+```bash
+docker compose -p byt5-essai up -d
+python -m service.verifier_chaine --projet byt5-essai
+```
 
 ## Documentation
 
